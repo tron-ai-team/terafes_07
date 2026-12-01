@@ -10,7 +10,9 @@ import com.tronai.ai.profile.AiProfilesResponse;
 import com.tronai.queue.BackgroundJobPublisher;
 import com.tronai.storage.ObjectStorageService;
 import com.tronai.stt.SpeechToTextProvider;
+import com.tronai.tts.SpeechSynthesisRouter;
 import com.tronai.tts.TextToSpeechProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,6 +54,7 @@ public class HealthController {
     private final AiProfileService aiProfileService;
     private final SpeechToTextProvider speechToTextProvider;
     private final TextToSpeechProvider textToSpeechProvider;
+    private final SpeechSynthesisRouter speechSynthesisRouter;
     private final ObjectStorageService objectStorageService;
     private final BackgroundJobPublisher backgroundJobPublisher;
     private final CloudAiProperties cloudAiProperties;
@@ -65,12 +68,28 @@ public class HealthController {
                             ObjectStorageService objectStorageService,
                             BackgroundJobPublisher backgroundJobPublisher,
                             CloudAiProperties cloudAiProperties) {
+        this(dataSource, aiProvider, modelManager, aiProfileService, speechToTextProvider,
+                textToSpeechProvider, null, objectStorageService, backgroundJobPublisher, cloudAiProperties);
+    }
+
+    @Autowired
+    public HealthController(DataSource dataSource,
+                            AiProvider aiProvider,
+                            ModelManager modelManager,
+                            AiProfileService aiProfileService,
+                            SpeechToTextProvider speechToTextProvider,
+                            TextToSpeechProvider textToSpeechProvider,
+                            SpeechSynthesisRouter speechSynthesisRouter,
+                            ObjectStorageService objectStorageService,
+                            BackgroundJobPublisher backgroundJobPublisher,
+                            CloudAiProperties cloudAiProperties) {
         this.dataSource = dataSource;
         this.aiProvider = aiProvider;
         this.modelManager = modelManager;
         this.aiProfileService = aiProfileService;
         this.speechToTextProvider = speechToTextProvider;
         this.textToSpeechProvider = textToSpeechProvider;
+        this.speechSynthesisRouter = speechSynthesisRouter;
         this.objectStorageService = objectStorageService;
         this.backgroundJobPublisher = backgroundJobPublisher;
         this.cloudAiProperties = cloudAiProperties;
@@ -177,6 +196,16 @@ public class HealthController {
     }
 
     private boolean checkTts() {
+        if (speechSynthesisRouter != null) {
+            try {
+                if (speechSynthesisRouter.capability("en").speechSynthesis()
+                        || speechSynthesisRouter.capability("ja").speechSynthesis()) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+                // Fall back to direct provider probe below
+            }
+        }
         if (textToSpeechProvider == null) {
             return false;
         }

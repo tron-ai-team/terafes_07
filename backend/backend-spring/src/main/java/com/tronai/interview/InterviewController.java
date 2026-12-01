@@ -10,6 +10,7 @@ import com.tronai.tts.AudioStoreService;
 import com.tronai.tts.SpeechSynthesisRouter;
 import com.tronai.voice.VoiceException;
 import com.tronai.voice.VoiceService;
+import com.tronai.voice.dto.V1InterviewTranscribeResponse;
 import com.tronai.voice.dto.V1VoiceAnswerResponse;
 import com.tronai.voice.dto.VoiceLatencyDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,7 +37,8 @@ import java.util.regex.Pattern;
 public class InterviewController {
 
     private static final Logger log = LoggerFactory.getLogger(InterviewController.class);
-    private static final Pattern JAPANESE_PATTERN = Pattern.compile("[\\u3040-\\u30FF\\u4E00-\\u9FFF]");
+    private static final int MAX_AUDIO_UPLOAD_BYTES = 10 * 1024 * 1024;
+    private static final long VOICE_ANSWER_TTS_BUDGET_MS = 45_000L;
 
     private final InterviewService interviewService;
     private final SpeechToTextProvider speechToTextProvider;
@@ -79,13 +81,76 @@ public class InterviewController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping(value = "/{interviewId}/voice-transcribe", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Transcribe interview voice answer (STT only)", description = "Transcribes candidate voice input using the interview's locked language without advancing the interview or invoking standalone chat")
+    public ResponseEntity<V1InterviewTranscribeResponse> transcribeVoiceAnswer(
+            @PathVariable("interviewId") String interviewId,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "question_index", required = false) Integer questionIndexSnake,
+            @RequestParam(value = "questionIndex", required = false) Integer questionIndexCamel) {
+
+        Integer questionIndex = questionIndexSnake != null ? questionIndexSnake : questionIndexCamel;
+        rateLimit.checkTurn(SecurityUtils.getRequiredUserId());
+
+        if (file == null || file.isEmpty()) {
+            throw new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty");
+        }
+
+        byte[] audioBytes;
+        try {
+            audioBytes = file.getBytes();
+        } catch (IOException ex) {
+            throw new VoiceException(HttpStatus.BAD_REQUEST, "Failed to read audio file", ex);
+        }
+        if (audioBytes.length == 0) {
+            throw new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty");
+        }
+        if (audioBytes.length > MAX_AUDIO_UPLOAD_BYTES) {
+            throw new VoiceException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio exceeds the 10MB upload limit");
+        }
+
+        com.tronai.interview.session.InterviewSession session =
+                interviewService.validateVoiceTurnAccess(interviewId, questionIndex);
+        com.tronai.ai.profile.AiProfile profile = com.tronai.ai.profile.AiProfile.fromString(session.getAiProfile());
+        String sessionLanguage = ExperienceLanguage.parseOrDefault(
+                session.getConfig() != null ? session.getConfig().getLanguage() : null,
+                ExperienceLanguage.JA).code();
+
+        long sttStarted = System.currentTimeMillis();
+        SttTranscriptionResult sttResult = speechToTextProvider.transcribe(
+                file.getOriginalFilename(),
+                file.getContentType(),
+                audioBytes,
+                sessionLanguage,
+                profile
+        );
+        int sttMs = (int) (System.currentTimeMillis() - sttStarted);
+
+        String transcript = sttResult.getText() == null ? "" : sttResult.getText().trim();
+        if (transcript.isEmpty()) {
+            String empty = ExperienceLanguage.JA.code().equals(sessionLanguage)
+                    ? "No Japanese speech was recognized"
+                    : "No speech was recognized";
+            throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY, empty);
+        }
+
+        return ResponseEntity.ok(new V1InterviewTranscribeResponse(
+                interviewId,
+                transcript,
+                sessionLanguage,
+                new VoiceLatencyDto(sttMs, 0, 0, sttMs)
+        ));
+    }
+
     @PostMapping(value = "/{interviewId}/voice-answer", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Submit interview voice answer", description = "Transcribes voice answer, advances interview using shared progression engine, and synthesizes next question")
     public ResponseEntity<V1VoiceAnswerResponse> submitVoiceAnswer(
             @PathVariable("interviewId") String interviewId,
             @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "question_index", required = false) Integer questionIndex) {
+            @RequestParam(value = "question_index", required = false) Integer questionIndexSnake,
+            @RequestParam(value = "questionIndex", required = false) Integer questionIndexCamel) {
 
+        Integer questionIndex = questionIndexSnake != null ? questionIndexSnake : questionIndexCamel;
         rateLimit.checkTurn(SecurityUtils.getRequiredUserId());
         long totalStarted = System.currentTimeMillis();
 
@@ -99,16 +164,22 @@ public class InterviewController {
         } catch (IOException ex) {
             throw new VoiceException(HttpStatus.BAD_REQUEST, "Failed to read audio file", ex);
         }
+        if (audioBytes.length == 0) {
+            throw new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty");
+        }
+        if (audioBytes.length > MAX_AUDIO_UPLOAD_BYTES) {
+            throw new VoiceException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio exceeds the 10MB upload limit");
+        }
 
-        // 1. Transcribe audio via STT Provider using the session's locked AI Profile
-        long sttStarted = System.currentTimeMillis();
-        com.tronai.interview.session.InterviewSession session = interviewService.getSession(interviewId);
-        com.tronai.ai.profile.AiProfile profile = (session != null)
-                ? com.tronai.ai.profile.AiProfile.fromString(session.getAiProfile())
-                : com.tronai.ai.profile.AiProfile.FAST;
+        // 1. Validate ownership and turn index BEFORE calling external STT provider
+        com.tronai.interview.session.InterviewSession session =
+                interviewService.validateVoiceTurnAccess(interviewId, questionIndex);
+        com.tronai.ai.profile.AiProfile profile = com.tronai.ai.profile.AiProfile.fromString(session.getAiProfile());
         String sessionLanguage = ExperienceLanguage.parseOrDefault(
-                session != null && session.getConfig() != null ? session.getConfig().getLanguage() : null,
+                session.getConfig() != null ? session.getConfig().getLanguage() : null,
                 ExperienceLanguage.JA).code();
+
+        long sttStarted = System.currentTimeMillis();
         SttTranscriptionResult sttResult = speechToTextProvider.transcribe(
                 file.getOriginalFilename(),
                 file.getContentType(),
@@ -118,7 +189,7 @@ public class InterviewController {
         );
         int sttMs = (int) (System.currentTimeMillis() - sttStarted);
 
-        String transcript = sttResult.getText().trim();
+        String transcript = sttResult.getText() == null ? "" : sttResult.getText().trim();
         if (transcript.isEmpty()) {
             String empty = ExperienceLanguage.JA.code().equals(sessionLanguage)
                     ? "No Japanese speech was recognized"
@@ -135,18 +206,28 @@ public class InterviewController {
         );
         int llmMs = (int) (System.currentTimeMillis() - llmStarted);
 
-        // 3. Synthesize speech if interview continues
+        // 3. Synthesize speech if interview continues (using shared SpeechSynthesisRouter without blocking JA+English terms)
         String audioUrl = "";
         int ttsMs = 0;
+        boolean speechSupported = false;
+        boolean browserSpeechFallback = false;
+        String speechDetail = null;
+        String ttsProvider = null;
+
         String nextQuestionText = (answerResponse.getAiFollowUpMessage() != null)
                 ? answerResponse.getAiFollowUpMessage().getText()
                 : "";
 
         if (!answerResponse.isFinished() && !nextQuestionText.isBlank()) {
-            String spoken = VoiceService.speakable(nextQuestionText);
-            boolean japaneseText = JAPANESE_PATTERN.matcher(spoken).find();
-            boolean allowJa = !ExperienceLanguage.JA.code().equals(sessionLanguage) || japaneseText;
-            if (allowJa) {
+            long elapsedBeforeTts = System.currentTimeMillis() - totalStarted;
+            if (elapsedBeforeTts > VOICE_ANSWER_TTS_BUDGET_MS) {
+                log.warn("Skipping interview follow-up TTS for session {} after {}ms budget",
+                        interviewId, elapsedBeforeTts);
+                browserSpeechFallback = true;
+                ttsProvider = "browser";
+                speechDetail = "Voice synthesis timed out within turn budget. Browser speech or text can be used.";
+            } else {
+                String spoken = VoiceService.speakable(nextQuestionText, sessionLanguage);
                 try {
                     long ttsStarted = System.currentTimeMillis();
                     var outcome = speechSynthesisRouter.synthesizeBest(spoken, sessionLanguage);
@@ -154,13 +235,22 @@ public class InterviewController {
                     if (outcome.isPresent()) {
                         String clipId = audioStoreService.storeClip(outcome.get().audio());
                         audioUrl = "/api/v1/voice/audio/" + clipId;
+                        ttsProvider = outcome.get().providerId();
+                        speechSupported = true;
+                        speechDetail = "Server speech via " + ttsProvider;
+                    } else {
+                        browserSpeechFallback = true;
+                        ttsProvider = "browser";
+                        speechDetail = speechSynthesisRouter.capability(sessionLanguage).detail();
                     }
                 } catch (Exception ttsFailure) {
-                    // Never let TTS failure destroy a successful interview answer turn, but do not
-                    // hide it: a silent catch made an empty audioUrl look like "no audio configured".
+                    // Never let TTS failure destroy a successful interview answer turn, and expose fallback truthfully.
                     log.warn("Interview TTS failed for session {}: {}",
                             interviewId, ttsFailure.getMessage());
                     ttsMs = 0;
+                    browserSpeechFallback = true;
+                    ttsProvider = "browser";
+                    speechDetail = "Server TTS failed; browser speech or text fallback can be used.";
                 }
             }
         }
@@ -176,6 +266,10 @@ public class InterviewController {
         response.setFinished(answerResponse.isFinished());
         response.setAudioUrl(audioUrl);
         response.setAudioContentType("audio/wav");
+        response.setSpeechSupported(speechSupported);
+        response.setSpeechDetail(speechDetail);
+        response.setBrowserSpeechFallback(browserSpeechFallback);
+        response.setTtsProvider(ttsProvider);
         response.setLatencyMs(latency);
 
         return ResponseEntity.ok(response);

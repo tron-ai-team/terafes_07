@@ -45,7 +45,7 @@ public class RoutingSpeechToTextProvider implements SpeechToTextProvider {
             try {
                 return localProvider.transcribe(filename, contentType, data, language, profile);
             } catch (VoiceException localFailure) {
-                if (!cloudConfigured) {
+                if (isPermanentInputError(localFailure) || !cloudConfigured) {
                     throw localFailure;
                 }
                 log.warn("Local STT failed ({}); falling back to Groq Whisper", localFailure.getMessage());
@@ -54,7 +54,15 @@ public class RoutingSpeechToTextProvider implements SpeechToTextProvider {
         }
 
         if (cloudConfigured) {
-            return cloudProvider.transcribe(filename, contentType, data, language, profile);
+            try {
+                return cloudProvider.transcribe(filename, contentType, data, language, profile);
+            } catch (VoiceException cloudFailure) {
+                if (isPermanentInputError(cloudFailure) || !localConfigured || !localProvider.isAvailable()) {
+                    throw cloudFailure;
+                }
+                log.warn("Cloud STT failed ({}); falling back to local Whisper", cloudFailure.getMessage());
+                return localProvider.transcribe(filename, contentType, data, language, profile);
+            }
         }
 
         if (localConfigured) {
@@ -64,6 +72,14 @@ public class RoutingSpeechToTextProvider implements SpeechToTextProvider {
         throw new VoiceException(
                 HttpStatus.SERVICE_UNAVAILABLE,
                 "STT service is unavailable: configure GROQ_API_KEY for cloud Whisper or STT_BASE_URL for local Whisper");
+    }
+
+    private static boolean isPermanentInputError(VoiceException ex) {
+        if (ex == null || ex.getStatus() == null) {
+            return false;
+        }
+        int code = ex.getStatus().value();
+        return code == 400 || code == 413 || code == 415 || code == 422;
     }
 
     @Override

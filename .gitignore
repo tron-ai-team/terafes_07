@@ -1,6 +1,8 @@
 ﻿# TRON local / cleanup
 .runtime/
 DELETE_LATER/
+__pycache__/
+*.py[cod]
 node_modules/
 frontend/node_modules/
 frontend/dist/

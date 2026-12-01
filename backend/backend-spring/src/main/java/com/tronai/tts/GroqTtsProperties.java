@@ -11,7 +11,8 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "tts.groq")
 public class GroqTtsProperties {
 
-    private boolean enabled = true;
+    /** Requires explicit opt-in ({@code TTS_GROQ_ENABLED=true}) after accepting Groq Orpheus terms. */
+    private boolean enabled = false;
     /** English Orpheus model. Groq does not offer Japanese TTS. */
     private String modelEnglish = "canopylabs/orpheus-v1-english";
     private String voiceEnglish = "autumn";

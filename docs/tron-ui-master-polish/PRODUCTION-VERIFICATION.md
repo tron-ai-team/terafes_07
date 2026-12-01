@@ -4,4 +4,4 @@ The [production frontend](https://www.tronai.tech/) and backend health endpoint 
 
 The release uses the existing main-branch GitHub Actions, GHCR and backend rollout, plus the Vercel Git deployment. Check the candidate PR's required checks before merging. After the merge, confirm the new commit on both production targets and verify the site through the canonical origin.
 
-[Release pull request and checks](https://github.com/tron-ai-team/terafes_07/pulls?q=is%3Apr+head%3Afeature%2Ftron-ui-master-polish)
+[PR #39 and release checks](https://github.com/tron-ai-team/terafes_07/pull/39)

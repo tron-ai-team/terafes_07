@@ -138,7 +138,7 @@ const defaultInterviewConfig: InterviewConfig = {
   industry: 'IT / Webサービス',
   language: 'japanese',
   type: 'technical',
-  difficulty: 'intermediate',
+  difficulty: 'PROFESSIONAL',
   mode: 'manual',
   questionCount: 5,
   aiProfile: 'SMART',

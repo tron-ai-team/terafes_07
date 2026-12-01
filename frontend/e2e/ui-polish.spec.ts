@@ -52,7 +52,7 @@ async function mockApplication(page: Page, options: { guest?: boolean; language?
         }
         return route.fulfill({ json: [interview] });
       case '/api/v1/interviews/interview-1/resume':
-        return route.fulfill({ json: { ...interview, config: { language: 'english', answerMode: 'text', mode: 'manual' },
+        return route.fulfill({ json: { ...interview, config: { language: 'english', answerMode: 'text', mode: 'manual', difficulty: 'intermediate' },
           questions: [{ textJa: 'Tell me about your work.' }],
           transcript: [{ sender: 'ai', text: 'Tell me about your work.' }] } });
       case '/api/v1/interviews/interview-1/analysis':
@@ -179,6 +179,8 @@ test('resumed interview exit dialog supports Escape and restores focus', async (
   await page.getByRole('link', { name: 'Resume interview' }).click();
   const end = page.getByTestId('interview-end-btn');
   await expect(end).toBeVisible();
+  await expect(page.getByText('Professional', { exact: true })).toBeVisible();
+  await expect(page.getByText(/intermediate/i)).toHaveCount(0);
   await end.click();
   await expect(page.getByRole('dialog', { name: 'End interview session?' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('exit-dialog.png'), animations: 'disabled' });

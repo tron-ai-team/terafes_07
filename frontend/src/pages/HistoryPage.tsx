@@ -1,3 +1,4 @@
+import { interviewTypeLabel } from '../utils/interviewLabels';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
@@ -27,10 +28,6 @@ export const HistoryPage: React.FC = () => {
   const { uiLanguage, setInterviewConfig, addToast } = useApp();
 
   const ja = uiLanguage === 'ja';
-  const types: Record<string, [string, string]> = {
-    general: ['一般', 'General'], technical: ['技術', 'Technical'], hr: ['人事', 'HR'],
-    behavioral: ['行動面接', 'Behavioural'], 'company-specific': ['企業別', 'Company-specific'],
-  };
   const [historyItems, setHistoryItems] = useState<InterviewHistoryItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
@@ -147,8 +144,8 @@ export const HistoryPage: React.FC = () => {
         <div className="flex items-center gap-1.5 w-full flex-wrap md:w-auto">
           {[
             { id: 'all', label: ja ? 'すべて' : 'All' },
-            { id: 'technical', label: types.technical[ja ? 0 : 1] },
-            { id: 'general', label: types.general[ja ? 0 : 1] },
+            { id: 'technical', label: interviewTypeLabel('technical', ja) },
+            { id: 'general', label: interviewTypeLabel('general', ja) },
           ].map((f) => (
             <button
               key={f.id}
@@ -196,7 +193,7 @@ export const HistoryPage: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-base text-tron-ink">{item.companyName}</h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tron-selected text-tron-ink-accent border border-tron-line">
-                      {types[item.interviewType.toLowerCase()]?.[ja ? 0 : 1] ?? item.interviewType}
+                      {interviewTypeLabel(item.interviewType, ja)}
                     </span>
                   </div>
 

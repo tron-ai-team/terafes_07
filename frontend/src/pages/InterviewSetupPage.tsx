@@ -1,3 +1,4 @@
+import { interviewDifficultyLabel, interviewTypeLabel, normalizeInterviewDifficulty } from '../utils/interviewLabels';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
@@ -52,20 +53,8 @@ export const InterviewSetupPage: React.FC = () => {
     interviewConfig.jobDescription || 'Java / Go / 分散システム開発およびAPI設計'
   );
   const [interviewType, setInterviewType] = useState<InterviewType>(interviewConfig.type || 'technical');
-  const normalizeDifficulty = (value?: InterviewDifficulty): InterviewDifficulty => {
-    switch ((value || '').toUpperCase()) {
-      case 'FRIENDLY':
-      case 'BEGINNER':
-        return 'FRIENDLY';
-      case 'BOSS_BATTLE':
-      case 'ADVANCED':
-        return 'BOSS_BATTLE';
-      default:
-        return 'PROFESSIONAL';
-    }
-  };
   const [difficulty, setDifficulty] = useState<InterviewDifficulty>(() =>
-    normalizeDifficulty(interviewConfig.difficulty)
+    normalizeInterviewDifficulty(interviewConfig.difficulty)
   );
   const [mode, setMode] = useState<InterviewMode>(interviewConfig.mode || 'manual');
   const [answerMode, setAnswerMode] = useState<InterviewAnswerMode>(
@@ -627,35 +616,35 @@ export const InterviewSetupPage: React.FC = () => {
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Interview Type:</span>
+                <span className="text-tron-muted">{uiLanguage === 'ja' ? '面接形式' : 'Interview Type'}</span>
                 <span className="font-semibold text-tron-ink-accent uppercase tracking-wide">
-                  {interviewType}
+                  {interviewTypeLabel(interviewType, uiLanguage === 'ja')}
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Difficulty:</span>
+                <span className="text-tron-muted">{uiLanguage === 'ja' ? '難易度' : 'Difficulty'}</span>
                 <span className="font-semibold text-tron-ink capitalize">
-                  {difficulty}
+                  {interviewDifficultyLabel(difficulty, uiLanguage === 'ja')}
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Questions & Time:</span>
+                <span className="text-tron-muted">{uiLanguage === 'ja' ? '質問数と時間' : 'Questions & Time'}</span>
                 <span className="font-bold text-tron-ink">
-                  {questionCount} Qs ({getEstimatedDuration(questionCount)})
+                  {uiLanguage === 'ja' ? questionCount + ' 問' : questionCount + ' questions'} ({getEstimatedDuration(questionCount)})
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Control Mode:</span>
+                <span className="text-tron-muted">{uiLanguage === 'ja' ? '操作モード' : 'Control Mode'}</span>
                 <span className="font-semibold text-tron-ink-accent uppercase">
-                  {mode}
+                  {mode === 'auto' ? (uiLanguage === 'ja' ? '自動' : 'Auto') : (uiLanguage === 'ja' ? '手動' : 'Manual')}
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Active CV:</span>
+                <span className="text-tron-muted">{uiLanguage === 'ja' ? '使用する履歴書' : 'Active CV'}</span>
                 <span className="font-semibold text-tron-success flex items-center gap-1 truncate max-w-[150px]" title={getSelectedCvLabel()}>
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{getSelectedCvLabel()}</span>

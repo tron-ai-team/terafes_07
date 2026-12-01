@@ -1,3 +1,4 @@
+import { interviewDifficultyLabel, interviewTypeLabel } from '../utils/interviewLabels';
 import { Modal } from '../components/common/Modal';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -1598,10 +1599,10 @@ export const InterviewRoomPage: React.FC = () => {
             <div className="font-bold text-xs sm:text-sm text-tron-ink flex flex-wrap items-center gap-1.5">
               <span className="truncate max-w-[160px] sm:max-w-none">{interviewConfig.companyName}</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tron-selected text-tron-ink-accent">
-                {interviewConfig.type.toUpperCase()}
+                {interviewTypeLabel(interviewConfig.type, uiLanguage === 'ja')}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tron-selected text-tron-ink-accent uppercase">
-                {(interviewConfig.difficulty || 'PROFESSIONAL').toString().replace('_', ' ')}
+                {interviewDifficultyLabel(interviewConfig.difficulty, uiLanguage === 'ja')}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tron-well text-tron-ink uppercase">
                 {isJaSession ? 'JA' : 'EN'}
@@ -1665,7 +1666,7 @@ export const InterviewRoomPage: React.FC = () => {
 
           {!voiceAnswersEnabled && (
             <span className="px-2 py-0.5 rounded-full bg-tron-well text-tron-muted text-[10px] font-bold uppercase">
-              Text mode
+              {uiLanguage === 'ja' ? 'テキストモード' : 'Text mode'}
             </span>
           )}
 
@@ -1681,7 +1682,10 @@ export const InterviewRoomPage: React.FC = () => {
                   : 'bg-emerald-400'
               }`}
             />
-            <span className="capitalize font-bold text-tron-ink">AI: {aiState}</span>
+            <span className="capitalize font-bold text-tron-ink" role="status">
+              {uiLanguage === 'ja' ? ({ idle: '待機中', listening: '聞き取り中', thinking: '回答を生成中',
+                speaking: '読み上げ中', error: 'エラー' }[aiState] ?? aiState) : 'AI · ' + aiState}
+            </span>
           </div>
         </div>
 
@@ -2018,7 +2022,7 @@ export const InterviewRoomPage: React.FC = () => {
                         : 'bg-tron-well text-tron-ink'
                     }`}
                   >
-                    {msg.sender === 'user' ? 'YOU' : 'AI'}
+                    {msg.sender === 'user' ? (uiLanguage === 'ja' ? 'あなた' : 'You') : 'AI'}
                   </span>
                   <p
                     className={`p-2 rounded-xl max-w-[80%] ${

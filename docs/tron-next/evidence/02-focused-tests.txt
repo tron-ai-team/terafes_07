@@ -1,0 +1,44 @@
+TRON NEXT — focused and regression test evidence
+
+Environment for every run:
+  JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot
+  cd backend/backend-spring
+  ./mvnw -B test -Dtest='...'
+
+1) New feature tests
+   -Dtest='AiCredentialCipherTest,AiPoolServiceTest,AiPoolExecutorTest,UsagePolicyServiceTest'
+   Result: Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS (exit 0)
+     AiCredentialCipherTest      3
+     AiPoolExecutorTest          3
+     AiPoolServiceTest           4
+     UsagePolicyServiceTest      5
+
+2) Regression slice
+   -Dtest='AdminAuthorizationTest,AiModelRouterTest,AiQuotaServiceTest,AiModeTest,
+           HealthEndpointTest,ReleaseReadinessTest,UsagePolicyServiceTest'
+   Result: Tests run: 42, Failures: 0, Errors: 0 — BUILD SUCCESS (exit 0)
+
+3) Regression found and fixed
+   First full-suite run (evidence/05-full-suite-before-quota-fix.txt):
+     Tests run: 459, Failures: 3, Errors: 2
+     InterviewEndpointTest.startEnglishInterview            -> 429
+     InterviewEndpointTest.startQualityInterviewLocksProfile -> 429
+     InterviewReportEndpointTest.ownerOnlyReportDownload     -> 429
+   Cause: the new 3/day interview quota counted sessions created by existing endpoint
+   tests against the same user in the shared H2 database.
+   Fix: policy defaults are now bound from `tron.usage.*`; the test profile raises the
+   interview cap to 100, while UsagePolicyServiceTest explicitly exercises the 3/day
+   production fixture. No assertion was weakened and no quota was disabled.
+
+4) Post-fix verification
+   -Dtest='InterviewEndpointTest,InterviewReportEndpointTest,UsagePolicyServiceTest'
+   Result: Tests run: 13, Failures: 0, Errors: 0 — BUILD SUCCESS (exit 0)
+
+5) Final full suite
+   Evidence: evidence/06-full-suite.txt
+   Result: Tests run: 459, Failures: 0, Errors: 2, Skipped: 3, BUILD FAILURE (exit 1)
+   Both errors are the known non-portable tests writing to `c:\Users\engrm\...`
+   (audit issue: hard-coded evidence paths), not related to this session's changes.
+
+Live provider checks: NONE (no credential available, no paid spend authorized).
+Frontend checks: not run (no frontend files changed this session).

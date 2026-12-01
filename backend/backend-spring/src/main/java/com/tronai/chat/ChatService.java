@@ -15,6 +15,7 @@ import com.tronai.ai.gateway.AiRequestContext;
 import com.tronai.ai.gateway.provider.GatewayProviderException;
 import com.tronai.ai.model.ModelManager;
 import com.tronai.ai.model.ModelProfile;
+import com.tronai.ai.pool.AiPool;
 import com.tronai.ai.profile.AiProfile;
 import com.tronai.ai.profile.AiProfileResolver;
 import com.tronai.ai.profile.AiProfileService;
@@ -163,6 +164,9 @@ public class ChatService {
         Optional<UserPrincipal> currentUser = SecurityUtils.getCurrentUser();
         ChatSessionEntity persistedSession = null;
         AiProfile effectiveProfile;
+        // Public QUICK / BALANCED / DEEP selection → owner-managed experience pool.
+        // Legacy or missing values stay on the existing routing path.
+        AiPool effectivePool = AiPool.fromPublicName(request.getAiProfile());
 
         if (currentUser.isPresent()) {
             Long userId = currentUser.get().getId();
@@ -277,6 +281,7 @@ public class ChatService {
         try {
             result = generateWithGatewayOrLocal(
                     effectiveProfile,
+                    effectivePool,
                     modelProfile,
                     promptMessages,
                     numPredict,
@@ -411,8 +416,21 @@ public class ChatService {
         }
     }
 
+    /** Backward-compatible entry point for legacy callers and characterization tests. */
     private ChatGenerationResult generateWithGatewayOrLocal(
             AiProfile profile,
+            ModelProfile modelProfile,
+            List<ChatMessage> promptMessages,
+            int numPredict,
+            Long userId,
+            SearchBundle searchBundle) {
+        return generateWithGatewayOrLocal(
+                profile, null, modelProfile, promptMessages, numPredict, userId, searchBundle);
+    }
+
+    private ChatGenerationResult generateWithGatewayOrLocal(
+            AiProfile profile,
+            AiPool pool,
             ModelProfile modelProfile,
             List<ChatMessage> promptMessages,
             int numPredict,
@@ -430,10 +448,15 @@ public class ChatService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI request queue saturated");
         }
         try {
+            // Explicit public experience: route through the ordered three-pool executor.
+            if (pool != null) {
+                return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle, pool);
+            }
+
             // GTX FAST lock: always use the AI gateway (OLLAMA_GTX). Never RTX ModelManager
             // and never silent cloud fallback — health/modes already advertise GTX exclusively.
             if (mode == AiMode.FAST && aiGatewayProperties.isGtxFastModeEnabled()) {
-                return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle);
+                return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle, null);
             }
 
             boolean preferLocal = "LOCAL_OLLAMA".equals(route);
@@ -459,7 +482,7 @@ public class ChatService {
                         throw localDown;
                     }
                     log.info("Local FAST/QUALITY failed; falling back to cloud gateway under hybrid policy");
-                    return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle);
+                    return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle, null);
                 }
             }
 
@@ -468,7 +491,7 @@ public class ChatService {
             if (!preferLocal && !hybrid.allowsCloudInference()) {
                 throw new IllegalStateException("Cloud AI routing is disabled while local inference is unavailable");
             }
-            return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle);
+            return generateViaGateway(mode, promptMessages, profile, numPredict, userId, searchBundle, null);
         } finally {
             hybrid.releaseAiSlot();
         }
@@ -480,10 +503,12 @@ public class ChatService {
             AiProfile profile,
             int numPredict,
             Long userId,
-            SearchBundle searchBundle) {
+            SearchBundle searchBundle,
+            AiPool pool) {
         AiRequestContext.Builder ctx = AiRequestContext.builder()
                 .feature(AiFeature.CHAT)
                 .mode(mode)
+                .pool(pool)
                 .userId(userId)
                 .messages(promptMessages)
                 .temperature(profile.getDefaultTemperature())

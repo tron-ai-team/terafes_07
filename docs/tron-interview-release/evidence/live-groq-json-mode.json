@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-01T09:16:08.146785+00:00",
+  "model": "openai/gpt-oss-120b",
+  "key_present": true,
+  "before_fix": {
+    "status": 400,
+    "latency_ms": 209,
+    "body": {
+      "error": {
+        "message": "'messages' must contain the word 'json' in some form, to use 'response_format' of type 'json_object'.",
+        "type": "invalid_request_error"
+      }
+    }
+  },
+  "after_fix": {
+    "status": 200,
+    "latency_ms": 1088,
+    "body": {
+      "text_head": "{\"questions\":[\"Explain the differences between Java's HashMap and ConcurrentHashMap and when you would use each?\",\"How does the Java memory model handle thread ",
+      "text_chars": 367
+    }
+  },
+  "root_cause_confirmed": true,
+  "fix_confirmed": true
+}

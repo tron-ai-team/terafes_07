@@ -1,0 +1,353 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.tronai:tronai-backend >----------------------
+[INFO] Building tronai-backend 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tronai-backend ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ tronai-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tronai-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ tronai-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ tronai-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.tronai.interview.InterviewAnalysisServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\Thushan\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+10:52:16.402 [main] WARN com.tronai.interview.service.InterviewAnalysisService -- Failed to parse AI analysis JSON: Unrecognized token 'THIS': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.083 s -- in com.tronai.interview.InterviewAnalysisServiceTest
+[INFO] Running com.tronai.interview.InterviewDifficultyModeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in com.tronai.interview.InterviewDifficultyModeTest
+[INFO] Running com.tronai.interview.InterviewEndpointTest
+10:52:17.035 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.tronai.interview.InterviewEndpointTest]: InterviewEndpointTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:52:17.442 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewEndpointTest
+10:52:17.573 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.tronai.interview.InterviewEndpointTest]: InterviewEndpointTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:52:17.581 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewEndpointTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-11-30T10:52:18.154Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewEndpointTest      : Starting InterviewEndpointTest using Java 21.0.13.1 with PID 4328 (started by Thushan in C:\Projects\terafes_07\backend\backend-spring)
+2026-11-30T10:52:18.154Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewEndpointTest      : Running with Spring Boot v4.1.1, Spring v7.0.9
+2026-11-30T10:52:18.154Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewEndpointTest      : The following 1 profile is active: "test"
+2026-11-30T10:52:20.783Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30T10:52:21.153Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 356 ms. Found 55 JPA repository interfaces.
+2026-11-30T10:52:22.682Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-30T10:52:22.957Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:tron_ai_test user=SA
+2026-11-30T10:52:22.957Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-30T10:52:22.978Z  INFO 4328 --- [tron-ai-spring] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:tron_ai_test (H2 2.4)
+2026-11-30T10:52:23.050Z  WARN 4328 --- [tron-ai-spring] [           main] o.f.c.internal.database.base.Database    : Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-11-30T10:52:23.198Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-30T10:52:23.200Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 25 migrations (execution time 00:00.051s)
+2026-11-30T10:52:23.214Z  INFO 4328 --- [tron-ai-spring] [           main] org.flywaydb.core.Flyway                 : All configured schemas are empty; a baseline marker will not be added to Flyway's schema history table. A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended. See https://help.red-gate.com/help/flyway-cli12/help_4.aspx?topic=baseline-on-migrate for more info
+2026-11-30T10:52:23.216Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-30T10:52:23.264Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-30T10:52:23.279Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - initial schema"
+2026-11-30T10:52:23.334Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - auth and persistence"
+2026-11-30T10:52:23.389Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - agent runs"
+2026-11-30T10:52:23.410Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - ai profiles"
+2026-11-30T10:52:23.445Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - provider trace"
+2026-11-30T10:52:23.480Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - desktop agent"
+2026-11-30T10:52:23.510Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - experience language"
+2026-11-30T10:52:23.522Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - task thread and browser"
+2026-11-30T10:52:23.539Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - pairing reconciliation"
+2026-11-30T10:52:23.549Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - user identities and device link"
+2026-11-30T10:52:23.568Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - device link public request"
+2026-11-30T10:52:23.578Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - ai gateway usage quota"
+2026-11-30T10:52:23.605Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - agent task ai profile"
+2026-11-30T10:52:23.618Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - v4 supervisor admin agent"
+2026-11-30T10:52:23.666Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - v4c agent engine device"
+2026-11-30T10:52:23.686Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - career center"
+2026-11-30T10:52:23.755Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - career center v1"
+2026-11-30T10:52:23.793Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - career center v1 templates"
+2026-11-30T10:52:23.803Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - candidate profile master"
+2026-11-30T10:52:23.855Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - cv builder soft delete"
+2026-11-30T10:52:23.867Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - career job source cache"
+2026-11-30T10:52:23.894Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - interview v2 memory"
+2026-11-30T10:52:23.916Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - ai pools and credential slots"
+2026-11-30T10:52:23.923Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - usage policy and ledger"
+2026-11-30T10:52:23.935Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - interview analysis guidance"
+2026-11-30T10:52:23.948Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 25 migrations to schema "public", now at version v25 (execution time 00:00.465s)
+2026-11-30T10:52:24.176Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-30T10:52:24.270Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-11-30T10:52:24.646Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30T10:52:24.712Z  WARN 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30T10:52:24.729Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:tron_ai_test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: tron_ai_test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-30T10:52:27.530Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30T10:52:27.581Z  INFO 4328 --- [tron-ai-spring] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30T10:52:27.725Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-30T10:52:29.649Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-fast -> TRON Fast (qwen3:8b) (OLLAMA)
+2026-11-30T10:52:29.649Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-quality -> TRON Quality (gemma3:12b) (OLLAMA)
+2026-11-30T10:52:29.649Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: qwen3-8b -> Qwen3 8B (OLLAMA)
+2026-11-30T10:52:30.306Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [CV_ANALYSIS] - Analyzes candidate CV profile, extracting verified skills, education, and work experience.
+2026-11-30T10:52:30.306Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [GAP_ANALYSIS] - Compares candidate qualifications against job requirements to identify matching skills and gaps.
+2026-11-30T10:52:30.306Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [INTERVIEW_STRATEGY] - Devises a customized interview preparation strategy addressing candidate weaknesses and company expectations.
+2026-11-30T10:52:30.306Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [JOB_ANALYSIS] - Extracts structured technical and behavioral requirements from the target job description.
+2026-11-30T10:52:30.306Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [QUESTION_GENERATION] - Generates 5 tailored interview questions targeting verified strengths and critical skill gaps.
+2026-11-30T10:52:30.952Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.a.g.c.AiGatewaySecretsBootstrap      : No optional Infisical/local AI secrets file loaded (env vars still apply)
+2026-11-30T10:52:32.627Z  WARN 4328 --- [tron-ai-spring] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-30T10:52:34.154Z DEBUG 4328 --- [tron-ai-spring] [           main] com.tronai.ai.GenerationTraceFilter      : Filter 'generationTraceFilter' configured for use
+2026-11-30T10:52:34.154Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.a.o.LocalOAuthEntryRedirectFilter    : Filter 'localOAuthEntryRedirectFilter' configured for use
+2026-11-30T10:52:34.154Z DEBUG 4328 --- [tron-ai-spring] [           main] c.tronai.auth.JwtAuthenticationFilter    : Filter 'jwtAuthenticationFilter' configured for use
+2026-11-30T10:52:34.157Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-30T10:52:34.157Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-30T10:52:34.174Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T10:52:34.182Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 24 ms
+2026-11-30T10:52:34.350Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewEndpointTest      : Started InterviewEndpointTest in 16.696 seconds (process running for 21.189)
+2026-11-30T10:52:34.714Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.pool.AiPoolBootstrap       : Seeded AI credential slot GROQ_PRIMARY for GROQ (source=PROPERTY, present=false)
+2026-11-30T10:52:34.730Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.pool.AiPoolBootstrap       : Seeded AI credential slot OPENROUTER_1 for OPENROUTER (source=PROPERTY, present=false)
+2026-11-30T10:52:34.735Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.pool.AiPoolBootstrap       : Seeded AI credential slot MISTRAL_PRIMARY for MISTRAL (source=PROPERTY, present=false)
+2026-11-30T10:52:34.744Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.pool.AiPoolBootstrap       : Seeded AI credential slot CLOUDFLARE_PRIMARY for CLOUDFLARE_WORKERS_AI (source=PROPERTY, present=false)
+2026-11-30T10:52:34.749Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.pool.AiPoolBootstrap       : Seeded AI credential slot GEMINI_1 for GEMINI (source=PROPERTY, present=false)
+2026-11-30T10:52:34.784Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-30T10:52:34.784Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui/index.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-11-30T10:52:35.171Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 400 BAD_REQUEST: Unsupported interview difficulty: 'nightmare'. Allowed: FRIENDLY, PROFESSIONAL, BOSS_BATTLE
+2026-11-30T10:52:35.327Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [0dace87a-3481-4d21-8f3e-8c2fbb78fce8] in MySQL with 5 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:35.412Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 400 BAD_REQUEST: Interview Practice supports English and Japanese only
+2026-11-30T10:52:35.453Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [82e7f465-0dcc-48f4-92da-179d5addcfd6] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:35.497Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [8f8cc940-527a-468e-945b-4b01fc83f330] in MySQL with 5 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:35.567Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.576Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [8f8cc940-527a-468e-945b-4b01fc83f330] progressed to index 1 action=FOLLOW_UP quality=ADEQUATE provider=null model=null
+2026-11-30T10:52:35.599Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Stale index received for session [8f8cc940-527a-468e-945b-4b01fc83f330]. Client sent 0, Server current is 1
+2026-11-30T10:52:35.599Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 409 CONFLICT: This interview turn was already submitted
+2026-11-30T10:52:35.632Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.636Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [8f8cc940-527a-468e-945b-4b01fc83f330] progressed to index 2 action=FOLLOW_UP quality=ADEQUATE provider=null model=null
+2026-11-30T10:52:35.664Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.668Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [8f8cc940-527a-468e-945b-4b01fc83f330] progressed to index 3 action=FOLLOW_UP quality=STRONG provider=null model=null
+2026-11-30T10:52:35.689Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.689Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [8f8cc940-527a-468e-945b-4b01fc83f330] progressed to index 4 action=FOLLOW_UP quality=STRONG provider=null model=null
+2026-11-30T10:52:35.714Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.730Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.service.InterviewAnalysisService   : AI interview analysis fell back to deterministic scoring: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.736Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : Publishing async event interview.completed for resource 8f8cc940-527a-468e-945b-4b01fc83f330
+2026-11-30T10:52:35.744Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [127.0.0.1:5672]
+2026-11-30T10:52:35.758Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : [RabbitMQ Publication Failure] Non-critical event interview.completed could not be dispatched (broker unavailable): java.net.ConnectException: Connection refused: getsockopt
+2026-11-30T10:52:35.759Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [8f8cc940-527a-468e-945b-4b01fc83f330] completed after 5 turns action=CLOSE quality=ADEQUATE ai=false
+2026-11-30T10:52:35.767Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 409 CONFLICT: This interview has already ended
+2026-11-30T10:52:35.879Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [83f2ec81-e476-4ad8-bc11-9afac8c13bc4] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:35.897Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 422 UNPROCESSABLE_ENTITY: Answer text cannot be empty
+2026-11-30T10:52:35.930Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [6f97c3c5-9f9b-4e8e-8e20-b0962ab634dc] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:35.979Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:35.980Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [6f97c3c5-9f9b-4e8e-8e20-b0962ab634dc] progressed to index 1 action=FOLLOW_UP quality=STRONG provider=null model=null
+2026-11-30T10:52:36.011Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [f2e118f4-6147-4122-8c2b-3ab87e7d1217] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:36.022Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 422 UNPROCESSABLE_ENTITY: Answer is too long (max 4000 characters)
+2026-11-30T10:52:36.052Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [99004857-a06b-4f7e-be34-e36166456769] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:36.085Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [693be113-bdff-435c-81b9-b846fe872ec6] in MySQL with 3 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.53 s -- in com.tronai.interview.InterviewEndpointTest
+[INFO] Running com.tronai.interview.InterviewQuestionGeneratorTest
+2026-11-30T10:52:36.151Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: offline
+2026-11-30T10:52:36.159Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: offline
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.tronai.interview.InterviewQuestionGeneratorTest
+[INFO] Running com.tronai.interview.InterviewReportEndpointTest
+2026-11-30T10:52:36.179Z  INFO 4328 --- [tron-ai-spring] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.tronai.interview.InterviewReportEndpointTest]: InterviewReportEndpointTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-30T10:52:36.183Z  INFO 4328 --- [tron-ai-spring] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewReportEndpointTest
+2026-11-30T10:52:36.183Z  INFO 4328 --- [tron-ai-spring] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.tronai.interview.InterviewReportEndpointTest]: InterviewReportEndpointTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-30T10:52:36.190Z  INFO 4328 --- [tron-ai-spring] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewReportEndpointTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-11-30T10:52:36.248Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.InterviewReportEndpointTest        : Starting InterviewReportEndpointTest using Java 21.0.13.1 with PID 4328 (started by Thushan in C:\Projects\terafes_07\backend\backend-spring)
+2026-11-30T10:52:36.248Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.i.InterviewReportEndpointTest        : Running with Spring Boot v4.1.1, Spring v7.0.9
+2026-11-30T10:52:36.248Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.InterviewReportEndpointTest        : The following 1 profile is active: "test"
+2026-11-30T10:52:36.996Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30T10:52:37.156Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 157 ms. Found 55 JPA repository interfaces.
+2026-11-30T10:52:37.535Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-11-30T10:52:37.536Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn3: url=jdbc:h2:mem:tron_ai_test user=SA
+2026-11-30T10:52:37.536Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-11-30T10:52:37.539Z  INFO 4328 --- [tron-ai-spring] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:tron_ai_test (H2 2.4)
+2026-11-30T10:52:37.547Z  WARN 4328 --- [tron-ai-spring] [           main] o.f.c.internal.database.base.Database    : Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-11-30T10:52:37.579Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 25 migrations (execution time 00:00.027s)
+2026-11-30T10:52:37.610Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 25
+2026-11-30T10:52:37.613Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-11-30T10:52:37.688Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-30T10:52:37.742Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30T10:52:37.743Z  WARN 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30T10:52:37.744Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:tron_ai_test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: tron_ai_test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-30T10:52:38.477Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30T10:52:38.496Z  INFO 4328 --- [tron-ai-spring] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30T10:52:38.664Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-fast -> TRON Fast (qwen3:8b) (OLLAMA)
+2026-11-30T10:52:38.664Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-quality -> TRON Quality (gemma3:12b) (OLLAMA)
+2026-11-30T10:52:38.664Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: qwen3-8b -> Qwen3 8B (OLLAMA)
+2026-11-30T10:52:38.807Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [CV_ANALYSIS] - Analyzes candidate CV profile, extracting verified skills, education, and work experience.
+2026-11-30T10:52:38.807Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [GAP_ANALYSIS] - Compares candidate qualifications against job requirements to identify matching skills and gaps.
+2026-11-30T10:52:38.807Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [INTERVIEW_STRATEGY] - Devises a customized interview preparation strategy addressing candidate weaknesses and company expectations.
+2026-11-30T10:52:38.807Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [JOB_ANALYSIS] - Extracts structured technical and behavioral requirements from the target job description.
+2026-11-30T10:52:38.807Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [QUESTION_GENERATION] - Generates 5 tailored interview questions targeting verified strengths and critical skill gaps.
+2026-11-30T10:52:38.986Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.a.g.c.AiGatewaySecretsBootstrap      : No optional Infisical/local AI secrets file loaded (env vars still apply)
+2026-11-30T10:52:39.459Z  WARN 4328 --- [tron-ai-spring] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-30T10:52:39.948Z DEBUG 4328 --- [tron-ai-spring] [           main] com.tronai.ai.GenerationTraceFilter      : Filter 'generationTraceFilter' configured for use
+2026-11-30T10:52:39.948Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.a.o.LocalOAuthEntryRedirectFilter    : Filter 'localOAuthEntryRedirectFilter' configured for use
+2026-11-30T10:52:39.948Z DEBUG 4328 --- [tron-ai-spring] [           main] c.tronai.auth.JwtAuthenticationFilter    : Filter 'jwtAuthenticationFilter' configured for use
+2026-11-30T10:52:39.948Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-30T10:52:39.948Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-30T10:52:39.955Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T10:52:39.955Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 7 ms
+2026-11-30T10:52:39.998Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.InterviewReportEndpointTest        : Started InterviewReportEndpointTest in 3.804 seconds (process running for 26.837)
+2026-11-30T10:52:40.021Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-30T10:52:40.021Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui/index.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-11-30T10:52:40.115Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [d0d5a9c7-5075-4c84-9553-b46ab681532b] in MySQL with 2 questions, aiProfile=SMART, model=gateway-smart, user=tester@tron.ai
+2026-11-30T10:52:40.162Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:40.164Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [d0d5a9c7-5075-4c84-9553-b46ab681532b] progressed to index 1 action=FOLLOW_UP quality=ADEQUATE provider=null model=null
+2026-11-30T10:52:40.191Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:40.209Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.service.InterviewAnalysisService   : AI interview analysis fell back to deterministic scoring: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:40.211Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : Publishing async event interview.completed for resource d0d5a9c7-5075-4c84-9553-b46ab681532b
+2026-11-30T10:52:40.213Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [127.0.0.1:5672]
+2026-11-30T10:52:40.213Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : [RabbitMQ Publication Failure] Non-critical event interview.completed could not be dispatched (broker unavailable): java.net.ConnectException: Connection refused: getsockopt
+2026-11-30T10:52:40.213Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [d0d5a9c7-5075-4c84-9553-b46ab681532b] completed after 2 turns action=CLOSE quality=ADEQUATE ai=false
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.092 s -- in com.tronai.interview.InterviewReportEndpointTest
+[INFO] Running com.tronai.interview.InterviewReportServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.tronai.interview.InterviewReportServiceTest
+[INFO] Running com.tronai.interview.InterviewSessionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.tronai.interview.InterviewSessionTest
+[INFO] Running com.tronai.interview.InterviewTurnEngineTest
+2026-11-30T10:52:40.299Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: cloud down
+2026-11-30T10:52:40.305Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: cloud down
+2026-11-30T10:52:40.309Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: cloud down
+2026-11-30T10:52:40.327Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: cloud down
+2026-11-30T10:52:40.348Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: No AI provider route
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.tronai.interview.InterviewTurnEngineTest
+[INFO] Running com.tronai.interview.InterviewVoiceAnswerTest
+2026-11-30T10:52:40.356Z  INFO 4328 --- [tron-ai-spring] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.tronai.interview.InterviewVoiceAnswerTest]: InterviewVoiceAnswerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-30T10:52:40.358Z  INFO 4328 --- [tron-ai-spring] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewVoiceAnswerTest
+2026-11-30T10:52:40.358Z  INFO 4328 --- [tron-ai-spring] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.tronai.interview.InterviewVoiceAnswerTest]: InterviewVoiceAnswerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-30T10:52:40.358Z  INFO 4328 --- [tron-ai-spring] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.tronai.TronAiApplication for test class com.tronai.interview.InterviewVoiceAnswerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-11-30T10:52:40.405Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewVoiceAnswerTest   : Starting InterviewVoiceAnswerTest using Java 21.0.13.1 with PID 4328 (started by Thushan in C:\Projects\terafes_07\backend\backend-spring)
+2026-11-30T10:52:40.405Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewVoiceAnswerTest   : Running with Spring Boot v4.1.1, Spring v7.0.9
+2026-11-30T10:52:40.405Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewVoiceAnswerTest   : The following 1 profile is active: "test"
+2026-11-30T10:52:40.995Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30T10:52:41.134Z  INFO 4328 --- [tron-ai-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 136 ms. Found 55 JPA repository interfaces.
+2026-11-30T10:52:41.471Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-11-30T10:52:41.471Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn5: url=jdbc:h2:mem:tron_ai_test user=SA
+2026-11-30T10:52:41.471Z  INFO 4328 --- [tron-ai-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-11-30T10:52:41.473Z  INFO 4328 --- [tron-ai-spring] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:tron_ai_test (H2 2.4)
+2026-11-30T10:52:41.479Z  WARN 4328 --- [tron-ai-spring] [           main] o.f.c.internal.database.base.Database    : Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-11-30T10:52:41.492Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 25 migrations (execution time 00:00.016s)
+2026-11-30T10:52:41.492Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 25
+2026-11-30T10:52:41.492Z  INFO 4328 --- [tron-ai-spring] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-11-30T10:52:41.559Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-30T10:52:41.579Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30T10:52:41.579Z  WARN 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-30T10:52:41.589Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:tron_ai_test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: tron_ai_test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-30T10:52:42.321Z  INFO 4328 --- [tron-ai-spring] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30T10:52:42.337Z  INFO 4328 --- [tron-ai-spring] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30T10:52:42.495Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-fast -> TRON Fast (qwen3:8b) (OLLAMA)
+2026-11-30T10:52:42.495Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: tron-quality -> TRON Quality (gemma3:12b) (OLLAMA)
+2026-11-30T10:52:42.495Z  INFO 4328 --- [tron-ai-spring] [           main] com.tronai.ai.model.ModelRegistry        : Registered model profile: qwen3-8b -> Qwen3 8B (OLLAMA)
+2026-11-30T10:52:42.605Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [CV_ANALYSIS] - Analyzes candidate CV profile, extracting verified skills, education, and work experience.
+2026-11-30T10:52:42.605Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [GAP_ANALYSIS] - Compares candidate qualifications against job requirements to identify matching skills and gaps.
+2026-11-30T10:52:42.605Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [INTERVIEW_STRATEGY] - Devises a customized interview preparation strategy addressing candidate weaknesses and company expectations.
+2026-11-30T10:52:42.605Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [JOB_ANALYSIS] - Extracts structured technical and behavioral requirements from the target job description.
+2026-11-30T10:52:42.605Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.agent.registry.AgentToolRegistry     : Registered safe agent tool: [QUESTION_GENERATION] - Generates 5 tailored interview questions targeting verified strengths and critical skill gaps.
+2026-11-30T10:52:42.756Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.a.g.c.AiGatewaySecretsBootstrap      : No optional Infisical/local AI secrets file loaded (env vars still apply)
+2026-11-30T10:52:43.094Z  WARN 4328 --- [tron-ai-spring] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-30T10:52:43.642Z DEBUG 4328 --- [tron-ai-spring] [           main] com.tronai.ai.GenerationTraceFilter      : Filter 'generationTraceFilter' configured for use
+2026-11-30T10:52:43.642Z DEBUG 4328 --- [tron-ai-spring] [           main] c.t.a.o.LocalOAuthEntryRedirectFilter    : Filter 'localOAuthEntryRedirectFilter' configured for use
+2026-11-30T10:52:43.642Z DEBUG 4328 --- [tron-ai-spring] [           main] c.tronai.auth.JwtAuthenticationFilter    : Filter 'jwtAuthenticationFilter' configured for use
+2026-11-30T10:52:43.642Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-30T10:52:43.642Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-30T10:52:43.646Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T10:52:43.655Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 13 ms
+2026-11-30T10:52:43.688Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.InterviewVoiceAnswerTest   : Started InterviewVoiceAnswerTest in 3.33 seconds (process running for 30.528)
+2026-11-30T10:52:43.709Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-30T10:52:43.710Z  WARN 4328 --- [tron-ai-spring] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui/index.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-11-30T10:52:43.737Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Voice error 400 BAD_REQUEST: The audio file is empty
+2026-11-30T10:52:43.760Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 404 NOT_FOUND: Interview session was not found
+2026-11-30T10:52:43.805Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Started interview session [40037057-8451-44dc-8c96-dec8e90fa8fb] in MySQL with 2 questions, aiProfile=SMART, model=gateway-smart, user=voice-tester@tron.ai
+2026-11-30T10:52:43.841Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:43.841Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [40037057-8451-44dc-8c96-dec8e90fa8fb] progressed to index 1 action=FOLLOW_UP quality=ADEQUATE provider=null model=null
+2026-11-30T10:52:43.861Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Stale index received for session [40037057-8451-44dc-8c96-dec8e90fa8fb]. Client sent 0, Server current is 1
+2026-11-30T10:52:43.861Z  WARN 4328 --- [tron-ai-spring] [           main] c.tronai.error.GlobalExceptionHandler    : Interview error 409 CONFLICT: This interview turn was already submitted
+2026-11-30T10:52:43.883Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.i.engine.InterviewTurnEngine         : Interview V2 AI turn failed; using transparent safe fallback: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:43.893Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.i.service.InterviewAnalysisService   : AI interview analysis fell back to deterministic scoring: The selected AI experience is temporarily unavailable. Please try again shortly.
+2026-11-30T10:52:43.893Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : Publishing async event interview.completed for resource 40037057-8451-44dc-8c96-dec8e90fa8fb
+2026-11-30T10:52:43.893Z  INFO 4328 --- [tron-ai-spring] [           main] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [127.0.0.1:5672]
+2026-11-30T10:52:43.897Z  WARN 4328 --- [tron-ai-spring] [           main] c.t.queue.RabbitBackgroundJobPublisher   : [RabbitMQ Publication Failure] Non-critical event interview.completed could not be dispatched (broker unavailable): java.net.ConnectException: Connection refused: getsockopt
+2026-11-30T10:52:43.897Z  INFO 4328 --- [tron-ai-spring] [           main] c.t.interview.service.InterviewService   : Interview session [40037057-8451-44dc-8c96-dec8e90fa8fb] completed after 2 turns action=CLOSE quality=ADEQUATE ai=false
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.551 s -- in com.tronai.interview.InterviewVoiceAnswerTest
+[INFO] Running com.tronai.interview.session.InterviewSessionManagerEngineStateTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.tronai.interview.session.InterviewSessionManagerEngineStateTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  34.745 s
+[INFO] Finished at: 2026-11-30T10:52:44Z
+[INFO] ------------------------------------------------------------------------
+FOCUSED_EXIT=0

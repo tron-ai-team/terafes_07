@@ -183,6 +183,12 @@ cloud:
     model-fast: ${CLOUD_AI_MODEL_FAST:}
     model-quality: ${CLOUD_AI_MODEL_QUALITY:}
 
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:false}
+
 management:
   endpoints:
     web:
@@ -190,7 +196,7 @@ management:
         include: health,info
   endpoint:
     health:
-      show-details: when_authorized
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:never}
       probes:
         enabled: true
   health:

@@ -24,11 +24,11 @@ import {
   InterviewDifficulty,
   InterviewMode,
   InterviewLanguage,
+  InterviewAnswerMode,
 } from '../types/interview';
-import { AiProfile } from '../types/aiProfile';
-import { AiProfileSelector } from '../components/common/AiProfileSelector';
-import { resolveLanguage, resolveInterviewLanguage } from '../utils/languageResolver';
+import { resolveInterviewLanguage } from '../utils/languageResolver';
 import { authApi } from '../services/httpClient';
+import { tronApi } from '../services/api';
 import { careerCenterClient } from '../services/careerCenterClient';
 import type { CompanyAnalysis } from '../types/careerCenter';
 
@@ -41,14 +41,8 @@ export const InterviewSetupPage: React.FC = () => {
     uiLocale,
     uiLanguage,
     addToast,
-    aiProfiles,
-    preferredAiProfile,
-    selectedAiMode,
-    setSelectedAiMode,
     user,
   } = useApp();
-
-  const langRes = resolveLanguage(selectedLanguage);
 
   const [companyName, setCompanyName] = useState(interviewConfig.companyName || 'LINEヤフー株式会社 (LY Corporation)');
   const [jobPosition, setJobPosition] = useState(interviewConfig.jobPosition || 'Software Engineer (Backend)');
@@ -57,15 +51,45 @@ export const InterviewSetupPage: React.FC = () => {
     interviewConfig.jobDescription || 'Java / Go / 分散システム開発およびAPI設計'
   );
   const [interviewType, setInterviewType] = useState<InterviewType>(interviewConfig.type || 'technical');
-  const [difficulty, setDifficulty] = useState<InterviewDifficulty>(interviewConfig.difficulty || 'intermediate');
+  const normalizeDifficulty = (value?: InterviewDifficulty): InterviewDifficulty => {
+    switch ((value || '').toUpperCase()) {
+      case 'FRIENDLY':
+      case 'BEGINNER':
+        return 'FRIENDLY';
+      case 'BOSS_BATTLE':
+      case 'ADVANCED':
+        return 'BOSS_BATTLE';
+      default:
+        return 'PROFESSIONAL';
+    }
+  };
+  const [difficulty, setDifficulty] = useState<InterviewDifficulty>(() =>
+    normalizeDifficulty(interviewConfig.difficulty)
+  );
   const [mode, setMode] = useState<InterviewMode>(interviewConfig.mode || 'manual');
+  const [answerMode, setAnswerMode] = useState<InterviewAnswerMode>(
+    interviewConfig.answerMode || 'voice'
+  );
   const [language, setLanguage] = useState<InterviewLanguage>(
     interviewConfig.language || resolveInterviewLanguage(selectedLanguage)
   );
   const [questionCount, setQuestionCount] = useState<number>(interviewConfig.questionCount || 5);
-  const [selectedProfile, setSelectedProfile] = useState<AiProfile>(
-    interviewConfig.aiProfile || 'SMART'
-  );
+  const [quota, setQuota] = useState<{ dailyLimit: number; remainingSessions: number; resetAt?: string } | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    tronApi
+      .getInterviewQuota()
+      .then((q) => {
+        if (mounted) setQuota(q);
+      })
+      .catch(() => {
+        if (mounted) setQuota(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // CV Documents state
   const [userCvs, setUserCvs] = useState<any[]>([]);
@@ -131,6 +155,15 @@ export const InterviewSetupPage: React.FC = () => {
   };
 
   const handleStart = () => {
+    if (quota && quota.remainingSessions <= 0) {
+      addToast(
+        uiLanguage === 'ja'
+          ? '本日の面接回数の上限に達しました。明日また挑戦してください。'
+          : "You have reached today's interview limit. Please continue tomorrow.",
+        'warning'
+      );
+      return;
+    }
     if (!companyName.trim()) {
       addToast('Please enter a company name.', 'warning');
       return;
@@ -140,7 +173,8 @@ export const InterviewSetupPage: React.FC = () => {
       return;
     }
 
-    const resolvedLang = resolveInterviewLanguage(selectedLanguage);
+    const resolvedLang: InterviewLanguage =
+      language === 'english' || language === 'en' ? 'english' : 'japanese';
     const chosenCv = userCvs.find((c) => String(c.id) === selectedCvId);
     const cvName = chosenCv ? chosenCv.filename : (user?.cvFileName || interviewConfig.cvFileName || 'Default_Candidate_Profile.pdf');
     const cvDocumentId =
@@ -158,9 +192,10 @@ export const InterviewSetupPage: React.FC = () => {
       type: selectedAnalysisId ? 'company-specific' : interviewType,
       difficulty,
       mode,
+      answerMode,
       language: resolvedLang,
       questionCount,
-      aiProfile: selectedProfile,
+      aiProfile: 'SMART',
       cvFileName: cvName,
       cvDocumentId,
       companyAnalysisId: selectedAnalysisId || undefined,
@@ -271,24 +306,29 @@ export const InterviewSetupPage: React.FC = () => {
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5">
                   {uiLocale === 'ja' ? '面接言語' : 'Interview Language'}
                 </label>
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80">
-                  <div className="flex items-center gap-2.5">
-                    <Globe2 className="w-4 h-4 text-blue-600 shrink-0" />
-                    <div>
-                      <div className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
-                        <span>{langRes.nativeName}</span>
-                        <span className="text-[10px] text-slate-500 font-normal">({langRes.label})</span>
-                      </div>
-                      <div className="text-[10px] text-slate-500">
-                        {uiLocale === 'ja'
-                          ? 'トップバーのグローバル言語設定と連動中'
-                          : 'Synchronized with top-bar global language selector'}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 uppercase tracking-wide">
-                    Global
-                  </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'japanese' as InterviewLanguage, label: '日本語', en: 'Japanese' },
+                    { id: 'english' as InterviewLanguage, label: 'English', en: '英語' },
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setLanguage(option.id)}
+                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-bold transition-all ${language === option.id
+                          ? 'bg-blue-500/10 border-blue-500 text-blue-700'
+                          : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
+                        }`}
+                    >
+                      <Globe2 className="w-3.5 h-3.5" />
+                      <span>{option.label}</span>
+                    </button>
+                  ))}
+                  <p className="col-span-2 text-[10px] text-slate-400">
+                    {uiLocale === 'ja'
+                      ? '面接は日本語と英語のみ対応しています。'
+                      : 'Interview Practice supports Japanese and English only.'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -355,9 +395,9 @@ export const InterviewSetupPage: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'beginner', label: '初級', en: 'Beginner' },
-                    { id: 'intermediate', label: '中級', en: 'Interm.' },
-                    { id: 'advanced', label: '上級', en: 'Advanced' },
+                    { id: 'FRIENDLY', label: 'Friendly', ja: 'やさしい', en: 'Hints & support' },
+                    { id: 'PROFESSIONAL', label: 'Pro', ja: '実践的', en: 'Realistic' },
+                    { id: 'BOSS_BATTLE', label: 'Boss', ja: '上級', en: 'Challenging' },
                   ].map((d) => (
                     <button
                       key={d.id}
@@ -369,8 +409,8 @@ export const InterviewSetupPage: React.FC = () => {
                           : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      <div className="text-xs">{d.label}</div>
-                      <div className="text-[9px] text-slate-400">{d.en}</div>
+                      <div className="text-xs">{uiLanguage === 'ja' ? d.ja : d.label}</div>
+                      <div className="text-[9px] text-slate-400">{uiLanguage === 'ja' ? d.label : d.en}</div>
                     </button>
                   ))}
                 </div>
@@ -408,6 +448,41 @@ export const InterviewSetupPage: React.FC = () => {
                     <div className="text-[10px] text-slate-400">音声自動検知</div>
                   </button>
                 </div>
+              </div>
+            </div>
+
+            {/* Answer method: text or voice (voice falls back to text) */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
+                {uiLanguage === 'ja' ? '回答方法' : 'Answer Method'}
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAnswerMode('text')}
+                  className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'text'
+                      ? 'bg-blue-500/10 border-blue-500 text-blue-800 shadow-2xs'
+                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
+                    }`}
+                >
+                  <div className="text-xs font-bold">Text</div>
+                  <div className="text-[10px] text-slate-400">
+                    {uiLanguage === 'ja' ? 'キーボードで回答' : 'Type your answer'}
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAnswerMode('voice')}
+                  className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'voice'
+                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
+                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
+                    }`}
+                >
+                  <div className="text-xs font-bold">Voice</div>
+                  <div className="text-[10px] text-slate-400">
+                    {uiLanguage === 'ja' ? 'マイクで回答（失敗時はテキスト）' : 'Microphone (text fallback)'}
+                  </div>
+                </button>
               </div>
             </div>
 
@@ -602,23 +677,28 @@ export const InterviewSetupPage: React.FC = () => {
               </div>
             </div>
 
-            {/* AI Model Selector directly near Start Interview CTA */}
+            {/* Difficulty owns AI depth; internal providers/models are never shown. */}
             <div className="pt-3 pb-1 border-t border-slate-100 flex items-center justify-between">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 font-mono">
-                  {uiLanguage === 'ja' ? 'AIインテリジェンス' : 'AI Intelligence'}
+                  {uiLanguage === 'ja' ? 'AI面接の深さ' : 'AI Interview Depth'}
                 </label>
                 <div className="text-[10px] text-slate-400">
-                  Mode: <span className="font-bold text-blue-600">{selectedAiMode}</span>
+                  {difficulty === 'BOSS_BATTLE'
+                    ? (uiLanguage === 'ja' ? '高難度の深掘り' : 'Advanced deep follow-ups')
+                    : difficulty === 'FRIENDLY'
+                      ? (uiLanguage === 'ja' ? 'ヒント付きのやさしい進行' : 'Supportive with hints')
+                      : (uiLanguage === 'ja' ? '実践的なバランス進行' : 'Balanced, realistic pace')}
                 </div>
               </div>
-              <AiProfileSelector
-                selectedProfile={selectedProfile}
-                onChange={setSelectedProfile}
-                locked={false}
-                availableProfiles={aiProfiles}
-                placement="top"
-              />
+              <div className="text-right">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {uiLanguage === 'ja' ? '本日の残り' : "Today's remaining"}
+                </div>
+                <div className={`text-sm font-black ${quota && quota.remainingSessions <= 0 ? 'text-red-500' : 'text-blue-600'}`}>
+                  {quota ? `${quota.remainingSessions} / ${quota.dailyLimit}` : '—'}
+                </div>
+              </div>
             </div>
 
             {/* Launch CTA */}
@@ -628,7 +708,9 @@ export const InterviewSetupPage: React.FC = () => {
               className="w-full shadow-lg shadow-blue-500/30"
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              {uiLanguage === 'ja' ? '面接を開始する' : 'START INTERVIEW'}
+              {quota && quota.remainingSessions <= 0
+                ? (uiLanguage === 'ja' ? '本日の上限に達しました' : 'DAILY LIMIT REACHED')
+                : (uiLanguage === 'ja' ? '面接を開始する' : 'START INTERVIEW')}
             </NeonButton>
           </GlassCard>
 

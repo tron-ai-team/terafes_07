@@ -1,0 +1,417 @@
+{
+  "generated_at": "2026-12-01T09:52:44.630184+00:00",
+  "scenario_set": "remaining",
+  "registration": {
+    "status": 200,
+    "latency_ms": 528,
+    "keys": [
+      "accessToken",
+      "expiresIn",
+      "tokenType",
+      "user"
+    ],
+    "error": null
+  },
+  "scenarios": [
+    {
+      "label": "friendly_ja",
+      "difficulty": "FRIENDLY",
+      "language": "japanese",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 1280,
+          "finished": null,
+          "next_question": "\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3067\u3001\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u5f79\u5272\u3092\u62c5\u308f\u308c\u305f\u306e\u304b\u3001\u305d\u3057\u3066\u6210\u679c\u3092\u4e0a\u3052\u3089\u308c\u305f\u3053\u3068\u304c\u3088\u304f\u4f1d\u308f\u308a\u307e\u3059\u3002 \u305d\u306e\u79fb\u884c\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3067\u76f4\u9762\u3057\u305f\u6700\u5927\u306e\u8ab2\u984c\u306f\u4f55\u3067\u3057\u305f\u304b\uff1f\u307e\u305f\u3001\u3069\u306e\u3088\u3046\u306b\u89e3\u6c7a\u3055\u308c\u305f\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 987,
+          "finished": null,
+          "next_question": "\u5177\u4f53\u7684\u306a\u8ab2\u984c\u306b\u6c17\u3065\u304d\u3001\u77ed\u6642\u9593\u3067\u5b9f\u65bd\u3067\u304d\u308b\u30b9\u30e2\u30fc\u30af\u30c6\u30b9\u30c8\u3092\u5fc5\u9808\u5316\u3055\u308c\u305f\u70b9\u3001\u305d\u3057\u3066\u4e0d\u5177\u5408\u304c\u5927\u5e45\u306b\u6e1b\u5c11\u3057\u305f\u6210\u679c\u3001\u3088\u304f\u4f1d\u308f\u308a\u307e\u3057\u305f\u3002\u30c1\u30fc\u30e0\u3067\u305d\u306e\u53d6\u308a\u7d44\u307f\u3092\u9032\u3081\u308b\u969b\u3001\u3069\u306e\u3088\u3046\u306b\u5408\u610f\u3092\u5f97\u3066\u5b9f\u88c5\u3055\u308c\u305f\u306e\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 874,
+          "finished": null,
+          "next_question": "\u8a2d\u8a08\u30e1\u30e2\u3067\u30c8\u30ec\u30fc\u30c9\u30aa\u30d5\u3092\u307e\u3068\u3081\u3001\u77ed\u6642\u9593\u3067\u5408\u610f\u3092\u5f97\u3089\u308c\u305f\u306e\u306f\u3068\u3066\u3082\u52b9\u679c\u7684\u306a\u30a2\u30d7\u30ed\u30fc\u30c1\u3067\u3059\u306d\u3002 \u305d\u306e\u8a2d\u8a08\u30e1\u30e2\u3067\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u30c8\u30ec\u30fc\u30c9\u30aa\u30d5\u3092\u691c\u8a0e\u3055\u308c\u3001\u6700\u7d42\u7684\u306a\u6c7a\u5b9a\u306f\u3069\u306e\u3088\u3046\u306b\u4e0b\u3055\u308c\u305f\u306e\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 1093,
+          "finished": null,
+          "next_question": "\u3054\u5171\u6709\u3044\u305f\u3060\u304d\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u5148\u307b\u3069\u306e\u8a2d\u8a08\u30e1\u30e2\u306e\u4ef6\u3068\u306f\u5225\u306e\u8a71\u984c\u306b\u306a\u3063\u3066\u3057\u307e\u3044\u307e\u3057\u305f\u306e\u3067\u3001\u6b21\u306e\u8cea\u554f\u306b\u79fb\u3089\u305b\u3066\u3044\u305f\u3060\u304d\u307e\u3059\u306d\u3002 \u3054\u81ea\u8eab\u306e\u5f37\u307f\u3068\u5f31\u307f\u306b\u3064\u3044\u3066\u3001\u5177\u4f53\u7684\u306a\u30a8\u30d4\u30bd\u30fc\u30c9\u3092\u4ea4\u3048\u3066\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 7621,
+          "finished": null,
+          "next_question": "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u304a\u8a71\u3092\u4f3a\u3048\u3066\u5b09\u3057\u304b\u3063\u305f\u3067\u3059\u3002\u672c\u65e5\u306f\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3067\u3001\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u5f79\u5272\u3092\u62c5\u308f\u308c\u305f\u306e\u304b\u3001\u305d\u3057\u3066\u6210\u679c\u3092\u4e0a\u3052\u3089\u308c\u305f\u3053\u3068\u304c\u3088\u304f\u4f1d\u308f\u308a\u307e\u3059\u3002 \u305d\u306e\u79fb\u884c\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3067\u76f4\u9762\u3057\u305f\u6700\u5927\u306e\u8ab2\u984c\u306f\u4f55\u3067\u3057\u305f\u304b\uff1f\u307e\u305f\u3001\u3069\u306e\u3088\u3046\u306b\u89e3\u6c7a\u3055\u308c\u305f\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u5177\u4f53\u7684\u306a\u8ab2\u984c\u306b\u6c17\u3065\u304d\u3001\u77ed\u6642\u9593\u3067\u5b9f\u65bd\u3067\u304d\u308b\u30b9\u30e2\u30fc\u30af\u30c6\u30b9\u30c8\u3092\u5fc5\u9808\u5316\u3055\u308c\u305f\u70b9\u3001\u305d\u3057\u3066\u4e0d\u5177\u5408\u304c\u5927\u5e45\u306b\u6e1b\u5c11\u3057\u305f\u6210\u679c\u3001\u3088\u304f\u4f1d\u308f\u308a\u307e\u3057\u305f\u3002\u30c1\u30fc\u30e0\u3067\u305d\u306e\u53d6\u308a\u7d44\u307f\u3092\u9032\u3081\u308b\u969b\u3001\u3069\u306e\u3088\u3046\u306b\u5408\u610f\u3092\u5f97\u3066\u5b9f\u88c5\u3055\u308c\u305f\u306e\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u8a2d\u8a08\u30e1\u30e2\u3067\u30c8\u30ec\u30fc\u30c9\u30aa\u30d5\u3092\u307e\u3068\u3081\u3001\u77ed\u6642\u9593\u3067\u5408\u610f\u3092\u5f97\u3089\u308c\u305f\u306e\u306f\u3068\u3066\u3082\u52b9\u679c\u7684\u306a\u30a2\u30d7\u30ed\u30fc\u30c1\u3067\u3059\u306d\u3002 \u305d\u306e\u8a2d\u8a08\u30e1\u30e2\u3067\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u30c8\u30ec\u30fc\u30c9\u30aa\u30d5\u3092\u691c\u8a0e\u3055\u308c\u3001\u6700\u7d42\u7684\u306a\u6c7a\u5b9a\u306f\u3069\u306e\u3088\u3046\u306b\u4e0b\u3055\u308c\u305f\u306e\u304b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u3054\u5171\u6709\u3044\u305f\u3060\u304d\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u5148\u307b\u3069\u306e\u8a2d\u8a08\u30e1\u30e2\u306e\u4ef6\u3068\u306f\u5225\u306e\u8a71\u984c\u306b\u306a\u3063\u3066\u3057\u307e\u3044\u307e\u3057\u305f\u306e\u3067\u3001\u6b21\u306e\u8cea\u554f\u306b\u79fb\u3089\u305b\u3066\u3044\u305f\u3060\u304d\u307e\u3059\u306d\u3002 \u3054\u81ea\u8eab\u306e\u5f37\u307f\u3068\u5f31\u307f\u306b\u3064\u3044\u3066\u3001\u5177\u4f53\u7684\u306a\u30a8\u30d4\u30bd\u30fc\u30c9\u3092\u4ea4\u3048\u3066\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u304a\u8a71\u3092\u4f3a\u3048\u3066\u5b09\u3057\u304b\u3063\u305f\u3067\u3059\u3002\u672c\u65e5\u306f\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 139,
+        "quota_remaining": 2,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "f63d08a2-e1ae-4a54-8af3-0fb26df04cc4",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 101,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 59,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 76,
+        "communicationScore": 74,
+        "technicalScore": 79,
+        "confidenceScore": 72,
+        "suggestions_count": 3,
+        "examples_count": 2,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 818,
+        "bytes": 205754,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 57,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    },
+    {
+      "label": "professional_en",
+      "difficulty": "PROFESSIONAL",
+      "language": "english",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 1402,
+          "finished": null,
+          "next_question": "That\u2019s an impressive achievement. Could you walk me through the biggest technical challenge you faced during the migration and how you addressed it?",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 2047,
+          "finished": null,
+          "next_question": "That\u2019s a great example of proactively improving release quality. How did you measure the drop in hot\u2011fix regressions, and did the added smoke test affect your team\u2019s release cadence?",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 1832,
+          "finished": null,
+          "next_question": "I appreciate the example of how you resolved the API contract disagreement. To circle back to my previous question, could you tell me what specific metrics you used to track the hot\u2011fix regression rate and whether the tw",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 2026,
+          "finished": null,
+          "next_question": "I appreciate you sharing how you're actively improving your public speaking by joining the demo rotation\u2014that's a valuable growth step. To help us understand the impact of your process changes, could you tell me what spe",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 6970,
+          "finished": null,
+          "next_question": "Thank you for sharing your motivation; it\u2019s great to hear you\u2019re excited about combining distributed systems work with direct customer impact. We appreciate your time today and wish you the best of luck with your applica",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "That\u2019s an impressive achievement. Could you walk me through the biggest technical challenge you faced during the migration and how you addressed it?",
+        "That\u2019s a great example of proactively improving release quality. How did you measure the drop in hot\u2011fix regressions, and did the added smoke test affect your team\u2019s release cadence?",
+        "I appreciate the example of how you resolved the API contract disagreement. To circle back to my previous question, could you tell me what specific metrics you used to track the hot\u2011fix regression rate and whether the tw",
+        "I appreciate you sharing how you're actively improving your public speaking by joining the demo rotation\u2014that's a valuable growth step. To help us understand the impact of your process changes, could you tell me what spe",
+        "Thank you for sharing your motivation; it\u2019s great to hear you\u2019re excited about combining distributed systems work with direct customer impact. We appreciate your time today and wish you the best of luck with your applica"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 66,
+        "quota_remaining": 1,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "b3e1a021-2fd1-4ea3-837c-cc0cf5b78c82",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 79,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 44,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 67,
+        "communicationScore": 82,
+        "technicalScore": 58,
+        "confidenceScore": 79,
+        "suggestions_count": 3,
+        "examples_count": 1,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 394,
+        "bytes": 118153,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 51,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    },
+    {
+      "label": "boss_battle_ja",
+      "difficulty": "BOSS_BATTLE",
+      "language": "japanese",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 3236,
+          "finished": null,
+          "next_question": "\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u79fb\u884c\u3067p95\u30ec\u30a4\u30c6\u30f3\u30b7\u309238%\u6539\u5584\u3055\u308c\u305f\u306e\u306f\u7d20\u6674\u3089\u3057\u3044\u6210\u679c\u3067\u3059\u306d\u3002\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u306b\u5206\u5272\u3057\u3001\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u306e\u30ea\u30b9\u30af\u3092\u3069\u3046\u7ba1\u7406\u3055\u308c\u307e\u3057\u305f\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 4760,
+          "finished": null,
+          "next_question": "\u7dca\u6025\u5bfe\u5fdc\u6642\u306e\u30ea\u30ea\u30fc\u30b9\u624b\u9806\u6539\u5584\u306b\u3064\u3044\u3066\u306e\u3054\u8aac\u660e\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u305f\u3060\u3001\u5148\u307b\u3069\u304a\u5c0b\u306d\u3057\u305f\u306e\u306f\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u5177\u4f53\u7684\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u306e\u30ea\u30b9\u30af\u7ba1\u7406\u306b\u3064\u3044\u3066\u3067\u3057\u305f\u3002\u6539\u3081\u3066\u3001\u3069\u306e\u3088\u3046\u306a\u30de\u30a4\u30af\u30ed\u30b5\u30fc\u30d3\u30b9\u69cb\u6210\u306b\u5206\u5272\u3055\u308c\u305f\u306e\u304b\u3001\u307e\u305f\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u306e\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u8a73\u3057\u304f\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 3276,
+          "finished": null,
+          "next_question": "API\u4ed5\u69d8\u306e\u5408\u610f\u5f62\u6210\u30d7\u30ed\u30bb\u30b9\u306b\u3064\u3044\u3066\u306e\u3054\u5171\u6709\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u3057\u304b\u3057\u3001\u73fe\u5728\u304a\u805e\u304d\u3057\u3066\u3044\u308b\u306e\u306f\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u5177\u4f53\u7684\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u8a2d\u8a08\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u3067\u3059\u3002\u4f8b\u3048\u3070\u3001\u30b5\u30fc\u30d3\u30b9\u3092\u3069\u306e\u3088\u3046\u306a\u5883\u754c\u3067\u5206\u5272\u3057\u305f\u306e\u304b\u3001\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u306e\u79fb\u884c\u306b\u306f\u30e9\u30a4\u30d6\u30de\u30a4\u30b0\u30ec\u30fc\u30b7\u30e7\u30f3\u3084\u30c7\u30e5\u30a2\u30eb\u30e9\u30a4\u30c6\u30a3\u30f3\u30b0\u306a\u3069\u306e\u3069\u306e\u3088\u3046\u306a\u624b\u6cd5\u3092\u63a1\u7528\u3055\u308c\u305f\u306e\u304b\u3001\u5177\u4f53\u7684\u306b\u8aac\u660e\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 3144,
+          "finished": null,
+          "next_question": "\u767a\u8868\u30b9\u30ad\u30eb\u306e\u6210\u9577\u306b\u3064\u3044\u3066\u306e\u3054\u5171\u6709\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u305f\u3060\u3001\u73fe\u5728\u306f\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u7d4c\u9a13\u306b\u3064\u3044\u3066\u4f3a\u3063\u3066\u304a\u308a\u3001\u7279\u306b\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u8a2d\u8a08\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u7126\u70b9\u3092\u5f53\u3066\u3066\u3044\u307e\u3059\u3002\u5177\u4f53\u7684\u306a\u6280\u8853\u7684\u9078\u629e\u3084\u5b9f\u88c5\u624b\u6cd5\u306b\u3064\u3044\u3066\u8a73\u3057\u304f\u304a\u805e\u304b\u305b\u304f\u3060\u3055\u3044\u3002",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 22490,
+          "finished": null,
+          "next_question": "\u672c\u65e5\u306f\u8cb4\u91cd\u306a\u3054\u7d4c\u9a13\u3084\u3054\u610f\u898b\u3092\u304a\u805e\u304b\u305b\u3044\u305f\u3060\u304d\u3001\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002TRON AI Labs\u3068\u3057\u3066\u306e\u691c\u8a0e\u3092\u9032\u3081\u3055\u305b\u3066\u3044\u305f\u3060\u304d\u307e\u3059\u3002",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u79fb\u884c\u3067p95\u30ec\u30a4\u30c6\u30f3\u30b7\u309238%\u6539\u5584\u3055\u308c\u305f\u306e\u306f\u7d20\u6674\u3089\u3057\u3044\u6210\u679c\u3067\u3059\u306d\u3002\u5177\u4f53\u7684\u306b\u3069\u306e\u3088\u3046\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u306b\u5206\u5272\u3057\u3001\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u306e\u30ea\u30b9\u30af\u3092\u3069\u3046\u7ba1\u7406\u3055\u308c\u307e\u3057\u305f\u304b\uff1f",
+        "\u7dca\u6025\u5bfe\u5fdc\u6642\u306e\u30ea\u30ea\u30fc\u30b9\u624b\u9806\u6539\u5584\u306b\u3064\u3044\u3066\u306e\u3054\u8aac\u660e\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u305f\u3060\u3001\u5148\u307b\u3069\u304a\u5c0b\u306d\u3057\u305f\u306e\u306f\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u5177\u4f53\u7684\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u306e\u30ea\u30b9\u30af\u7ba1\u7406\u306b\u3064\u3044\u3066\u3067\u3057\u305f\u3002\u6539\u3081\u3066\u3001\u3069\u306e\u3088\u3046\u306a\u30de\u30a4\u30af\u30ed\u30b5\u30fc\u30d3\u30b9\u69cb\u6210\u306b\u5206\u5272\u3055\u308c\u305f\u306e\u304b\u3001\u307e\u305f\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u306e\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u8a73\u3057\u304f\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "API\u4ed5\u69d8\u306e\u5408\u610f\u5f62\u6210\u30d7\u30ed\u30bb\u30b9\u306b\u3064\u3044\u3066\u306e\u3054\u5171\u6709\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u3057\u304b\u3057\u3001\u73fe\u5728\u304a\u805e\u304d\u3057\u3066\u3044\u308b\u306e\u306f\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u5177\u4f53\u7684\u306a\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u8a2d\u8a08\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u3067\u3059\u3002\u4f8b\u3048\u3070\u3001\u30b5\u30fc\u30d3\u30b9\u3092\u3069\u306e\u3088\u3046\u306a\u5883\u754c\u3067\u5206\u5272\u3057\u305f\u306e\u304b\u3001\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u306e\u79fb\u884c\u306b\u306f\u30e9\u30a4\u30d6\u30de\u30a4\u30b0\u30ec\u30fc\u30b7\u30e7\u30f3\u3084\u30c7\u30e5\u30a2\u30eb\u30e9\u30a4\u30c6\u30a3\u30f3\u30b0\u306a\u3069\u306e\u3069\u306e\u3088\u3046\u306a\u624b\u6cd5\u3092\u63a1\u7528\u3055\u308c\u305f\u306e\u304b\u3001\u5177\u4f53\u7684\u306b\u8aac\u660e\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u767a\u8868\u30b9\u30ad\u30eb\u306e\u6210\u9577\u306b\u3064\u3044\u3066\u306e\u3054\u5171\u6709\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u305f\u3060\u3001\u73fe\u5728\u306f\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u7d4c\u9a13\u306b\u3064\u3044\u3066\u4f3a\u3063\u3066\u304a\u308a\u3001\u7279\u306b\u30e2\u30ce\u30ea\u30b9\u5206\u5272\u306e\u30a2\u30fc\u30ad\u30c6\u30af\u30c1\u30e3\u8a2d\u8a08\u3068\u30c7\u30fc\u30bf\u30d9\u30fc\u30b9\u79fb\u884c\u6226\u7565\u306b\u3064\u3044\u3066\u7126\u70b9\u3092\u5f53\u3066\u3066\u3044\u307e\u3059\u3002\u5177\u4f53\u7684\u306a\u6280\u8853\u7684\u9078\u629e\u3084\u5b9f\u88c5\u624b\u6cd5\u306b\u3064\u3044\u3066\u8a73\u3057\u304f\u304a\u805e\u304b\u305b\u304f\u3060\u3055\u3044\u3002",
+        "\u672c\u65e5\u306f\u8cb4\u91cd\u306a\u3054\u7d4c\u9a13\u3084\u3054\u610f\u898b\u3092\u304a\u805e\u304b\u305b\u3044\u305f\u3060\u304d\u3001\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002TRON AI Labs\u3068\u3057\u3066\u306e\u691c\u8a0e\u3092\u9032\u3081\u3055\u305b\u3066\u3044\u305f\u3060\u304d\u307e\u3059\u3002"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 80,
+        "quota_remaining": 0,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "29a05c77-a5f0-4f7d-b213-9b3c40508b22",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 41,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 40,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 45,
+        "communicationScore": 65,
+        "technicalScore": 25,
+        "confidenceScore": 70,
+        "suggestions_count": 3,
+        "examples_count": 1,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 313,
+        "bytes": 197044,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 38,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    }
+  ],
+  "quota": {
+    "before": {
+      "dailyLimit": 3,
+      "used": 0,
+      "remainingSessions": 3,
+      "resetAt": "2026-12-01",
+      "unlimited": false
+    },
+    "after_three": {
+      "dailyLimit": 3,
+      "used": 3,
+      "remainingSessions": 0,
+      "resetAt": "2026-12-01",
+      "unlimited": false
+    }
+  },
+  "history": {
+    "list_status": 200,
+    "count": 3
+  },
+  "delete": {
+    "delete_status": 200,
+    "get_after_delete_status": 404,
+    "list_status_after_delete": 200,
+    "count_after_delete": 2
+  },
+  "fourth_start": {
+    "status": 429,
+    "body": {
+      "code": "QUOTA_EXCEEDED",
+      "detail": "You have reached today's interview limit. Please continue tomorrow."
+    },
+    "raw": "{\"code\":\"QUOTA_EXCEEDED\",\"detail\":\"You have reached today's interview limit. Please continue tomorrow.\"}"
+  }
+}

@@ -111,6 +111,10 @@ class InterviewAnalysisServiceTest {
                 .contains("Answer Relevance", "Technical Understanding");
         assertThat(result.getCategoryAssessments().stream()
                 .anyMatch(c -> "not_assessed".equals(c.getLevel()) && c.getScore() == null)).isFalse();
+        assertThat(result.getCategoryAssessments().stream().map(c -> c.getCategory()))
+                .contains("Answer Structure", "Language Accuracy", "Logical Thinking");
+        assertThat(result.getImprovementSuggestions()).isNotEmpty();
+        assertThat(result.getImprovedAnswerExamples()).isNotEmpty();
     }
 
     @Test

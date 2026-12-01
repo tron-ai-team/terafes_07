@@ -13,6 +13,8 @@ import com.tronai.voice.VoiceService;
 import com.tronai.voice.dto.V1VoiceAnswerResponse;
 import com.tronai.voice.dto.VoiceLatencyDto;
 import io.swagger.v3.oas.annotations.Operation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,27 +35,32 @@ import java.util.regex.Pattern;
 @Tag(name = "Interview", description = "Interview simulation, progression, history, and analysis endpoints")
 public class InterviewController {
 
+    private static final Logger log = LoggerFactory.getLogger(InterviewController.class);
     private static final Pattern JAPANESE_PATTERN = Pattern.compile("[\\u3040-\\u30FF\\u4E00-\\u9FFF]");
 
     private final InterviewService interviewService;
     private final SpeechToTextProvider speechToTextProvider;
     private final SpeechSynthesisRouter speechSynthesisRouter;
     private final AudioStoreService audioStoreService;
+    private final InterviewRateLimitGuard rateLimit;
 
     @Autowired
     public InterviewController(InterviewService interviewService,
                                SpeechToTextProvider speechToTextProvider,
                                SpeechSynthesisRouter speechSynthesisRouter,
-                               AudioStoreService audioStoreService) {
+                               AudioStoreService audioStoreService,
+                               InterviewRateLimitGuard rateLimit) {
         this.interviewService = interviewService;
         this.speechToTextProvider = speechToTextProvider;
         this.speechSynthesisRouter = speechSynthesisRouter;
         this.audioStoreService = audioStoreService;
+        this.rateLimit = rateLimit;
     }
 
     @PostMapping("/start")
     @Operation(summary = "Start interview", description = "Initializes an interview session and returns the opening question")
     public ResponseEntity<InterviewStartResponse> startInterview(@RequestBody(required = false) InterviewConfigDto config) {
+        rateLimit.checkStart(SecurityUtils.getRequiredUserId());
         InterviewStartResponse response = interviewService.startInterview(config);
         return ResponseEntity.ok(response);
     }
@@ -63,6 +70,7 @@ public class InterviewController {
     public ResponseEntity<InterviewAnswerResponse> submitAnswer(
             @PathVariable("interviewId") String interviewId,
             @RequestBody InterviewAnswerRequest request) {
+        rateLimit.checkTurn(SecurityUtils.getRequiredUserId());
         InterviewAnswerResponse response = interviewService.submitAnswer(
                 interviewId,
                 request != null ? request.getQuestionIndex() : null,
@@ -78,6 +86,7 @@ public class InterviewController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "question_index", required = false) Integer questionIndex) {
 
+        rateLimit.checkTurn(SecurityUtils.getRequiredUserId());
         long totalStarted = System.currentTimeMillis();
 
         if (file == null || file.isEmpty()) {
@@ -147,7 +156,10 @@ public class InterviewController {
                         audioUrl = "/api/v1/voice/audio/" + clipId;
                     }
                 } catch (Exception ttsFailure) {
-                    // Never let TTS failure destroy a successful interview answer turn.
+                    // Never let TTS failure destroy a successful interview answer turn, but do not
+                    // hide it: a silent catch made an empty audioUrl look like "no audio configured".
+                    log.warn("Interview TTS failed for session {}: {}",
+                            interviewId, ttsFailure.getMessage());
                     ttsMs = 0;
                 }
             }
@@ -185,6 +197,29 @@ public class InterviewController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .header("Content-Disposition", "attachment; filename=\"interview-report-" + interviewId + ".pdf\"")
                 .body(pdf);
+    }
+
+    /** Remaining daily interview sessions (server-authoritative, LV-07). */
+    @GetMapping("/quota")
+    @Operation(summary = "Get interview quota", description = "Returns the authenticated user's remaining daily interview sessions")
+    public ResponseEntity<java.util.Map<String, Object>> getQuota() {
+        Long userId = SecurityUtils.getRequiredUserId();
+        var snapshot = interviewService.interviewQuota(userId);
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("dailyLimit", snapshot.limit());
+        body.put("used", snapshot.used());
+        body.put("remainingSessions", snapshot.remaining());
+        body.put("resetAt", snapshot.resetAt());
+        body.put("unlimited", snapshot.unlimited());
+        return ResponseEntity.ok(body);
+    }
+
+    /** Resume an interrupted interview owned by the authenticated user (LV-06). */
+    @GetMapping("/{interviewId}/resume")
+    @Operation(summary = "Resume interview", description = "Returns configuration and transcript so an unfinished session can continue")
+    public ResponseEntity<InterviewDetailDto> resumeInterview(@PathVariable("interviewId") String interviewId) {
+        Long userId = SecurityUtils.getRequiredUserId();
+        return ResponseEntity.ok(interviewService.resumeUserInterview(userId, interviewId));
     }
 
     @GetMapping

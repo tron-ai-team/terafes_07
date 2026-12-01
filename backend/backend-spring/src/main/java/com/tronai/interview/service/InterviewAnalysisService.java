@@ -89,7 +89,8 @@ public class InterviewAnalysisService {
         result.setCompanyName(company);
         result.setJobPosition(role);
         result.setInterviewType(session.getConfig().getType() != null ? session.getConfig().getType() : "technical");
-        result.setDifficulty(session.getConfig().getDifficulty() != null ? session.getConfig().getDifficulty() : "intermediate");
+        result.setDifficulty(com.tronai.interview.engine.InterviewDifficultyMode
+                .fromStored(session.getConfig().getDifficulty()).name());
         result.setDurationMinutes((int) minutes);
         result.setCompletionDate(completionDate);
         result.setTranscript(session.getTranscript());
@@ -110,6 +111,7 @@ public class InterviewAnalysisService {
                         || result.getStrongPoints() == null || result.getStrongPoints().isEmpty()) {
                     populateDeterministicAnalysis(session, result, isEnglish);
                 }
+                ensureGuidance(session, result, isEnglish);
                 return result;
             }
         } catch (Exception e) {
@@ -119,6 +121,7 @@ public class InterviewAnalysisService {
         // Deterministic fallback scoring based on answers
         populateDeterministicAnalysis(session, result, isEnglish);
         ensureCategoryAssessments(session, result, isEnglish);
+        ensureGuidance(session, result, isEnglish);
         return result;
     }
 
@@ -134,7 +137,10 @@ public class InterviewAnalysisService {
                     .append(turn.getContent()).append("\n");
         }
 
-        String assessmentsBlock = formatAssessmentsForPrompt(session.getAssessments());
+        com.tronai.interview.engine.InterviewDifficultyMode difficultyMode =
+                com.tronai.interview.engine.InterviewDifficultyMode.fromStored(session.getConfig().getDifficulty());
+        String assessmentsBlock = "Interview difficulty: " + difficultyMode.name() + "\n"
+                + formatAssessmentsForPrompt(session.getAssessments());
 
         String prompt = """
                 あなたは採用面接の専門評価者です。以下の面接対話ログと各ターン評価メモだけを根拠にして、JSON形式で評価を返してください。
@@ -165,7 +171,9 @@ public class InterviewAnalysisService {
                     "task": "課題のまとめ",
                     "action": "とった行動のまとめ",
                     "result": "成果のまとめ"
-                  }
+                  },
+                  "improvementSuggestions": ["候補者の実際の回答に基づく具体的な改善行動"],
+                  "improvedAnswerExamples": ["候補者が話した内容だけを使った改善例（新しい経歴は創作しない）"]
                 }
                 categoryAssessments には必ず次の7カテゴリを含めてください（根拠不足時は level=not_assessed, score=null）:
                 Answer Relevance / 回答の関連性,
@@ -175,6 +183,11 @@ public class InterviewAnalysisService {
                 Specificity / 具体性,
                 Consistency / 一貫性,
                 Role Readiness / 職務適性
+                Answer Structure / 回答構成,
+                Language Accuracy / 言語の正確さ,
+                Logical Thinking / 論理的思考
+                全難易度で同一の0-100採点基準を使用し、期待水準のみ難易度に応じて調整してください
+                （FRIENDLY=基礎、PROFESSIONAL=実務、BOSS_BATTLE=設計・トレードオフ）。ランダムな点数は禁止です。
                 --- 各ターン評価メモ (per-turn assessments) ---
                 """ + assessmentsBlock + """
                 --- 面接対話ログ ---
@@ -189,20 +202,21 @@ public class InterviewAnalysisService {
                 ChatMessage.builder().role("user").content(prompt).build()
         );
 
-        // Interview V2: prefer cloud SMART/ULTRA via gateway; do not silently use dead local FAST.
-        ChatGenerationResult response;
-        AiProfile logical = com.tronai.interview.engine.InterviewTurnEngine
-                .resolveInterviewRoutingProfile(session.getAiProfile());
         if (aiGateway == null) {
             return false;
         }
+        // Difficulty owns routing: FRIENDLY→QUICK, PROFESSIONAL→BALANCED, BOSS_BATTLE→DEEP.
+        ChatGenerationResult response;
         response = aiGateway.generate(AiRequestContext.builder()
                 .feature(AiFeature.INTERVIEW_FEEDBACK)
-                .mode(logical == AiProfile.ULTRA ? AiMode.ULTRA : AiMode.SMART)
+                .mode(difficultyMode.pool().legacyMode())
+                .pool(difficultyMode.pool())
                 .userId(com.tronai.auth.SecurityUtils.getCurrentUser().map(u -> u.getId()).orElse(null))
                 .messages(messages)
                 .temperature(0.2)
-                .maxTokens(800)
+                // The rubric JSON (10 categories + radar + STAR + guidance) exceeds 800 tokens,
+                // which truncated the object and silently forced deterministic scoring.
+                .maxTokens(2600)
                 .jsonMode(true)
                 .allowCloud(true)
                 .idempotencyKey(UUID.randomUUID().toString())
@@ -343,6 +357,9 @@ public class InterviewAnalysisService {
                     result.setCategoryAssessments(categories);
                 }
             }
+
+            result.setImprovementSuggestions(textList(root, "improvementSuggestions"));
+            result.setImprovedAnswerExamples(textList(root, "improvedAnswerExamples"));
             return true;
         } catch (Exception e) {
             log.warn("Failed to parse AI analysis JSON: {}", e.getMessage());
@@ -471,6 +488,14 @@ public class InterviewAnalysisService {
         out.add(categoryFromAggregate("Role Readiness", "職務適性",
                 mergeLists(scoreBuckets.get("relevance"), scoreBuckets.get("clarity"), scoreBuckets.get("technicalAccuracy")),
                 candidateTurns, isEnglish));
+        out.add(categoryFromAggregate("Answer Structure", "回答構成",
+                mergeLists(scoreBuckets.get("clarity"), scoreBuckets.get("consistency")),
+                candidateTurns, isEnglish));
+        out.add(categoryFromAggregate("Language Accuracy", "言語の正確さ",
+                scoreBuckets.get("clarity"), candidateTurns, isEnglish));
+        out.add(categoryFromAggregate("Logical Thinking", "論理的思考",
+                mergeLists(scoreBuckets.get("technicalAccuracy"), scoreBuckets.get("relevance"), scoreBuckets.get("consistency")),
+                candidateTurns, isEnglish));
         return out;
     }
 
@@ -542,6 +567,65 @@ public class InterviewAnalysisService {
             result.setAiOverallFeedback("候補者の回答がまだないため、評価できる発話がありません。回答を話してから再度終了してください。");
         }
         ensureCategoryAssessments(session, result, isEnglish);
+    }
+
+    private static List<String> textList(JsonNode root, String field) {
+        List<String> out = new ArrayList<>();
+        if (root != null && root.has(field) && root.get(field).isArray()) {
+            for (JsonNode node : root.get(field)) {
+                String value = node.asText("");
+                if (!value.isBlank()) {
+                    out.add(value.trim());
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Guarantees personalized guidance exists even when the AI omits it or is unavailable.
+     * Suggestions reference the weakest stored categories; example answers are explicitly
+     * framed scaffolds so no candidate experience is invented.
+     */
+    private void ensureGuidance(InterviewSession session, InterviewAnalysisResultDto result, boolean isEnglish) {
+        if (result.getImprovementSuggestions() != null && !result.getImprovementSuggestions().isEmpty()
+                && result.getImprovedAnswerExamples() != null && !result.getImprovedAnswerExamples().isEmpty()) {
+            return;
+        }
+        List<String> suggestions = new ArrayList<>();
+        List<String> examples = new ArrayList<>();
+
+        String weakest = "Answer Structure";
+        int weakestScore = 101;
+        if (result.getCategoryAssessments() != null) {
+            for (CategoryAssessmentDto category : result.getCategoryAssessments()) {
+                if (category.getScore() != null && category.getScore() < weakestScore) {
+                    weakestScore = category.getScore();
+                    weakest = category.getCategory();
+                }
+            }
+        }
+
+        if (isEnglish) {
+            suggestions.add("Strengthen " + weakest.toLowerCase() + ": answer in Situation → Task → Action → Result and state your personal contribution.");
+            suggestions.add("Quantify one outcome from your own experience (latency, cost, users, or time saved) without inventing numbers you cannot support.");
+            suggestions.add("Close each answer with one sentence linking what you did to the role you are targeting.");
+            examples.add("S: The situation you actually described. T: The concrete goal you owned. A: The two or three actions you personally took and why. R: The measured result you can defend.");
+            examples.add("Example frame: \"In <project>, the problem was <specific issue>. I was responsible for <your task>. I <action 1> and <action 2>, which resulted in <verified outcome>.\"");
+        } else {
+            suggestions.add(weakest + "を強化しましょう。状況→課題→行動→結果の順で、自身の担当範囲を明示してください。");
+            suggestions.add("ご自身の経験から、レイテンシ・コスト・利用者数・削減時間などの成果を1つ数値で示しましょう（根拠のない数値は作らない）。");
+            suggestions.add("各回答の最後に、その経験が志望職種にどう結びつくかを一言添えましょう。");
+            examples.add("S: 実際に話した状況。T: ご自身が担った具体的な課題。A: ご自身が実行した行動とその理由。R: 説明できる検証済みの成果。");
+            examples.add("改善例の型: 「〈プロジェクト〉では、〈具体的な課題〉がありました。私は〈担当〉を担い、〈行動1〉と〈行動2〉を実行した結果、〈確認できた成果〉につながりました。」");
+        }
+
+        if (result.getImprovementSuggestions() == null || result.getImprovementSuggestions().isEmpty()) {
+            result.setImprovementSuggestions(suggestions);
+        }
+        if (result.getImprovedAnswerExamples() == null || result.getImprovedAnswerExamples().isEmpty()) {
+            result.setImprovedAnswerExamples(examples);
+        }
     }
 
     private int clampScore(int score) {

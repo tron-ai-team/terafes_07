@@ -4,6 +4,7 @@ import { TronLogo } from '../components/common/TronLogo';
 import { GlassCard } from '../components/common/GlassCard';
 import { MarkdownContent } from '../components/common/MarkdownContent';
 import { AiProfileSelector } from '../components/common/AiProfileSelector';
+import { normalizeToPool } from '../config/aiPools';
 import {
   Send,
   ArrowUp,
@@ -32,14 +33,15 @@ export const ChatModePage: React.FC = () => {
     backendStatus,
     chatSessions,
     activeChatId,
-    aiProfiles,
     updateSessionProfile,
-    preferredAiProfile,
+    selectedAiPool,
+    setSelectedAiPool,
   } = useApp();
 
   const activeSession = chatSessions.find((s) => s.id === activeChatId) || chatSessions[0];
   const isLocked = (activeSession?.messages && activeSession.messages.length > 0) || !!activeSession?.locked;
-  const currentProfile = activeSession?.aiProfile || preferredAiProfile;
+  // Unlocked sessions follow the globally synced pool; locked sessions keep their own.
+  const currentProfile = isLocked ? activeSession?.aiProfile || selectedAiPool : selectedAiPool;
 
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -158,11 +160,6 @@ export const ChatModePage: React.FC = () => {
           <span className="text-xs font-bold text-slate-700 truncate max-w-[240px] md:max-w-md">
             {activeSession?.title || 'New Conversation'}
           </span>
-          {activeSession?.modelDisplayName && (
-            <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md hidden sm:inline">
-              {activeSession.modelDisplayName}
-            </span>
-          )}
         </div>
         {isLocked && (
           <span className="text-[10px] text-slate-400 font-medium hidden sm:inline-flex items-center gap-1">
@@ -311,12 +308,13 @@ export const ChatModePage: React.FC = () => {
           <AiProfileSelector
             selectedProfile={currentProfile}
             onChange={(p) => {
-              if (activeSession) {
-                updateSessionProfile(activeSession.id, p);
+              const pool = normalizeToPool(p);
+              setSelectedAiPool(pool);
+              if (activeSession && !isLocked) {
+                updateSessionProfile(activeSession.id, pool);
               }
             }}
             locked={isLocked}
-            availableProfiles={aiProfiles}
             placement="top"
             compact
             className="shrink-0"

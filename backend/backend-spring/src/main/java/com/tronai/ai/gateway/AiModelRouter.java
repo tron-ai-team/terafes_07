@@ -449,6 +449,8 @@ public class AiModelRouter {
             case CLOUDFLARE_WORKERS_AI ->
                     Optional.ofNullable(usableRoute(providerId, properties.getCloudflareModelFast()));
             case GEMINI -> Optional.ofNullable(usableRoute(providerId, properties.getGeminiModelUltra()));
+            case CEREBRAS -> Optional.ofNullable(usableRoute(providerId, properties.getCerebrasModelSmart()));
+            case COHERE -> Optional.ofNullable(usableRoute(providerId, properties.getCohereModelSmart()));
             case OLLAMA -> Optional.ofNullable(tryOllamaFast());
             case OLLAMA_GTX -> Optional.ofNullable(tryGtxFast());
         };

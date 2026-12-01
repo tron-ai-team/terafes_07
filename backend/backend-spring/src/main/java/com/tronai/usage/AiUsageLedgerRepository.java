@@ -1,0 +1,48 @@
+package com.tronai.usage;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+
+public interface AiUsageLedgerRepository extends JpaRepository<AiUsageLedgerEntity, Long> {
+
+    Optional<AiUsageLedgerEntity> findByPrincipalTypeAndPrincipalIdAndFeatureAndUsageDay(
+            String principalType, String principalId, String feature, LocalDate usageDay);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update AiUsageLedgerEntity e set e.used = e.used + 1, e.updatedAt = :now "
+            + "where e.principalType = :principalType and e.principalId = :principalId "
+            + "and e.feature = :feature and e.usageDay = :day and e.used < :limit")
+    int incrementWithinLimit(
+            @Param("principalType") String principalType,
+            @Param("principalId") String principalId,
+            @Param("feature") String feature,
+            @Param("day") LocalDate day,
+            @Param("limit") int limit,
+            @Param("now") Instant now);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from AiUsageLedgerEntity e where e.principalType = :principalType "
+            + "and e.principalId = :principalId and e.feature = :feature and e.usageDay = :day")
+    int deleteDay(
+            @Param("principalType") String principalType,
+            @Param("principalId") String principalId,
+            @Param("feature") String feature,
+            @Param("day") LocalDate day);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update AiUsageLedgerEntity e set e.used = e.used - 1, e.updatedAt = :now "
+            + "where e.principalType = :principalType and e.principalId = :principalId "
+            + "and e.feature = :feature and e.usageDay = :day and e.used > 0")
+    int decrement(
+            @Param("principalType") String principalType,
+            @Param("principalId") String principalId,
+            @Param("feature") String feature,
+            @Param("day") LocalDate day,
+            @Param("now") Instant now);
+}

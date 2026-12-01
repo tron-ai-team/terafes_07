@@ -1,5 +1,6 @@
 package com.tronai.interview.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -20,7 +21,10 @@ public class InterviewAnswerResponse {
     private String nextAction;
     private String answerQuality;
     private Boolean aiUnavailable;
+    /** Internal routing trace — never serialized to ordinary clients. */
+    @JsonIgnore
     private String provider;
+    @JsonIgnore
     private String modelId;
 
     public InterviewAnswerResponse() {

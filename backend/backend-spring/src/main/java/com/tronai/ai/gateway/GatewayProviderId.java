@@ -8,7 +8,11 @@ public enum GatewayProviderId {
     OPENROUTER,
     MISTRAL,
     CLOUDFLARE_WORKERS_AI,
-    GEMINI;
+    GEMINI,
+    /** Verified live: fastest chat provider, first entry of the QUICK pool. */
+    CEREBRAS,
+    /** Verified live: Cohere Chat v2, failover for BALANCED and DEEP. */
+    COHERE;
 
     public String wireName() {
         return name().toLowerCase();

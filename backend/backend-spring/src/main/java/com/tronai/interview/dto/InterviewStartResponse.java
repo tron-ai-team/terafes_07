@@ -14,6 +14,10 @@ public class InterviewStartResponse {
     private List<TranscriptMessageDto> transcript;
     private String aiProfile;
     private boolean locked = true;
+    /** Server-authoritative daily quota snapshot (LV-07). */
+    private Integer dailyLimit;
+    private Integer remainingSessions;
+    private String quotaResetAt;
 
     public InterviewStartResponse() {
     }
@@ -33,6 +37,30 @@ public class InterviewStartResponse {
         this.transcript = transcript;
         this.aiProfile = aiProfile;
         this.locked = locked;
+    }
+
+    public Integer getDailyLimit() {
+        return dailyLimit;
+    }
+
+    public void setDailyLimit(Integer dailyLimit) {
+        this.dailyLimit = dailyLimit;
+    }
+
+    public Integer getRemainingSessions() {
+        return remainingSessions;
+    }
+
+    public void setRemainingSessions(Integer remainingSessions) {
+        this.remainingSessions = remainingSessions;
+    }
+
+    public String getQuotaResetAt() {
+        return quotaResetAt;
+    }
+
+    public void setQuotaResetAt(String quotaResetAt) {
+        this.quotaResetAt = quotaResetAt;
     }
 
     public String getAiProfile() {

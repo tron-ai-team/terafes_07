@@ -1,0 +1,1154 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/dashboard",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 28,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 33,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/{id}/suspend",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 38,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/{id}/restore",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 44,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/control",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 49,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/admin/control",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 54,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit",
+    "controller": "AdminController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/admin/AdminController.java",
+    "line": 59,
+    "authorization": "role:ADMIN/OWNER"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agents/interview-prep/run",
+    "controller": "AgentController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agent/controller/AgentController.java",
+    "line": 32,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agents/runs",
+    "controller": "AgentController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agent/controller/AgentController.java",
+    "line": 45,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agents/runs/{runId}",
+    "controller": "AgentController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agent/controller/AgentController.java",
+    "line": 52,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/agents/runs/{runId}",
+    "controller": "AgentController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agent/controller/AgentController.java",
+    "line": 59,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agents/runs/{runId}/start-interview",
+    "controller": "AgentController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agent/controller/AgentController.java",
+    "line": 67,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agent-engines/health",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 30,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/prompt-optimize",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 38,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/{engine}/sessions",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 65,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/{engine}/sessions/{id}/verify-file",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 82,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/{engine}/sessions/{id}/start",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 96,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/{engine}/sessions/{id}/continue",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 105,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agent-engines/{engine}/sessions/{id}",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 114,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-engines/{engine}/sessions/{id}/cancel",
+    "controller": "AgentEngineController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/agentengine/AgentEngineController.java",
+    "line": 122,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/modes",
+    "controller": "AiGatewayController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/gateway/AiGatewayController.java",
+    "line": 48,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/models",
+    "controller": "AiGatewayController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/gateway/AiGatewayController.java",
+    "line": 150,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/usage",
+    "controller": "AiGatewayController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/gateway/AiGatewayController.java",
+    "line": 168,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/providers",
+    "controller": "AiGatewayController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/gateway/AiGatewayController.java",
+    "line": 175,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/models",
+    "controller": "ModelController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/model/ModelController.java",
+    "line": 24,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai-profiles",
+    "controller": "AiProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/ai/profile/AiProfileController.java",
+    "line": 24,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/providers",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 30,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 39,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 48,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 57,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 74,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "controller": "AuthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/auth/AuthController.java",
+    "line": 93,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/company-analyses",
+    "controller": "CompanyAnalysisController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/company/CompanyAnalysisController.java",
+    "line": 23,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/company-analyses",
+    "controller": "CompanyAnalysisController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/company/CompanyAnalysisController.java",
+    "line": 28,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/company-analyses/{id}",
+    "controller": "CompanyAnalysisController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/company/CompanyAnalysisController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/company-analyses/{id}/suggestions",
+    "controller": "CompanyAnalysisController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/company/CompanyAnalysisController.java",
+    "line": 38,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/company-analyses/{id}/transfer-to-cv",
+    "controller": "CompanyAnalysisController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/company/CompanyAnalysisController.java",
+    "line": 43,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/dashboard",
+    "controller": "CareerDashboardController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerDashboardController.java",
+    "line": 22,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/jobs/search",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 26,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/jobs/sources",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 32,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/jobs/sources",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 39,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/jobs/refresh",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 45,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/jobs/saved",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 51,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/jobs/import",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 57,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/jobs/{jobId}/save",
+    "controller": "CareerJobController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerJobController.java",
+    "line": 63,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/matches",
+    "controller": "CareerMatchController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerMatchController.java",
+    "line": 24,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/matches",
+    "controller": "CareerMatchController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerMatchController.java",
+    "line": 29,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/ops/status",
+    "controller": "CareerOpsController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/CareerOpsController.java",
+    "line": 24,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/applications",
+    "controller": "JobApplicationController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/JobApplicationController.java",
+    "line": 25,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/applications",
+    "controller": "JobApplicationController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/JobApplicationController.java",
+    "line": 30,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/applications/{id}",
+    "controller": "JobApplicationController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/JobApplicationController.java",
+    "line": 35,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/career/applications/{id}",
+    "controller": "JobApplicationController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/JobApplicationController.java",
+    "line": 40,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/career/applications/{id}",
+    "controller": "JobApplicationController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/controller/JobApplicationController.java",
+    "line": 46,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/templates",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 31,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/templates/{code}/schema",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 36,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 41,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 46,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts/{id}",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 51,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/career/cv-builder/drafts/{id}",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 56,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/career/cv-builder/drafts/{id}",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 61,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/photo",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 66,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/photo/from-profile",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 75,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/photo",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 80,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/photo",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 85,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/magic-fill",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 96,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/magic-fill/decide",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 103,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/preview-html",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 113,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/preview-html",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 123,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/preview",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 139,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/refresh-from-profile",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 165,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/education-preview",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 172,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/sanitize-education",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 177,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/versions",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 182,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/versions/{versionId}/restore",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 187,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/ai-assist",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 192,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/suggestions/{sid}/accept",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 197,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/suggestions/{sid}/reject",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 202,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/versions",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 207,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/cv-builder/drafts/{id}/export",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 212,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/cv-builder/documents/{documentId}/download",
+    "controller": "CvBuilderController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/cvbuilder/CvBuilderController.java",
+    "line": 226,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/profile",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 23,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/career/profile",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 28,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/profile/completeness",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/career/profile/photo",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 38,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/profile/photo",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 48,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/career/profile/ai-suggest",
+    "controller": "CandidateProfileController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/career/profile/CandidateProfileController.java",
+    "line": 53,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "controller": "ChatController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/chat/ChatController.java",
+    "line": 32,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/chat/sessions",
+    "controller": "ChatController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/chat/ChatController.java",
+    "line": 39,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/chat/sessions/{sessionId}",
+    "controller": "ChatController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/chat/ChatController.java",
+    "line": 46,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/chat/sessions/{sessionId}",
+    "controller": "ChatController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/chat/ChatController.java",
+    "line": 53,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/demo/cv/upload",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 31,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cv/upload",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 31,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cv",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 42,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cv/{cvId}",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 49,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/cv/{cvId}",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 56,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/cv/{cvId}/primary",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 64,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/cv/{cvId}/profile",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 71,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cv/{cvId}/suggestions",
+    "controller": "CvController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/cv/CvController.java",
+    "line": 78,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/devices",
+    "controller": "DeviceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/device/DeviceController.java",
+    "line": 23,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/devices/{id}",
+    "controller": "DeviceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/device/DeviceController.java",
+    "line": 28,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/desktop-agents/devices/{id}",
+    "controller": "DeviceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/device/DeviceController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/desktop-agents/pairing-requests",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 27,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/pairing-requests/{id}",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/desktop-agents/pair",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 41,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/desktop-agents/link-requests",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 46,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/link-requests/{id}",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 52,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/desktop-agents/link-requests/{id}/authorize",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 57,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/link-requests/{id}/poll",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 65,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/desktop-agents/link-requests/{id}/poll",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 73,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/download-info",
+    "controller": "PairingController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/pairing/PairingController.java",
+    "line": 84,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agent-tasks",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 44,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agent-tasks/{id}",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 49,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/messages",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 54,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/pause",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 59,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/resume",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 64,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/stop",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 69,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/take-control",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 74,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/approvals/{approvalId}/approve",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 79,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/agent-tasks/{id}/approvals/{approvalId}/deny",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 84,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/agent-tasks/{id}/events",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 89,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/desktop-agents/events",
+    "controller": "TaskController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/desktopagent/task/TaskController.java",
+    "line": 95,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/interviews/start",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 54,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/interviews/{interviewId}/answers",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 61,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/interviews/{interviewId}/voice-answer",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 74,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/interviews/{interviewId}/analysis",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 172,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/interviews/{interviewId}/report.pdf",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 179,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/interviews",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 190,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/interviews/{interviewId}",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 197,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/interviews/{interviewId}",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 204,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/interviews/{interviewId}/repeat",
+    "controller": "InterviewController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/interview/InterviewController.java",
+    "line": 212,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/supervisor/plans",
+    "controller": "SupervisorController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/supervisor/SupervisorController.java",
+    "line": 24,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/supervisor/plans",
+    "controller": "SupervisorController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/supervisor/SupervisorController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/supervisor/plans/{id}",
+    "controller": "SupervisorController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/supervisor/SupervisorController.java",
+    "line": 38,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/supervisor/plans/{id}/milestones/{index}/result",
+    "controller": "SupervisorController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/supervisor/SupervisorController.java",
+    "line": 43,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "controller": "HealthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/system/HealthController.java",
+    "line": 79,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/health/ready",
+    "controller": "HealthController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/system/HealthController.java",
+    "line": 139,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "controller": "UserController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/user/UserController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
+    "controller": "UserController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/user/UserController.java",
+    "line": 43,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/settings",
+    "controller": "UserController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/user/UserController.java",
+    "line": 59,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me/settings",
+    "controller": "UserController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/user/UserController.java",
+    "line": 82,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/voice/turn",
+    "controller": "VoiceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/voice/VoiceController.java",
+    "line": 33,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/voice/audio/{clipId}",
+    "controller": "VoiceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/voice/VoiceController.java",
+    "line": 70,
+    "authorization": "authenticated"
+  },
+  {
+    "method": "POST",
+    "path": "/demo/voice/speak",
+    "controller": "VoiceController",
+    "source": "backend/backend-spring/src/main/java/com/tronai/voice/VoiceController.java",
+    "line": 83,
+    "authorization": "authenticated"
+  }
+]

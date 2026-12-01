@@ -266,14 +266,17 @@ export const ADVANCED_MODELS: AdvancedModelConfig[] = [
  * QUALITY remains a legacy alias accepted by the backend.
  */
 export function mapAiModeToBackendProfile(mode: AiMode | string): string {
-  const upper = (mode || 'SMART').toString().trim().toUpperCase();
+  const upper = (mode || 'BALANCED').toString().trim().toUpperCase();
+  // Public QUICK / BALANCED / DEEP experiences are forwarded verbatim so the
+  // backend can resolve the matching three-pool route.
+  if (upper === 'QUICK' || upper === 'BALANCED' || upper === 'DEEP') return upper;
   if (upper === 'QUALITY') return 'QUALITY';
   if (upper === 'SMART') return 'SMART';
   if (upper === 'CLOUD') return 'CLOUD';
   if (upper === 'ULTRA') return 'ULTRA';
   if (upper === 'AUTO') return 'AUTO';
   if (upper === 'FAST') return 'FAST';
-  return 'SMART';
+  return 'BALANCED';
 }
 
 /**

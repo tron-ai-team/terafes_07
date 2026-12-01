@@ -27,6 +27,10 @@ public class InterviewAnalysisResultDto {
     private String completionDate;
     private List<TranscriptMessageDto> transcript;
     private List<CategoryAssessmentDto> categoryAssessments;
+    /** Concrete, personalized next steps derived from the weakest categories. */
+    private List<String> improvementSuggestions;
+    /** Better-structured example answers grounded in the candidate's own content. */
+    private List<String> improvedAnswerExamples;
 
     public InterviewAnalysisResultDto() {
         this.radarData = new ArrayList<>();
@@ -35,6 +39,8 @@ public class InterviewAnalysisResultDto {
         this.transcript = new ArrayList<>();
         this.starSuggestion = new StarSuggestionDto();
         this.categoryAssessments = new ArrayList<>();
+        this.improvementSuggestions = new ArrayList<>();
+        this.improvedAnswerExamples = new ArrayList<>();
     }
 
     public String getInterviewId() {
@@ -187,5 +193,21 @@ public class InterviewAnalysisResultDto {
 
     public void setCategoryAssessments(List<CategoryAssessmentDto> categoryAssessments) {
         this.categoryAssessments = categoryAssessments;
+    }
+
+    public List<String> getImprovementSuggestions() {
+        return improvementSuggestions;
+    }
+
+    public void setImprovementSuggestions(List<String> improvementSuggestions) {
+        this.improvementSuggestions = improvementSuggestions;
+    }
+
+    public List<String> getImprovedAnswerExamples() {
+        return improvedAnswerExamples;
+    }
+
+    public void setImprovedAnswerExamples(List<String> improvedAnswerExamples) {
+        this.improvedAnswerExamples = improvedAnswerExamples;
     }
 }

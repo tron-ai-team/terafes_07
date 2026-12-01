@@ -23,6 +23,17 @@ public class InterviewTurnDecision {
     private String modelId;
     private boolean aiUnavailable;
 
+    /** True when the spoken reply already asks something (EN or JA), so nothing should be appended. */
+    private static boolean endsWithQuestion(String text) {
+        String trimmed = text.trim();
+        if (trimmed.endsWith("?") || trimmed.endsWith("？")) {
+            return true;
+        }
+        return trimmed.endsWith("か。") || trimmed.endsWith("か？")
+                || trimmed.endsWith("ください。") || trimmed.endsWith("ください？")
+                || trimmed.endsWith("でしょうか。") || trimmed.endsWith("でしょうか？");
+    }
+
     public String interviewerUtterance() {
         if (nextAction == InterviewTurnAction.CLOSE) {
             return spokenReply != null ? spokenReply.trim() : "";
@@ -33,6 +44,12 @@ public class InterviewTurnDecision {
             return question;
         }
         if (question.isBlank()) {
+            return reply;
+        }
+        // If the reply already ends with its own question, appending nextQuestion would ask
+        // two questions in one turn. Keep the spoken question and let nextQuestion be recorded
+        // as asked without repeating it to the candidate.
+        if (endsWithQuestion(reply)) {
             return reply;
         }
         if (reply.contains(question) || question.contains(reply)) {

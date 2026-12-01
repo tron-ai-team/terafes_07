@@ -3,6 +3,7 @@ package com.tronai.ai.gateway;
 import com.tronai.ai.gateway.provider.GatewayProvider;
 import com.tronai.ai.gateway.provider.GatewayProviderException;
 import com.tronai.ai.gateway.usage.AiQuotaReservationEntity;
+import com.tronai.ai.pool.AiPoolExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,21 +17,27 @@ public class AiGateway {
     private final AiQuotaService quotaService;
     private final AiUsageService usageService;
     private final AiGatewayProperties properties;
+    private final AiPoolExecutor poolExecutor;
 
     public AiGateway(
             AiModelRouter modelRouter,
             AiProviderRegistry providerRegistry,
             AiQuotaService quotaService,
             AiUsageService usageService,
-            AiGatewayProperties properties) {
+            AiGatewayProperties properties,
+            AiPoolExecutor poolExecutor) {
         this.modelRouter = modelRouter;
         this.providerRegistry = providerRegistry;
         this.quotaService = quotaService;
         this.usageService = usageService;
         this.properties = properties;
+        this.poolExecutor = poolExecutor;
     }
 
     public AiGenerationResult generate(AiRequestContext context) {
+        if (context.getPool() != null) {
+            return poolExecutor.generate(context, context.getPool());
+        }
         AiMode effectiveMode = modelRouter.resolveEffectiveMode(context);
         if (effectiveMode == AiMode.ULTRA) {
             ensureUltraAvailable(context);

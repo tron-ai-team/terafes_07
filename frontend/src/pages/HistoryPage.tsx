@@ -18,6 +18,8 @@ import {
   Award,
   ChevronRight,
   Sparkles,
+  Play,
+  Trash2,
 } from 'lucide-react';
 
 export const HistoryPage: React.FC = () => {
@@ -31,10 +33,9 @@ export const HistoryPage: React.FC = () => {
   useEffect(() => {
     let isMounted = true;
     async function loadInterviews() {
-      const localItems = tronApi.getInterviewHistory();
       try {
         const remote = await authApi.getInterviews();
-        if (isMounted && Array.isArray(remote) && remote.length > 0) {
+        if (isMounted && Array.isArray(remote)) {
           const mapped: InterviewHistoryItem[] = remote.map((r: any) => ({
             id: r.id,
             date: r.completedAt
@@ -45,20 +46,21 @@ export const HistoryPage: React.FC = () => {
             companyName: r.companyName || 'LINEヤフー株式会社',
             jobPosition: r.jobPosition || 'Software Engineer',
             interviewType: r.interviewType || 'technical',
-            difficulty: r.difficulty || 'intermediate',
+            difficulty: r.difficulty || 'PROFESSIONAL',
             score: r.overallScore || 0,
             durationMinutes: 10,
             status: r.finished ? 'completed' : 'in-progress',
           }));
-          const existingIds = new Set(mapped.map((m) => m.id));
-          const combined = [...mapped, ...localItems.filter((li) => !existingIds.has(li.id))];
-          setHistoryItems(combined);
+          // MySQL is authoritative: the legacy localStorage mirror is discarded so
+          // duplicates and deleted sessions cannot reappear after refresh.
+          tronApi.clearLocalInterviewHistory();
+          setHistoryItems(mapped);
           return;
         }
       } catch {
-        // fallback
+        // Offline fallback only; never merge cached rows into server history.
       }
-      if (isMounted) setHistoryItems(localItems);
+      if (isMounted) setHistoryItems(tronApi.getInterviewHistory());
     }
     void loadInterviews();
     return () => {
@@ -74,6 +76,19 @@ export const HistoryPage: React.FC = () => {
       filterType === 'all' || item.interviewType.toLowerCase().includes(filterType.toLowerCase());
     return matchSearch && matchFilter;
   });
+
+  const handleDeleteInterview = async (item: InterviewHistoryItem) => {
+    if (!window.confirm(uiLanguage === 'ja' ? 'この面接履歴を削除しますか？' : 'Delete this interview record?')) {
+      return;
+    }
+    try {
+      await tronApi.deleteInterview(item.id);
+      setHistoryItems((prev) => prev.filter((h) => h.id !== item.id));
+      addToast(uiLanguage === 'ja' ? '面接履歴を削除しました。' : 'Interview deleted.', 'success');
+    } catch (err: any) {
+      addToast(err?.message || 'Delete failed', 'error');
+    }
+  };
 
   const handleRepeatInterview = (item: InterviewHistoryItem) => {
     setInterviewConfig((prev) => ({
@@ -200,6 +215,22 @@ export const HistoryPage: React.FC = () => {
 
               {/* Actions */}
               <div className="flex items-center gap-2.5 self-end md:self-center">
+                {item.status === 'in-progress' && (
+                  <button
+                    onClick={() => navigate(`/career/interview/room?interviewId=${encodeURIComponent(item.id)}`)}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors flex items-center gap-1.5"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>{uiLanguage === 'ja' ? '再開' : 'Resume'}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => handleDeleteInterview(item)}
+                  className="px-2.5 py-1.5 rounded-xl bg-white border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                  title={uiLanguage === 'ja' ? '削除' : 'Delete'}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
                 <button
                   onClick={() => handleRepeatInterview(item)}
                   className="px-3 py-1.5 rounded-xl bg-white border border-[#E2EEF8] text-xs font-semibold text-slate-700 hover:text-blue-600 hover:border-blue-200 transition-colors shadow-2xs flex items-center gap-1.5"

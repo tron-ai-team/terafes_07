@@ -1,5 +1,6 @@
 package com.tronai.interview.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +24,7 @@ public class InterviewDetailDto {
     private int questionCount;
     private boolean finished;
     private String aiProfile;
+    @JsonIgnore
     private String modelId;
     private boolean locked;
     private Instant startedAt;

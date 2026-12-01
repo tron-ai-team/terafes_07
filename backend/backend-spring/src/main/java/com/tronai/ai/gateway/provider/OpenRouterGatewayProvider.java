@@ -5,6 +5,8 @@ import com.tronai.ai.gateway.AiGenerationResult;
 import com.tronai.ai.gateway.AiRequestContext;
 import com.tronai.ai.gateway.GatewayProviderId;
 import com.tronai.ai.gateway.ProviderHealthStatus;
+import com.tronai.ai.pool.AiCredentialService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -21,11 +23,19 @@ public class OpenRouterGatewayProvider implements GatewayProvider {
 
     private final AiGatewayProperties properties;
     private final OpenAiCompatibleClient client;
+    private final AiCredentialService credentials;
     private final AtomicInteger keyRotation = new AtomicInteger(0);
 
     public OpenRouterGatewayProvider(AiGatewayProperties properties, OpenAiCompatibleClient client) {
+        this(properties, client, null);
+    }
+
+    @Autowired
+    public OpenRouterGatewayProvider(
+            AiGatewayProperties properties, OpenAiCompatibleClient client, AiCredentialService credentials) {
         this.properties = properties;
         this.client = client;
+        this.credentials = credentials;
     }
 
     @Override
@@ -100,6 +110,12 @@ public class OpenRouterGatewayProvider implements GatewayProvider {
     }
 
     private List<String> apiKeys() {
+        if (credentials != null) {
+            List<String> managed = credentials.keysFor(GatewayProviderId.OPENROUTER);
+            if (!managed.isEmpty()) {
+                return managed;
+            }
+        }
         List<String> keys = new ArrayList<>(2);
         if (hasText(properties.getOpenrouterApiKey1())) {
             keys.add(properties.getOpenrouterApiKey1().trim());

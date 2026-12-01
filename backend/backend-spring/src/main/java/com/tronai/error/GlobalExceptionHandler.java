@@ -181,6 +181,30 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
+    @ExceptionHandler(com.tronai.usage.RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimit(com.tronai.usage.RateLimitExceededException ex) {
+        log.info("Rate limit reached: retryAfter={}s", ex.getRetryAfterSeconds());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(new ErrorResponse(ex.getMessage(), "RATE_LIMITED"));
+    }
+
+    @ExceptionHandler(com.tronai.usage.UsageQuotaExceededException.class)
+    public ResponseEntity<ErrorResponse> handleUsageQuota(com.tronai.usage.UsageQuotaExceededException ex) {
+        log.info("Usage quota reached: limit={} remaining={}", ex.getLimit(), ex.getRemaining());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("X-Quota-Limit", String.valueOf(ex.getLimit()))
+                .header("X-Quota-Remaining", String.valueOf(ex.getRemaining()))
+                .body(new ErrorResponse(ex.getMessage(), "QUOTA_EXCEEDED"));
+    }
+
+    @ExceptionHandler(com.tronai.ai.pool.AiSecretStorageUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleSecretStorage(com.tronai.ai.pool.AiSecretStorageUnavailableException ex) {
+        log.warn("Secret storage unavailable: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage(), "SECRET_STORAGE_UNAVAILABLE"));
+    }
+
     @ExceptionHandler(com.tronai.ai.gateway.provider.GatewayProviderException.class)
     public ResponseEntity<ErrorResponse> handleGatewayProvider(com.tronai.ai.gateway.provider.GatewayProviderException ex) {
         log.error("AI gateway provider error [{}]: {}", ex.getCategory(), ex.getMessage());

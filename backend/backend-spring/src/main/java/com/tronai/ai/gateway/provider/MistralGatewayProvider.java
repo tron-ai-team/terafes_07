@@ -5,6 +5,8 @@ import com.tronai.ai.gateway.AiGenerationResult;
 import com.tronai.ai.gateway.AiRequestContext;
 import com.tronai.ai.gateway.GatewayProviderId;
 import com.tronai.ai.gateway.ProviderHealthStatus;
+import com.tronai.ai.pool.AiCredentialService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,10 +20,29 @@ public class MistralGatewayProvider implements GatewayProvider {
 
     private final AiGatewayProperties properties;
     private final OpenAiCompatibleClient client;
+    private final AiCredentialService credentials;
 
     public MistralGatewayProvider(AiGatewayProperties properties, OpenAiCompatibleClient client) {
+        this(properties, client, null);
+    }
+
+    @Autowired
+    public MistralGatewayProvider(
+            AiGatewayProperties properties, OpenAiCompatibleClient client, AiCredentialService credentials) {
         this.properties = properties;
         this.client = client;
+        this.credentials = credentials;
+    }
+
+    private String apiKey() {
+        if (credentials != null) {
+            var managed = credentials.primaryKey(GatewayProviderId.MISTRAL);
+            if (managed.isPresent()) {
+                return managed.get();
+            }
+        }
+        String legacy = properties.getMistralApiKey();
+        return hasText(legacy) ? legacy.trim() : null;
     }
 
     @Override
@@ -31,7 +52,7 @@ public class MistralGatewayProvider implements GatewayProvider {
 
     @Override
     public boolean isConfigured() {
-        return hasText(properties.getMistralApiKey());
+        return apiKey() != null;
     }
 
     @Override
@@ -55,7 +76,7 @@ public class MistralGatewayProvider implements GatewayProvider {
         String model = hasText(modelId) ? modelId : properties.getMistralModelSmart();
         AiGenerationResult result = client.generate(
                 BASE_URL,
-                properties.getMistralApiKey().trim(),
+                apiKey(),
                 model,
                 context.getMessages(),
                 context.getTemperature(),

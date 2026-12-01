@@ -7,9 +7,11 @@ import com.tronai.ai.gateway.AiGenerationResult;
 import com.tronai.ai.gateway.AiRequestContext;
 import com.tronai.ai.gateway.GatewayProviderId;
 import com.tronai.ai.gateway.ProviderHealthStatus;
+import com.tronai.ai.pool.AiCredentialService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -33,11 +35,19 @@ public class GeminiGatewayProvider implements GatewayProvider {
 
     private final AiGatewayProperties properties;
     private final ObjectMapper objectMapper;
+    private final AiCredentialService credentials;
     private final AtomicInteger keyRotation = new AtomicInteger(0);
 
     public GeminiGatewayProvider(AiGatewayProperties properties, ObjectMapper objectMapper) {
+        this(properties, objectMapper, null);
+    }
+
+    @Autowired
+    public GeminiGatewayProvider(
+            AiGatewayProperties properties, ObjectMapper objectMapper, AiCredentialService credentials) {
         this.properties = properties;
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        this.credentials = credentials;
     }
 
     @Override
@@ -57,7 +67,10 @@ public class GeminiGatewayProvider implements GatewayProvider {
 
     @Override
     public List<String> knownModels() {
-        return Stream.of(properties.getGeminiModelSmart(), properties.getGeminiModelUltra())
+        return Stream.of(
+                        properties.getGeminiModelSmart(),
+                        properties.getGeminiModelUltra(),
+                        properties.getGeminiModelLite())
                 .filter(GeminiGatewayProvider::hasText)
                 .distinct()
                 .toList();
@@ -216,6 +229,12 @@ public class GeminiGatewayProvider implements GatewayProvider {
     }
 
     private List<String> apiKeys() {
+        if (credentials != null) {
+            List<String> managed = credentials.keysFor(GatewayProviderId.GEMINI);
+            if (!managed.isEmpty()) {
+                return managed;
+            }
+        }
         List<String> keys = new ArrayList<>(4);
         addKey(keys, properties.getGeminiApiKey1());
         addKey(keys, properties.getGeminiApiKey2());

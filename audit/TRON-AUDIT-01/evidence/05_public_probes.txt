@@ -1,0 +1,12 @@
+TRON-AUDIT-01 public read-only probes (2026-11-29T16:21:19Z)
+
+1) GET https://api.tronai.tech/health/ready
+{"database":"reachable","status":"ready","storage":"reachable"}
+HTTP=200 time=0.153720s
+
+2) GET https://api.tronai.tech/health
+{"status":"degraded","service":"tron-ai-spring","database":"reachable","ollama":"unreachable","model":"qwen3-8b","stt":"reachable","tts":"unreachable","storage":"reachable","queue":"unreachable","cloudAi":"disabled","aiProfiles":{"FAST":"unavailable","QUALITY":"unavailable","SMART":"unavailable","CLOUD":"unavailable","ULTRA":"unavailable","AUTO":"unavailable"}}
+HTTP=200 time=14.192143s
+
+3) GET https://tronai.tech/ (redirect chain)
+final=https://www.tronai.tech/ HTTP=200 type=text/html; charset=utf-8 time=0.228569s

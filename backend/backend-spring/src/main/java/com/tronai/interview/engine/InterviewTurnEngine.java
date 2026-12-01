@@ -52,7 +52,6 @@ public class InterviewTurnEngine {
             "reverse_questions"
     );
 
-    private static final int MAX_FOLLOW_UPS_PER_TOPIC = 3;
     private static final Pattern JSON_OBJECT = Pattern.compile("\\{[\\s\\S]*}");
 
     private final AiGateway aiGateway;
@@ -138,8 +137,10 @@ public class InterviewTurnEngine {
             throw new IllegalStateException("Interview cloud AI is disabled (TRON_AI_INTERVIEW_CLOUD_ENABLED=false)");
         }
 
-        AiProfile routing = resolveInterviewRoutingProfile(session.getAiProfile());
-        AiMode mode = routing == AiProfile.ULTRA ? AiMode.ULTRA : AiMode.SMART;
+        // Interview difficulty owns routing: FRIENDLY→QUICK, PROFESSIONAL→BALANCED, BOSS_BATTLE→DEEP.
+        InterviewDifficultyMode difficultyMode = InterviewDifficultyMode.fromStored(
+                session.getConfig() != null ? session.getConfig().getDifficulty() : null);
+        AiMode mode = difficultyMode.pool().legacyMode();
 
         List<ChatMessage> messages = new ArrayList<>();
         messages.add(ChatMessage.builder().role("system").content(buildSystemPrompt(session, language, mustClose)).build());
@@ -148,10 +149,13 @@ public class InterviewTurnEngine {
         AiRequestContext context = AiRequestContext.builder()
                 .feature(AiFeature.INTERVIEW)
                 .mode(mode)
+                .pool(difficultyMode.pool())
                 .userId(com.tronai.auth.SecurityUtils.getCurrentUser().map(u -> u.getId()).orElse(null))
                 .messages(messages)
                 .temperature(0.35)
-                .maxTokens(700)
+                // Japanese JSON needs roughly twice the tokens of English for the same
+                // content; 700 truncated the object mid-string and forced the safe fallback.
+                .maxTokens(1200)
                 .jsonMode(true)
                 .allowCloud(true)
                 .idempotencyKey(UUID.randomUUID().toString())
@@ -174,15 +178,20 @@ public class InterviewTurnEngine {
     private String buildSystemPrompt(InterviewSession session, ExperienceLanguage language, boolean mustClose) {
         String company = companyName(session);
         String role = roleName(session);
-        String difficulty = session.getConfig().getDifficulty() != null ? session.getConfig().getDifficulty() : "intermediate";
+        InterviewDifficultyMode difficultyMode = InterviewDifficultyMode.fromStored(
+                session.getConfig().getDifficulty());
+        String difficulty = difficultyMode.name();
         String type = session.getConfig().getType() != null ? session.getConfig().getType() : "technical";
+        String persona = difficultyMode.personaInstruction(language == ExperienceLanguage.JA);
 
         if (language == ExperienceLanguage.JA) {
             return """
-                    あなたは日本のIT企業の採用面接官です。候補者の発話だけを根拠に、自然な面接対話を続けてください。
+                    %s
+                    候補者の発話だけを根拠に、自然な面接対話を続けてください。
                     チューターやチャットボットのように教え込まないでください。過度な称賛や過度な批判もしないでください。
                     候補者が話していない経歴・数値・資格を創作しないでください。
                     深掘り質問は直前の回答内容に基づき、同じ一般質問の繰り返しを避けてください。
+                    spokenReply には質問文を入れないでください。質問は nextQuestion にだけ書き、同じ質問を二度尋ねないでください。
                     曖昧な事例や根拠のない主張は指摘しつつ、企業固有の合格確率は述べないでください。
                     短い回答でも、内容が正しければ批判せず、必要なら具体の深掘りをしてください。
                     客観的に誤った技術内容だけを INCORRECT とし、主観的な志望動機などは誤り扱いしないでください。
@@ -201,14 +210,16 @@ public class InterviewTurnEngine {
                     }
                     会社: %s / 職種: %s / 難易度: %s / 面接タイプ: %s
                     %s
-                    """.formatted(company, role, difficulty, type,
+                    """.formatted(persona, company, role, difficulty, type,
                     mustClose ? "今回が最終ターンです。nextActionはCLOSEにし、礼を述べて終了してください。" : "同一トピックの深掘りを優先し、十分ならNEXT_TOPICへ。無関係ならREDIRECT。曖昧ならCLARIFY。");
         }
 
         return """
-                You are a professional IT company interviewer. Continue a natural interview using only what the candidate said.
+                %s
+                Continue a natural interview using only what the candidate said.
                 Do not teach like a chatbot. Do not invent experience, metrics, or credentials.
                 Follow-up questions must reflect the candidate's previous actual answer — avoid generic repeated questions.
+                spokenReply must react to the answer only: never put the question inside spokenReply, and never ask the same thing twice.
                 Detect vague examples and unsupported claims without inventing employer-specific hiring probability scores.
                 Short answers that are correct must not be criticized; ask a grounded follow-up if useful.
                 Mark objectively wrong technical claims as INCORRECT; do not treat subjective motivation as incorrect.
@@ -226,7 +237,7 @@ public class InterviewTurnEngine {
                 }
                 Company: %s / Role: %s / Difficulty: %s / Type: %s
                 %s
-                """.formatted(company, role, difficulty, type,
+                """.formatted(persona, company, role, difficulty, type,
                 mustClose ? "This is the final turn. Set nextAction=CLOSE and thank the candidate." : "Prefer grounded FOLLOW_UP before switching topics. Use REDIRECT for irrelevant answers and CLARIFY for vague ones.");
     }
 
@@ -238,8 +249,10 @@ public class InterviewTurnEngine {
             ExperienceLanguage language) {
         StringBuilder sb = new StringBuilder();
         sb.append("Active topic: ").append(activeTopic).append('\n');
+        int maxFollowUps = InterviewDifficultyMode.fromStored(
+                session.getConfig() != null ? session.getConfig().getDifficulty() : null).maxFollowUpsPerTopic();
         sb.append("Follow-ups on active topic: ").append(session.getFollowUpsOnActiveTopic()).append('/')
-                .append(MAX_FOLLOW_UPS_PER_TOPIC).append('\n');
+                .append(maxFollowUps).append('\n');
         sb.append("Coverage so far: ").append(session.getTopicCoverage()).append('\n');
         sb.append("Candidate answers so far: ").append(
                 session.getTurns().stream().filter(t -> "candidate".equalsIgnoreCase(t.getRole())).count()
@@ -337,9 +350,11 @@ public class InterviewTurnEngine {
         }
 
         // Cap follow-ups per topic to avoid infinite depth on one theme.
+        int maxFollowUps = InterviewDifficultyMode.fromStored(
+                session.getConfig() != null ? session.getConfig().getDifficulty() : null).maxFollowUpsPerTopic();
         if (decision.getNextAction() == InterviewTurnAction.FOLLOW_UP
                 && decision.getCurrentTopic().equals(activeTopic)
-                && session.getFollowUpsOnActiveTopic() >= MAX_FOLLOW_UPS_PER_TOPIC) {
+                && session.getFollowUpsOnActiveTopic() >= maxFollowUps) {
             decision.setNextAction(InterviewTurnAction.NEXT_TOPIC);
         }
 

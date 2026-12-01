@@ -7,9 +7,11 @@ import com.tronai.ai.gateway.AiGenerationResult;
 import com.tronai.ai.gateway.AiRequestContext;
 import com.tronai.ai.gateway.GatewayProviderId;
 import com.tronai.ai.gateway.ProviderHealthStatus;
+import com.tronai.ai.pool.AiCredentialService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -32,10 +34,29 @@ public class CloudflareWorkersAiProvider implements GatewayProvider {
 
     private final AiGatewayProperties properties;
     private final ObjectMapper objectMapper;
+    private final AiCredentialService credentials;
 
     public CloudflareWorkersAiProvider(AiGatewayProperties properties, ObjectMapper objectMapper) {
+        this(properties, objectMapper, null);
+    }
+
+    @Autowired
+    public CloudflareWorkersAiProvider(
+            AiGatewayProperties properties, ObjectMapper objectMapper, AiCredentialService credentials) {
         this.properties = properties;
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        this.credentials = credentials;
+    }
+
+    private String apiToken() {
+        if (credentials != null) {
+            var managed = credentials.primaryKey(GatewayProviderId.CLOUDFLARE_WORKERS_AI);
+            if (managed.isPresent()) {
+                return managed.get();
+            }
+        }
+        String legacy = properties.getCloudflareApiToken();
+        return hasText(legacy) ? legacy.trim() : null;
     }
 
     @Override
@@ -45,15 +66,15 @@ public class CloudflareWorkersAiProvider implements GatewayProvider {
 
     @Override
     public boolean isConfigured() {
-        return hasText(properties.getCloudflareApiToken()) && hasText(properties.getCloudflareAccountId());
+        return apiToken() != null && hasText(properties.getCloudflareAccountId());
     }
 
     @Override
     public ProviderHealthStatus health() {
-        if (!hasText(properties.getCloudflareApiToken()) && !hasText(properties.getCloudflareAccountId())) {
+        if (apiToken() == null && !hasText(properties.getCloudflareAccountId())) {
             return ProviderHealthStatus.DISABLED;
         }
-        if (hasText(properties.getCloudflareApiToken()) && !hasText(properties.getCloudflareAccountId())) {
+        if (apiToken() != null && !hasText(properties.getCloudflareAccountId())) {
             return ProviderHealthStatus.UNAVAILABLE;
         }
         return ProviderHealthStatus.CONFIGURED;
@@ -61,7 +82,7 @@ public class CloudflareWorkersAiProvider implements GatewayProvider {
 
     @Override
     public String healthDetail() {
-        if (hasText(properties.getCloudflareApiToken()) && !hasText(properties.getCloudflareAccountId())) {
+        if (apiToken() != null && !hasText(properties.getCloudflareAccountId())) {
             return "Cloudflare API token is set but account id is missing";
         }
         return "";
@@ -78,7 +99,7 @@ public class CloudflareWorkersAiProvider implements GatewayProvider {
     @Override
     public AiGenerationResult generate(AiRequestContext context, String modelId) {
         if (!isConfigured()) {
-            if (hasText(properties.getCloudflareApiToken()) && !hasText(properties.getCloudflareAccountId())) {
+            if (apiToken() != null && !hasText(properties.getCloudflareAccountId())) {
                 throw new GatewayProviderException(
                         GatewayProviderException.UNAVAILABLE, 503, "Cloudflare account id is missing");
             }
@@ -108,7 +129,7 @@ public class CloudflareWorkersAiProvider implements GatewayProvider {
                             properties.getCloudflareAccountId().trim(),
                             model)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .headers(h -> h.setBearerAuth(properties.getCloudflareApiToken().trim()))
+                    .headers(h -> h.setBearerAuth(apiToken()))
                     .body(body)
                     .retrieve()
                     .body(String.class);

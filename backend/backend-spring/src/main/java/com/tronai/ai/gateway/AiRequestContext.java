@@ -23,6 +23,11 @@ public class AiRequestContext {
     private int taskCallIndex;
     private boolean stream;
     /**
+     * User-facing experience pool (QUICK / BALANCED / DEEP). When set, the request is
+     * routed through the ordered pool entries instead of legacy mode routing.
+     */
+    private com.tronai.ai.pool.AiPool pool;
+    /**
      * When true, router may use cloud providers.
      * When false, only local Ollama routes are eligible (privacy-preserving).
      */
@@ -64,6 +69,8 @@ public class AiRequestContext {
     public void setTaskBudgetId(String taskBudgetId) { this.taskBudgetId = taskBudgetId; }
     public int getTaskCallIndex() { return taskCallIndex; }
     public void setTaskCallIndex(int taskCallIndex) { this.taskCallIndex = taskCallIndex; }
+    public com.tronai.ai.pool.AiPool getPool() { return pool; }
+    public void setPool(com.tronai.ai.pool.AiPool pool) { this.pool = pool; }
     public boolean isStream() { return stream; }
     public void setStream(boolean stream) { this.stream = stream; }
     public boolean isAllowCloud() { return allowCloud; }
@@ -81,6 +88,7 @@ public class AiRequestContext {
         public Builder userId(Long userId) { ctx.userId = userId; return this; }
         public Builder feature(AiFeature feature) { ctx.feature = feature; return this; }
         public Builder mode(AiMode mode) { ctx.mode = mode; return this; }
+        public Builder pool(com.tronai.ai.pool.AiPool pool) { ctx.pool = pool; return this; }
         public Builder modelOverride(String modelOverride) { ctx.modelOverride = modelOverride; return this; }
         public Builder providerOverride(String providerOverride) { ctx.providerOverride = providerOverride; return this; }
         public Builder messages(List<ChatMessage> messages) { ctx.setMessages(messages); return this; }

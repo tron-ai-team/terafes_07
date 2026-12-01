@@ -56,12 +56,28 @@ public enum AiProfile {
             return FAST;
         }
         String clean = value.trim().toUpperCase();
+        // Public experience names map onto the matching legacy routing tier.
+        // The pool itself is resolved separately so the request still hits the owner-managed pool.
+        switch (clean) {
+            case "QUICK" -> {
+                return FAST;
+            }
+            case "BALANCED" -> {
+                return SMART;
+            }
+            case "DEEP" -> {
+                return ULTRA;
+            }
+            default -> {
+                // fall through to the legacy names below
+            }
+        }
         for (AiProfile profile : values()) {
             if (profile.name().equals(clean)) {
                 return profile;
             }
         }
         throw new IllegalArgumentException(
-                "Unknown AI profile: '" + value + "'. Allowed profiles are: FAST, QUALITY, SMART, CLOUD, ULTRA, AUTO");
+                "Unknown AI profile: '" + value + "'. Allowed profiles are: QUICK, BALANCED, DEEP, FAST, QUALITY, SMART, CLOUD, ULTRA, AUTO");
     }
 }

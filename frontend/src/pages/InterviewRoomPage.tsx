@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { TronLogo } from '../components/common/TronLogo';
 import { HUDCircle } from '../components/common/HUDCircle';
 import { GlassCard } from '../components/common/GlassCard';
-import { AiProfileSelector } from '../components/common/AiProfileSelector';
 import { tronApi } from '../services/api';
 import { TronAudioRecorder } from '../utils/audioRecorder';
 import {
@@ -45,7 +44,13 @@ const VAD_MAX_UTTERANCE_MS = 50000;// hard fallback: auto-submit after 50s of re
 
 export const InterviewRoomPage: React.FC = () => {
   const navigate = useNavigate();
-  const { interviewConfig, setLastAnalysis, addToast, uiLanguage } = useApp();
+  const [searchParams] = useSearchParams();
+  const resumeId = searchParams.get('interviewId');
+  const { interviewConfig, setInterviewConfig, setLastAnalysis, addToast, uiLanguage } = useApp();
+
+  // Server-authoritative remaining sessions shown in the room header.
+  const [remainingSessions, setRemainingSessions] = useState<number | null>(null);
+  const voiceAnswersEnabled = (interviewConfig.answerMode || 'voice') === 'voice';
 
   // Mode: Auto (Hands-free VAD) or Manual
   const [interviewMode, setInterviewMode] = useState<InterviewMode>(interviewConfig.mode || 'auto');
@@ -382,11 +387,52 @@ export const InterviewRoomPage: React.FC = () => {
           uiLanguage === 'ja' ? 'AI面接を初期化しています...' : 'Initializing AI interview...'
         );
 
+        // LV-06: resume an interrupted session from MySQL instead of starting a new one.
+        if (resumeId) {
+          const detail = await tronApi.resumeInterview(resumeId);
+          if (!isMountedRef.current) return;
+          if (detail.finished) {
+            throw new Error(uiLanguage === 'ja'
+              ? 'この面接はすでに終了しています。'
+              : 'This interview has already ended.');
+          }
+          if (detail.config) {
+            setInterviewConfig((prev) => ({ ...prev, ...detail.config }));
+          }
+          const restoredTranscript = detail.transcript || [];
+          const total = detail.questionCount || 5;
+          const aiMessages = restoredTranscript.filter((m) => m.sender === 'ai');
+          const restoredQuestions: InterviewQuestion[] = Array.from({ length: total }, (_, i) => ({
+            id: `q-${i + 1}`,
+            questionNumber: i + 1,
+            totalQuestions: total,
+            textJa: aiMessages[i]?.text || '',
+          }));
+          const idx = Math.min(detail.currentQuestionIndex ?? aiMessages.length, total - 1);
+
+          setInterviewId(detail.id);
+          interviewIdRef.current = detail.id;
+          setQuestions(restoredQuestions);
+          setCurrentQIndex(Math.max(0, idx));
+          currentQIndexRef.current = Math.max(0, idx);
+          setTranscript(restoredTranscript);
+
+          const lastAi = [...restoredTranscript].reverse().find((m) => m.sender === 'ai');
+          setActiveQuestionText(lastAi?.text || '');
+          setAiState('idle');
+          setStatusMessage(uiLanguage === 'ja' ? '面接を再開しました。' : 'Interview resumed.');
+          addToast(uiLanguage === 'ja' ? '中断した面接を再開しました。' : 'Resumed your interview.', 'success');
+          return;
+        }
+
         const session = await tronApi.startInterview(interviewConfig);
         if (!isMountedRef.current) return;
 
         setInterviewId(session.interviewId);
         interviewIdRef.current = session.interviewId;
+        if (typeof session.remainingSessions === 'number') {
+          setRemainingSessions(session.remainingSessions);
+        }
 
         setQuestions(session.questions);
 
@@ -403,11 +449,22 @@ export const InterviewRoomPage: React.FC = () => {
       } catch (err: any) {
         if (!isMountedRef.current) return;
         setAiState('error');
-        setStatusMessage('AI Backend connection error');
+        const message = String(err?.message || '');
+        const quotaBlocked = message.toLowerCase().includes('interview limit')
+          || message.includes('上限');
+        setStatusMessage(quotaBlocked
+          ? (uiLanguage === 'ja'
+            ? '本日の面接回数の上限に達しました。明日また挑戦してください。'
+            : "You have reached today's interview limit. Please continue tomorrow.")
+          : 'AI Backend connection error');
         addToast(
-          uiLanguage === 'ja'
-            ? `面接の初期化に失敗しました: ${err?.message || 'バックエンドオフライン'}`
-            : `Failed to initialize interview: ${err?.message || 'Backend offline'}`,
+          quotaBlocked
+            ? (uiLanguage === 'ja'
+              ? '本日の上限に達しました。履歴から過去の結果を確認できます。'
+              : "Daily limit reached. You can review past results in History.")
+            : (uiLanguage === 'ja'
+              ? `面接の初期化に失敗しました: ${message || 'バックエンドオフライン'}`
+              : `Failed to initialize interview: ${message || 'Backend offline'}`),
           'error'
         );
       }
@@ -606,6 +663,8 @@ export const InterviewRoomPage: React.FC = () => {
    */
   const startAudioRecording = async () => {
     if (!isSessionActiveRef.current || isFinishedRef.current) return;
+    // Text-only interviews never request microphone access.
+    if (!voiceAnswersEnabled) return;
 
     if (restartTimerRef.current) {
       clearTimeout(restartTimerRef.current);
@@ -1131,6 +1190,13 @@ export const InterviewRoomPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
             <button
               type="button"
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100"
+            >
+              {uiLanguage === 'ja' ? '再試行' : 'Retry'}
+            </button>
+            <button
+              type="button"
               onClick={() => navigate('/career/interview/setup')}
               className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#008CFF] to-[#0066FF] shadow-md"
             >
@@ -1164,18 +1230,16 @@ export const InterviewRoomPage: React.FC = () => {
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100/70 text-blue-700">
                 {interviewConfig.type.toUpperCase()}
               </span>
-              <AiProfileSelector
-                selectedProfile={interviewConfig.aiProfile || 'FAST'}
-                onChange={() => { }}
-                locked={true}
-                compact
-              />
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase">
+                {(interviewConfig.difficulty || 'PROFESSIONAL').toString().replace('_', ' ')}
+              </span>
             </div>
             <div className="text-xs text-slate-500 mt-0.5">{interviewConfig.jobPosition}</div>
           </div>
         </div>
 
-        {/* Auto / Manual Mode Toggle */}
+        {/* Auto / Manual Mode Toggle (voice interviews only) */}
+        {voiceAnswersEnabled && (
         <div className="flex items-center p-1 rounded-full bg-slate-100/80 border border-[#E2EEF8] shadow-2xs">
           <button
             type="button"
@@ -1200,6 +1264,7 @@ export const InterviewRoomPage: React.FC = () => {
             <span>Manual Mode</span>
           </button>
         </div>
+        )}
 
         {/* Question Counter & Status */}
         <div className="flex items-center gap-5 text-xs font-semibold">
@@ -1215,6 +1280,19 @@ export const InterviewRoomPage: React.FC = () => {
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span className="font-mono text-slate-700">{formatTimer(elapsedSeconds)}</span>
           </div>
+
+          {remainingSessions !== null && (
+            <div className="flex items-center gap-1.5 text-slate-600">
+              <span className="text-slate-400">{uiLanguage === 'ja' ? '残り' : 'Left'}:</span>
+              <span className="font-bold text-blue-600">{remainingSessions}</span>
+            </div>
+          )}
+
+          {!voiceAnswersEnabled && (
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold uppercase">
+              Text mode
+            </span>
+          )}
 
           {/* AI Status Badge */}
           <div className="flex items-center gap-2">
@@ -1379,40 +1457,42 @@ export const InterviewRoomPage: React.FC = () => {
       <div className="w-full max-w-3xl mx-auto mt-3 space-y-3">
         {/* Microphone Recording Bar */}
         <div className="p-3 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#D6E6F7] shadow-md flex items-center justify-between gap-3">
-          {/* Mic Button */}
-          <button
-            type="button"
-            onClick={
-              isRecording
-                ? () => {
-                  if (interviewMode === 'auto') {
-                    void handleAutoTriggerSubmit();
-                  } else {
-                    void stopAudioRecording();
+          {/* Mic Button — hidden in text-only interviews */}
+          {voiceAnswersEnabled && (
+            <button
+              type="button"
+              onClick={
+                isRecording
+                  ? () => {
+                    if (interviewMode === 'auto') {
+                      void handleAutoTriggerSubmit();
+                    } else {
+                      void stopAudioRecording();
+                    }
                   }
-                }
-                : () => void startAudioRecording()
-            }
-            className={`
-              flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 shrink-0
-              ${isRecording
-                ? 'bg-red-500 text-white shadow-lg shadow-red-500/30 animate-pulse'
-                : 'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-md shadow-blue-500/25 hover:brightness-105'
+                  : () => void startAudioRecording()
               }
-            `}
-          >
-            {isRecording ? (
-              <>
-                <Square className="w-4 h-4 fill-current" />
-                <span>録音完了・認識</span>
-              </>
-            ) : (
-              <>
-                <Mic className="w-4 h-4" />
-                <span>{interviewMode === 'auto' ? 'マイク再開 (Mic)' : '話す (Start Speaking)'}</span>
-              </>
-            )}
-          </button>
+              className={`
+                flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 shrink-0
+                ${isRecording
+                  ? 'bg-red-500 text-white shadow-lg shadow-red-500/30 animate-pulse'
+                  : 'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-md shadow-blue-500/25 hover:brightness-105'
+                }
+              `}
+            >
+              {isRecording ? (
+                <>
+                  <Square className="w-4 h-4 fill-current" />
+                  <span>録音完了・認識</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4" />
+                  <span>{interviewMode === 'auto' ? 'マイク再開 (Mic)' : '話す (Start Speaking)'}</span>
+                </>
+              )}
+            </button>
+          )}
 
           {/* Text input for manual submission / editing */}
           <input
@@ -1422,9 +1502,13 @@ export const InterviewRoomPage: React.FC = () => {
             onChange={(e) => setUserAnswerText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !isSubmitting && void handleSubmitAnswer()}
             placeholder={
-              interviewMode === 'auto'
-                ? '自動音声検知中... (マイクに向かって話すか、直接入力してEnter)'
-                : 'マイクで話すか、直接日本語で回答を入力してください... (Enterで送信)'
+              !voiceAnswersEnabled
+                ? (uiLanguage === 'ja'
+                  ? 'テキストで回答を入力してください... (Enterで送信)'
+                  : 'Type your answer... (press Enter to send)')
+                : interviewMode === 'auto'
+                  ? '自動音声検知中... (マイクに向かって話すか、直接入力してEnter)'
+                  : 'マイクで話すか、直接日本語で回答を入力してください... (Enterで送信)'
             }
             className="flex-1 bg-transparent border-none outline-none text-xs md:text-sm text-slate-800 placeholder:text-slate-400 px-2"
           />

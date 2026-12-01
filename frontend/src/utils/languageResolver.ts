@@ -104,22 +104,12 @@ export function resolveLanguage(code?: string | null): LanguageResolution {
 }
 
 /**
- * Resolves default Interview language identifier for backend contracts
+ * Resolves the Interview language identifier for backend contracts.
+ * Interview Practice officially supports Japanese and English only; other UI
+ * languages fall back to English instead of sending an unsupported option.
  */
-export function resolveInterviewLanguage(code: SupportedLanguage): string {
-  switch (code) {
-    case 'ja':
-      return 'japanese';
-    case 'bn':
-      return 'bengali';
-    case 'ne':
-      return 'nepali';
-    case 'my':
-      return 'myanmar';
-    case 'en':
-    default:
-      return 'english';
-  }
+export function resolveInterviewLanguage(code: SupportedLanguage): 'japanese' | 'english' {
+  return code === 'ja' ? 'japanese' : 'english';
 }
 
 /**

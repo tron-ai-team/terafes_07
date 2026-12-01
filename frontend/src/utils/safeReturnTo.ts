@@ -5,6 +5,7 @@
 
 const DEFAULT_RETURN_TO = '/chat';
 
+// These routes are not valid post-login destinations.
 const BLOCKED_PREFIXES = [
   '/workspace',
   '/career/jobs',

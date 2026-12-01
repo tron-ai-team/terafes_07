@@ -7,6 +7,7 @@ import { UltraLimitModal } from '../common/UltraLimitModal';
 import { AdvancedAiSettingsModal } from '../settings/AdvancedAiSettingsModal';
 
 export const AppLayout: React.FC = () => {
+  // Desktop sidebar and mobile drawer maintain independent state.
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();

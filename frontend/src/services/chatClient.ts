@@ -25,6 +25,7 @@ export async function requestAssistantReply(
   }
 
   try {
+    // Send only the message fields required by the backend.
     const payload: Record<string, any> = {
       sessionId: request.sessionId,
       messages: request.messages.map((m) => ({

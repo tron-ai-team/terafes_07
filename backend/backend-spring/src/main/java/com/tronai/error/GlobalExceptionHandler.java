@@ -70,10 +70,16 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+            org.springframework.web.multipart.MaxUploadSizeExceededException ex,
+            jakarta.servlet.http.HttpServletRequest request) {
         log.warn("Upload size exceeded: {}", ex.getMessage());
+        String uri = request != null && request.getRequestURI() != null ? request.getRequestURI() : "";
+        String message = uri.contains("/cv")
+                ? "PDF exceeds the 5MB limit"
+                : "Uploaded file exceeds the maximum upload size limit";
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                .body(new ErrorResponse("PDF exceeds the 5MB limit"));
+                .body(new ErrorResponse(message));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

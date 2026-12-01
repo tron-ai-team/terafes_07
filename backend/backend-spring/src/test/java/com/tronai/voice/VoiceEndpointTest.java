@@ -257,4 +257,66 @@ class VoiceEndpointTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Voice audio was not found or has expired"));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/voice/turn defaults omitted language to 'en' and supports multi-turn session continuity & ownership")
+    void voiceTurnEnglishMultiTurnAndOwnership() throws Exception {
+        when(speechToTextProvider.transcribe(any(), any(), any(), any(), any()))
+                .thenReturn(new SttTranscriptionResult("Hello TRON AI", 1.5, "en"));
+        when(aiProvider.generate(any()))
+                .thenReturn(ChatGenerationResult.builder()
+                        .text("Hello! How can I help you today?")
+                        .truncated(false)
+                        .build());
+
+        String sessionId = "voice-en-" + java.util.UUID.randomUUID();
+        MockMultipartFile file1 = new MockMultipartFile("file", "turn1.webm", "audio/webm", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/voice/turn")
+                        .file(file1)
+                        .header("Authorization", authHeader)
+                        .param("sessionId", sessionId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.language").value("en"))
+                .andExpect(jsonPath("$.sessionId").value(sessionId));
+
+        // Second turn in the same session continues cleanly
+        MockMultipartFile file2 = new MockMultipartFile("file", "turn2.mp4", "audio/mp4", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/voice/turn")
+                        .file(file2)
+                        .header("Authorization", authHeader)
+                        .param("sessionId", sessionId)
+                        .param("language", "en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").value(sessionId));
+
+        // Another user must NOT access the owner's voice sessionId
+        com.tronai.user.User other = userRepository.findByEmailIgnoreCase("other-voice-session@tron.ai")
+                .orElseGet(() -> userRepository.save(com.tronai.user.User.builder()
+                        .email("other-voice-session@tron.ai")
+                        .displayName("Other Voice")
+                        .passwordHash("x")
+                        .role("USER")
+                        .enabled(true)
+                        .build()));
+        String otherHeader = "Bearer " + jwtService.generateAccessToken(
+                other.getId(), other.getEmail(), "USER", other.getDisplayName());
+
+        mockMvc.perform(multipart("/api/v1/voice/turn")
+                        .file(file2)
+                        .header("Authorization", otherHeader)
+                        .param("sessionId", sessionId)
+                        .param("language", "en"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/voice/turn rejects non-EN/JA official languages such as bn with 422")
+    void voiceTurnRejectsNonBilingualLanguage() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", "audio.wav", "audio/wav", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/voice/turn")
+                        .file(file)
+                        .header("Authorization", authHeader)
+                        .param("language", "bn"))
+                .andExpect(status().isUnprocessableEntity());
+    }
 }

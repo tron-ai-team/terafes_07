@@ -22,17 +22,24 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Primary TRON AI TTS: Google Gemini Interactions API with approved Algenib robotic style.
+ * Primary TRON AI TTS: Google Gemini Algenib robotic voice (EN + JA).
  * <p>
- * Reuses the exact audition settings from {@code voice-samples/gemini-tests}:
- * model {@code gemini-3.8-flash-lite-tts}, voice {@code Algenib}, 24 kHz L16 PCM over SSE,
- * speech_metadata style annotation (no post-synthesis metallic DSP).
+ * Primary path uses the Interactions SSE API ({@code gemini-3.8-flash-lite-tts} with
+ * {@code Algenib}, 24 kHz L16 PCM, {@code speech_metadata} style annotation).
+ * If the primary model hits per-day or per-minute quotas or transient errors, falls back
+ * per-model across configured Gemini Algenib TTS models ({@code gemini-3.8-flash-tts} via
+ * Interactions SSE, then {@code gemini-3.1-flash-tts-preview} /
+ * {@code gemini-2.5-flash-preview-tts} via {@code :generateContent}).
  */
 @Component
 public class GeminiTextToSpeechProvider {
@@ -44,10 +51,11 @@ public class GeminiTextToSpeechProvider {
             "https://generativelanguage.googleapis.com/v1beta/interactions";
     private static final Set<ExperienceLanguage> SUPPORTED = Set.of(
             ExperienceLanguage.EN, ExperienceLanguage.JA);
+    private static final Pattern SAMPLE_RATE_PATTERN = Pattern.compile("rate=(\\d+)");
 
     private final GeminiTtsProperties properties;
     private final ObjectMapper objectMapper;
-    private final AtomicLong cooldownUntilMs = new AtomicLong(0L);
+    private final Map<String, Long> modelCooldownUntilMs = new ConcurrentHashMap<>();
 
     public GeminiTextToSpeechProvider(GeminiTtsProperties properties) {
         this.properties = properties;
@@ -55,8 +63,10 @@ public class GeminiTextToSpeechProvider {
     }
 
     public boolean isConfigured() {
-        return properties.isEnabled() && hasText(properties.getApiKey())
-                && hasText(properties.getModel()) && hasText(properties.getVoice());
+        return properties.isEnabled()
+                && hasText(properties.getApiKey())
+                && !candidateModels().isEmpty()
+                && hasText(properties.getVoice());
     }
 
     public boolean supports(ExperienceLanguage language) {
@@ -67,7 +77,17 @@ public class GeminiTextToSpeechProvider {
     }
 
     public boolean isCoolingDown() {
-        return System.currentTimeMillis() < cooldownUntilMs.get();
+        List<String> models = candidateModels();
+        if (models.isEmpty()) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        for (String model : models) {
+            if (now >= modelCooldownUntilMs.getOrDefault(model, 0L)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public byte[] synthesize(String text, ExperienceLanguage language) {
@@ -76,6 +96,11 @@ public class GeminiTextToSpeechProvider {
                     HttpStatus.UNPROCESSABLE_ENTITY,
                     "Gemini Algenib TTS is not configured or does not support language '"
                             + (language == null ? "?" : language.code()) + "'");
+        }
+        if (!properties.isStream()) {
+            throw new VoiceException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Gemini Algenib TTS requires stream=true SSE mode");
         }
         if (isCoolingDown()) {
             throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE,
@@ -87,24 +112,79 @@ public class GeminiTextToSpeechProvider {
             throw new VoiceException(HttpStatus.BAD_REQUEST, "Text to synthesize cannot be empty");
         }
 
-        long started = System.nanoTime();
-        try {
-            byte[] wav = synthesizeStreaming(spoken);
-            long totalMs = (System.nanoTime() - started) / 1_000_000L;
-            log.info("Gemini Algenib TTS ok lang={} bytes={} totalMs={}",
-                    language.code(), wav.length, totalMs);
-            return wav;
-        } catch (VoiceException ex) {
-            markFailure();
-            throw ex;
-        } catch (Exception ex) {
-            markFailure();
-            log.warn("Gemini Algenib TTS failed: {}", ex.getMessage());
-            throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE, "Gemini Algenib TTS is unavailable", ex);
+        List<String> models = candidateModels();
+        VoiceException firstFailure = null;
+        for (String model : models) {
+            if (isModelCoolingDown(model)) {
+                continue;
+            }
+            long started = System.nanoTime();
+            try {
+                byte[] wav = usesGenerateContent(model)
+                        ? synthesizeGenerateContent(model, spoken)
+                        : synthesizeStreaming(model, spoken);
+                long totalMs = (System.nanoTime() - started) / 1_000_000L;
+                log.info("Gemini Algenib TTS ok model={} lang={} bytes={} totalMs={}",
+                        model, language.code(), wav.length, totalMs);
+                return wav;
+            } catch (VoiceException ex) {
+                markModelFailure(model, ex);
+                if (firstFailure == null) {
+                    firstFailure = ex;
+                }
+                log.warn("Gemini Algenib TTS model={} failed (HTTP {}): {}",
+                        model, ex.getStatus().value(), ex.getMessage());
+            } catch (Exception ex) {
+                VoiceException wrapped = new VoiceException(
+                        HttpStatus.SERVICE_UNAVAILABLE, "Gemini Algenib TTS is unavailable", ex);
+                markModelFailure(model, wrapped);
+                if (firstFailure == null) {
+                    firstFailure = wrapped;
+                }
+                log.warn("Gemini Algenib TTS model={} failed: {}", model, ex.getMessage());
+            }
         }
+
+        if (firstFailure != null) {
+            throw firstFailure;
+        }
+        throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE,
+                "Gemini Algenib TTS is temporarily skipped after recent failures");
     }
 
-    private byte[] synthesizeStreaming(String spoken) throws IOException {
+    private List<String> candidateModels() {
+        Set<String> ordered = new LinkedHashSet<>();
+        if (hasText(properties.getModel())) {
+            ordered.add(properties.getModel().trim());
+        }
+        if (properties.getFallbackModels() != null) {
+            for (String candidate : properties.getFallbackModels()) {
+                if (hasText(candidate)) {
+                    ordered.add(candidate.trim());
+                }
+            }
+        }
+        return List.copyOf(ordered);
+    }
+
+    private boolean isModelCoolingDown(String model) {
+        return System.currentTimeMillis() < modelCooldownUntilMs.getOrDefault(model, 0L);
+    }
+
+    private static boolean usesGenerateContent(String model) {
+        String lower = model.toLowerCase(Locale.ROOT);
+        return lower.contains("preview-tts") || lower.endsWith("-tts-preview");
+    }
+
+    private String resolveGenerateContentEndpoint(String model) {
+        String base = hasText(properties.getEndpoint()) ? properties.getEndpoint().trim() : DEFAULT_ENDPOINT;
+        if (base.matches(".*/v1beta/interactions/?$")) {
+            return base.replaceFirst("/v1beta/interactions/?$", "/v1beta/models/" + model + ":generateContent");
+        }
+        return null;
+    }
+
+    private byte[] synthesizeStreaming(String model, String spoken) throws IOException {
         Map<String, Object> textPart = new LinkedHashMap<>();
         textPart.put("type", "text");
         textPart.put("text", spoken);
@@ -134,7 +214,7 @@ public class GeminiTextToSpeechProvider {
         generationConfig.put("speech_config", List.of(speechConfig));
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", properties.getModel().trim());
+        body.put("model", model);
         body.put("input", List.of(userInput));
         body.put("response_format", responseFormat);
         body.put("generation_config", generationConfig);
@@ -179,6 +259,92 @@ public class GeminiTextToSpeechProvider {
 
         byte[] pcm = readPcmFromSse(raw);
         int sampleRate = Math.max(8000, properties.getSampleRate());
+        return wrapValidatedPcm(pcm, sampleRate);
+    }
+
+    private byte[] synthesizeGenerateContent(String model, String spoken) throws IOException {
+        String endpoint = resolveGenerateContentEndpoint(model);
+        if (!hasText(endpoint)) {
+            throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "GenerateContent endpoint is unavailable for model " + model);
+        }
+
+        Map<String, Object> part = Map.of("text", spoken);
+        Map<String, Object> content = Map.of("parts", List.of(part));
+        Map<String, Object> prebuiltVoice = Map.of("voiceName", properties.getVoice().trim());
+        Map<String, Object> voiceConfig = Map.of("prebuiltVoiceConfig", prebuiltVoice);
+        Map<String, Object> speechConfig = Map.of("voiceConfig", voiceConfig);
+        Map<String, Object> generationConfig = new LinkedHashMap<>();
+        generationConfig.put("responseModalities", List.of("AUDIO"));
+        generationConfig.put("speechConfig", speechConfig);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("contents", List.of(content));
+        body.put("generationConfig", generationConfig);
+
+        byte[] payload = objectMapper.writeValueAsBytes(body);
+        URL url = URI.create(endpoint).toURL();
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod("POST");
+        connection.setDoOutput(true);
+        connection.setUseCaches(false);
+        connection.setConnectTimeout((int) Duration.ofSeconds(10).toMillis());
+        connection.setReadTimeout((int) Duration.ofSeconds(Math.max(5, properties.getTimeoutSeconds())).toMillis());
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setRequestProperty("x-goog-api-key", properties.getApiKey().trim());
+
+        try (OutputStream out = connection.getOutputStream()) {
+            out.write(payload);
+        }
+
+        int status = connection.getResponseCode();
+        InputStream raw = status >= 200 && status < 300
+                ? connection.getInputStream()
+                : connection.getErrorStream();
+        if (raw == null) {
+            throw new VoiceException(HttpStatus.BAD_GATEWAY, "Gemini TTS returned empty response body");
+        }
+
+        String responseBody = readLimited(raw, 8 * 1024 * 1024);
+        if (status != 200) {
+            throw new VoiceException(resolveStatus(status), extractErrorMessage(responseBody));
+        }
+
+        JsonNode root = objectMapper.readTree(responseBody);
+        if (root.has("error")) {
+            throw new VoiceException(HttpStatus.BAD_GATEWAY, extractErrorMessage(responseBody));
+        }
+
+        JsonNode parts = root.path("candidates").path(0).path("content").path("parts");
+        String base64Audio = "";
+        String mimeType = "";
+        if (parts.isArray()) {
+            for (JsonNode item : parts) {
+                JsonNode inline = item.path("inlineData");
+                if (inline.hasNonNull("data") && !inline.get("data").asText("").isBlank()) {
+                    base64Audio = inline.get("data").asText();
+                    mimeType = inline.path("mimeType").asText("");
+                    break;
+                }
+            }
+        }
+        if (base64Audio.isBlank()) {
+            throw new VoiceException(HttpStatus.BAD_GATEWAY, "Gemini generateContent TTS returned no audio data");
+        }
+
+        byte[] pcm = Base64.getDecoder().decode(base64Audio);
+        int sampleRate = Math.max(8000, properties.getSampleRate());
+        Matcher rateMatcher = SAMPLE_RATE_PATTERN.matcher(mimeType);
+        if (rateMatcher.find()) {
+            try {
+                sampleRate = Math.max(8000, Integer.parseInt(rateMatcher.group(1)));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return wrapValidatedPcm(pcm, sampleRate);
+    }
+
+    private byte[] wrapValidatedPcm(byte[] pcm, int sampleRate) {
         // Require at least ~50 ms of 16-bit mono PCM (short spoken replies are valid).
         int minBytes = Math.max(2, (sampleRate / 20) * 2);
         if (pcm.length < minBytes) {
@@ -254,12 +420,20 @@ public class GeminiTextToSpeechProvider {
         return audio.toByteArray();
     }
 
-    private void markFailure() {
-        int cooldownSec = Math.max(0, properties.getFailureCooldownSeconds());
-        if (cooldownSec > 0) {
-            cooldownUntilMs.set(System.currentTimeMillis() + cooldownSec * 1000L);
-            log.warn("Gemini Algenib TTS cooldown active for {}s", cooldownSec);
+    private void markModelFailure(String model, VoiceException ex) {
+        int baseCooldown = Math.max(0, properties.getFailureCooldownSeconds());
+        if (baseCooldown <= 0) {
+            return;
         }
+        String msg = ex != null && ex.getMessage() != null ? ex.getMessage().toLowerCase(Locale.ROOT) : "";
+        int status = ex != null && ex.getStatus() != null ? ex.getStatus().value() : 503;
+        boolean dailyOrPermanentModelError = (status == 429 && (msg.contains("per day") || msg.contains("daily")))
+                || status == 404 || status == 400;
+        int cooldownSec = dailyOrPermanentModelError
+                ? Math.max(baseCooldown, properties.getDailyQuotaCooldownSeconds())
+                : baseCooldown;
+        modelCooldownUntilMs.put(model, System.currentTimeMillis() + cooldownSec * 1000L);
+        log.warn("Gemini Algenib TTS cooldown active for model={} ({}s)", model, cooldownSec);
     }
 
     String normalize(String text) {

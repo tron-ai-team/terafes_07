@@ -124,7 +124,7 @@ tron:
     mistral-api-key: ${MISTRAL_API_KEY:}
     cloudflare-api-token: ${CLOUDFLARE_API_TOKEN:}
     cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}
-    gemini-api-key-1: ${GEMINI_API_KEY_1:}
+    gemini-api-key-1: ${GEMINI_API_KEY_1:${GEMINI_API_KEY:}}
     gemini-api-key-2: ${GEMINI_API_KEY_2:}
     gemini-api-key-3: ${GEMINI_API_KEY_3:}
     gemini-api-key-4: ${GEMINI_API_KEY_4:}
@@ -284,8 +284,9 @@ tts:
   # Approved primary voice: Gemini Algenib robotic (EN + JA). Requires GEMINI_API_KEY.
   gemini:
     enabled: ${TTS_GEMINI_ENABLED:false}
-    api-key: ${GEMINI_API_KEY:${GEMINI_API_KEY_1:}}
+    api-key: ${GEMINI_API_KEY:${GEMINI_API_KEY_1:${GEMINI_API_KEY_2:${GEMINI_API_KEY_3:${GEMINI_API_KEY_4:}}}}}
     model: ${TTS_GEMINI_MODEL:gemini-3.8-flash-lite-tts}
+    fallback-models: ${TTS_GEMINI_FALLBACK_MODELS:gemini-3.8-flash-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts}
     voice: ${TTS_GEMINI_VOICE:Algenib}
     style: "${TTS_GEMINI_STYLE:Low, resonant pitch; calm cinematic AI with subtle synthetic resonance, crisp diction and natural conversational pacing.}"
     sample-rate: ${TTS_GEMINI_SAMPLE_RATE:24000}
@@ -293,6 +294,7 @@ tts:
     timeout-seconds: ${TTS_GEMINI_TIMEOUT_SECONDS:45}
     max-input-chars: ${TTS_GEMINI_MAX_INPUT_CHARS:1200}
     failure-cooldown-seconds: ${TTS_GEMINI_FAILURE_COOLDOWN_SECONDS:30}
+    daily-quota-cooldown-seconds: ${TTS_GEMINI_DAILY_QUOTA_COOLDOWN_SECONDS:600}
   # Fallback bilingual robotic voice (EN + JA). Requires ELEVENLABS_API_KEY.
   elevenlabs:
     enabled: ${TTS_ELEVENLABS_ENABLED:false}
@@ -307,9 +309,9 @@ tts:
     similarity-boost: ${TTS_ELEVENLABS_SIMILARITY:0.75}
     style: ${TTS_ELEVENLABS_STYLE:0.15}
     use-speaker-boost: ${TTS_ELEVENLABS_SPEAKER_BOOST:true}
-  # Groq Orpheus: English (and Arabic) only — NOT Japanese.
+  # Groq Orpheus: English (and Arabic) only — NOT Japanese; opt-in only after accepting Groq terms.
   groq:
-    enabled: ${TTS_GROQ_ENABLED:true}
+    enabled: ${TTS_GROQ_ENABLED:false}
     model-english: ${TTS_GROQ_MODEL_ENGLISH:canopylabs/orpheus-v1-english}
     voice-english: ${TTS_GROQ_VOICE_ENGLISH:troy}
     timeout-seconds: ${TTS_GROQ_TIMEOUT_SECONDS:30}
@@ -325,7 +327,7 @@ voicevox:
   speaker-id: ${VOICEVOX_SPEAKER_ID:13}
   timeout-seconds: ${VOICEVOX_TIMEOUT_SECONDS:30}
   audio-ttl-seconds: ${VOICE_AUDIO_TTL_SECONDS:600}
-  max-stored-clips: ${MAX_STORED_VOICE_CLIPS:20}
+  max-stored-clips: ${VOICEVOX_MAX_STORED_CLIPS:${MAX_STORED_VOICE_CLIPS:200}}
 
 
 # ── Career Job Finder (CP-04) ─────────────────────────────────────────────────

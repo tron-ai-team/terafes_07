@@ -60,4 +60,13 @@ class GroqTextToSpeechProviderTest {
         assertFalse(bare.isConfigured());
         assertFalse(bare.supports(ExperienceLanguage.EN));
     }
+
+    @Test
+    @DisplayName("Groq TTS defaults to disabled unless explicitly opted in after accepting terms")
+    void defaultsToDisabled() {
+        GroqTtsProperties defaultProps = new GroqTtsProperties();
+        assertFalse(defaultProps.isEnabled());
+        GroqTextToSpeechProvider defaultProvider = new GroqTextToSpeechProvider(defaultProps, gatewayProperties);
+        assertFalse(defaultProvider.supports(ExperienceLanguage.EN));
+    }
 }

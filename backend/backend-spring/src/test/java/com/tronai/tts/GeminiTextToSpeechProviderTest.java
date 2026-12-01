@@ -148,4 +148,60 @@ class GeminiTextToSpeechProviderTest {
         assertThat(properties.getVoice()).isEqualTo("Algenib");
         assertThat(properties.getModel()).isEqualTo("gemini-3.8-flash-lite-tts");
     }
+
+    @Test
+    @DisplayName("Non-streaming mode throws explicit 503 instead of silently failing SSE parse")
+    void nonStreamingModeRejectedExplicitly() {
+        properties.setStream(false);
+        assertThatThrownBy(() -> provider.synthesize("Hello", ExperienceLanguage.EN))
+                .isInstanceOf(VoiceException.class)
+                .hasMessageContaining("requires stream=true SSE mode");
+    }
+
+    @Test
+    @DisplayName("Primary daily quota 429 isolates primary cooldown and falls back to secondary Interactions and generateContent models")
+    void perModelQuotaFallbackAndGenerateContent() {
+        properties.setFailureCooldownSeconds(30);
+        properties.setDailyQuotaCooldownSeconds(300);
+        properties.setFallbackModels(java.util.List.of("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"));
+
+        java.util.List<String> triedInteractionsModels = new java.util.ArrayList<>();
+        server.removeContext("/v1beta/interactions");
+        server.createContext("/v1beta/interactions", exchange -> {
+            String req = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            triedInteractionsModels.add(req);
+            byte[] err = "{\"error\":{\"message\":\"Rate limit exceeded (limit: 10 requests per day on Free Tier)\"}}"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(429, err.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(err);
+            }
+        });
+        server.createContext("/v1beta/models/gemini-3.1-flash-tts-preview:generateContent", exchange -> {
+            byte[] pcm = new byte[4800];
+            String b64 = Base64.getEncoder().encodeToString(pcm);
+            String json = "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":"
+                    + "{\"mimeType\":\"audio/l16; rate=24000; channels=1\",\"data\":\"" + b64 + "\"}}]}}]}";
+            byte[] body = json.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+        });
+
+        byte[] wav = provider.synthesize("System online.", ExperienceLanguage.EN);
+        assertThat(WavAudioSupport.isRiffWav(wav)).isTrue();
+        assertThat(triedInteractionsModels).hasSize(2);
+        assertThat(triedInteractionsModels.get(0)).contains("gemini-3.8-flash-lite-tts");
+        assertThat(triedInteractionsModels.get(1)).contains("gemini-3.8-flash-tts");
+        // Secondary model remains active while Interactions models are isolated in cooldown
+        assertThat(provider.supports(ExperienceLanguage.EN)).isTrue();
+        assertThat(provider.isCoolingDown()).isFalse();
+
+        byte[] wavSecond = provider.synthesize("こんにちは。", ExperienceLanguage.JA);
+        assertThat(WavAudioSupport.isRiffWav(wavSecond)).isTrue();
+        assertThat(triedInteractionsModels).hasSize(2);
+    }
 }

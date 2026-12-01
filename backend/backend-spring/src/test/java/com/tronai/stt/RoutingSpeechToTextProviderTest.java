@@ -87,4 +87,37 @@ class RoutingSpeechToTextProviderTest {
         when(cloudProvider.isAvailable()).thenReturn(true);
         assertTrue(routing.isAvailable());
     }
+
+    @Test
+    @DisplayName("Does not fall over on permanent 4xx client input errors")
+    void doesNotFailoverOnPermanentClientError() {
+        properties.setBaseUrl("http://127.0.0.1:8091");
+        when(localProvider.transcribe(any(), any(), any(), any(), any()))
+                .thenThrow(new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty"));
+
+        VoiceException ex = assertThrows(VoiceException.class, () ->
+                routing.transcribe("empty.wav", "audio/wav", new byte[]{1}, "en", AiProfile.FAST));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        verify(cloudProvider, never()).transcribe(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Falls back from Groq cloud to healthy local STT when preferLocal is false")
+    void fallsBackFromCloudToLocalOnTransientFailure() {
+        properties.setPreferLocal(false);
+        properties.setBaseUrl("http://127.0.0.1:8091");
+        when(cloudProvider.isConfigured()).thenReturn(true);
+        when(cloudProvider.transcribe(any(), any(), any(), any(), any()))
+                .thenThrow(new VoiceException(HttpStatus.SERVICE_UNAVAILABLE, "Groq temporarily down"));
+        when(localProvider.isAvailable()).thenReturn(true);
+        when(localProvider.transcribe(any(), any(), any(), any(), any()))
+                .thenReturn(new SttTranscriptionResult("fallback hello", 1.1, "en"));
+
+        SttTranscriptionResult res = routing.transcribe(
+                "mic.webm", "audio/webm", new byte[]{1, 2}, "en", AiProfile.FAST);
+
+        assertEquals("fallback hello", res.getText());
+        verify(localProvider).transcribe(any(), any(), any(), eq("en"), eq(AiProfile.FAST));
+    }
 }

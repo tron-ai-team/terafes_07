@@ -11,6 +11,7 @@ import com.tronai.ai.gateway.AiGateway;
 import com.tronai.ai.gateway.AiGatewayProperties;
 import com.tronai.ai.gateway.AiMode;
 import com.tronai.ai.gateway.AiRequestContext;
+import com.tronai.ai.pool.AiPool;
 import com.tronai.ai.model.ModelManager;
 import com.tronai.ai.model.ModelProfile;
 import com.tronai.ai.profile.AiProfile;
@@ -38,7 +39,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -57,6 +57,7 @@ public class VoiceService {
 
     private static final Pattern JAPANESE_PATTERN = Pattern.compile("[\\u3040-\\u30FF\\u4E00-\\u9FFF]");
     private static final int MAX_VOICE_SESSIONS = 100;
+    private static final long TURN_TTS_BUDGET_MS = 45_000L;
 
     private final SpeechToTextProvider speechToTextProvider;
     private final SpeechSynthesisRouter speechSynthesisRouter;
@@ -109,43 +110,57 @@ public class VoiceService {
         this.webSearchProperties = webSearchProperties != null ? webSearchProperties : new WebSearchProperties();
     }
 
-    @Transactional
     public V1VoiceTurnResponse handleVoiceTurn(byte[] audioBytes, String filename, String contentType,
                                               String sessionId, String requestedLanguage, String requestedProfileStr) {
         return handleVoiceTurn(audioBytes, filename, contentType, sessionId, requestedLanguage, requestedProfileStr, "auto");
     }
 
-    @Transactional
     public V1VoiceTurnResponse handleVoiceTurn(byte[] audioBytes, String filename, String contentType,
                                               String sessionId, String requestedLanguage, String requestedProfileStr,
                                               String searchMode) {
         long totalStarted = System.currentTimeMillis();
 
-        // 1. Language validation and resolution
-        String normalizedLanguage = "ja";
-        if (requestedLanguage != null && !requestedLanguage.trim().isEmpty()) {
-            String norm = languageService.normalize(requestedLanguage);
-            if (norm == null) {
-                throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY, "Unknown or unsupported language: " + requestedLanguage);
+        // 1. Bilingual language validation and resolution (Voice supports EN and JA only)
+        boolean explicitLanguage = requestedLanguage != null && !requestedLanguage.trim().isEmpty();
+        String normalizedLanguage = ExperienceLanguage.EN.code();
+        if (explicitLanguage) {
+            ExperienceLanguage parsedLang = ExperienceLanguage.parse(requestedLanguage);
+            if (parsedLang == null
+                    || (parsedLang != ExperienceLanguage.EN && parsedLang != ExperienceLanguage.JA)) {
+                throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Voice mode supports English (en) and Japanese (ja) only: " + requestedLanguage);
             }
-            normalizedLanguage = norm;
+            normalizedLanguage = parsedLang.code();
         }
 
-        // 2. Session identification & profile lock enforcement
+        // 2. Session identification, principal ownership check & profile/language lock enforcement
         String activeSessionId = (sessionId != null && !sessionId.trim().isEmpty())
                 ? sessionId.trim()
                 : UUID.randomUUID().toString().replace("-", "");
 
+        Long currentUserId = SecurityUtils.getCurrentUser().map(UserPrincipal::getId).orElse(null);
         AiProfile effectiveProfile;
-        Optional<VoiceSessionEntity> existingSessionOpt = voiceSessionRepository.findById(activeSessionId);
+        AiPool effectivePool;
+        boolean cloudOnlyRoute = hybrid != null && !"LOCAL_OLLAMA".equals(hybrid.selectInferenceRoute());
+        Optional<VoiceSessionEntity> existingSessionOpt = voiceSessionRepository != null
+                ? voiceSessionRepository.findWithUserById(activeSessionId)
+                : Optional.empty();
 
         if (existingSessionOpt.isPresent()) {
             VoiceSessionEntity sessionEntity = existingSessionOpt.get();
+            if (sessionEntity.getUser() != null
+                    && (currentUserId == null || !currentUserId.equals(sessionEntity.getUser().getId()))) {
+                throw new VoiceException(HttpStatus.NOT_FOUND, "Voice session was not found");
+            }
+
             AiProfile lockedProfile = aiProfileService.parseProfile(sessionEntity.getAiProfile());
+            AiPool lockedPool = AiPool.fromPublicName(sessionEntity.getAiProfile());
 
             if (requestedProfileStr != null && !requestedProfileStr.isBlank()) {
                 AiProfile reqProfile = aiProfileService.parseProfile(requestedProfileStr);
-                if (reqProfile != lockedProfile) {
+                AiPool reqPool = AiPool.fromPublicName(requestedProfileStr);
+                if (reqProfile != lockedProfile
+                        || (lockedPool != null && reqPool != null && reqPool != lockedPool)) {
                     log.warn("Rejected mid-session profile change attempt from {} to {} for voice session {}",
                             lockedProfile, reqProfile, activeSessionId);
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -153,10 +168,14 @@ public class VoiceService {
                 }
             }
             effectiveProfile = lockedProfile;
-            String lockedLanguage = sessionEntity.getLanguage() == null || sessionEntity.getLanguage().isBlank()
+            effectivePool = lockedPool != null ? lockedPool : AiPool.fromPublicName(requestedProfileStr);
+            if (effectivePool == null && cloudOnlyRoute && (requestedProfileStr == null || requestedProfileStr.isBlank())) {
+                effectivePool = AiPool.fromProfile(effectiveProfile);
+            }
+
+            String lockedLanguage = (sessionEntity.getLanguage() == null || sessionEntity.getLanguage().isBlank())
                     ? normalizedLanguage : sessionEntity.getLanguage();
-            if (requestedLanguage != null && !requestedLanguage.isBlank()
-                    && !lockedLanguage.equals(normalizedLanguage)) {
+            if (explicitLanguage && !lockedLanguage.equals(normalizedLanguage)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Language cannot be changed after this voice session has started.");
             }
@@ -164,24 +183,30 @@ public class VoiceService {
             sessionEntity.setUpdatedAt(Instant.now());
             voiceSessionRepository.save(sessionEntity);
         } else {
-            // New voice session: explicit → saved preference → FAST
+            // New voice session: explicit pool/profile → saved preference → FAST
+            AiPool requestedPool = AiPool.fromPublicName(requestedProfileStr);
             effectiveProfile = aiProfileResolver.resolve(requestedProfileStr);
+            effectivePool = requestedPool;
+            if (effectivePool == null && cloudOnlyRoute && (requestedProfileStr == null || requestedProfileStr.isBlank())) {
+                effectivePool = AiPool.fromProfile(effectiveProfile);
+            }
             User user = null;
-            Optional<UserPrincipal> current = SecurityUtils.getCurrentUser();
-            if (current.isPresent() && current.get().getId() != null) {
-                user = userRepository.findById(current.get().getId()).orElse(null);
+            if (currentUserId != null && userRepository != null) {
+                user = userRepository.findById(currentUserId).orElse(null);
             }
 
-            VoiceSessionEntity newSession = VoiceSessionEntity.builder()
-                    .id(activeSessionId)
-                    .user(user)
-                    .aiProfile(effectiveProfile.name())
-                    .modelId(effectiveProfile.getModelId())
-                    .language(normalizedLanguage)
-                    .startedAt(Instant.now())
-                    .updatedAt(Instant.now())
-                    .build();
-            voiceSessionRepository.save(newSession);
+            if (voiceSessionRepository != null) {
+                VoiceSessionEntity newSession = VoiceSessionEntity.builder()
+                        .id(activeSessionId)
+                        .user(user)
+                        .aiProfile(effectivePool != null ? effectivePool.name() : effectiveProfile.name())
+                        .modelId(effectiveProfile.getModelId())
+                        .language(normalizedLanguage)
+                        .startedAt(Instant.now())
+                        .updatedAt(Instant.now())
+                        .build();
+                voiceSessionRepository.save(newSession);
+            }
         }
 
         // 3. STT Transcription (profile-aware) — diagnose STT failures separately from LLM
@@ -191,7 +216,7 @@ public class VoiceService {
         );
         int sttMs = (int) (System.currentTimeMillis() - sttStarted);
 
-        String transcript = sttResult.getText().trim();
+        String transcript = sttResult.getText() == null ? "" : sttResult.getText().trim();
         if (transcript.isEmpty()) {
             if ("ja".equalsIgnoreCase(normalizedLanguage)) {
                 throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY, "No Japanese speech was recognized");
@@ -202,9 +227,10 @@ public class VoiceService {
             throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY, "The transcript is too long");
         }
 
-        // 4. In-memory dialogue history
+        // 4. In-memory dialogue history scoped per principal + session
         int maxHistory = Math.max(4, voiceProperties.getMaxHistoryMessages());
-        List<ChatMessage> history = sessions.computeIfAbsent(activeSessionId, k -> {
+        String historyKey = (currentUserId != null ? currentUserId : "anon") + ":" + activeSessionId;
+        List<ChatMessage> history = sessions.computeIfAbsent(historyKey, k -> {
             if (sessions.size() >= MAX_VOICE_SESSIONS) {
                 Iterator<String> it = sessions.keySet().iterator();
                 if (it.hasNext()) {
@@ -220,7 +246,7 @@ public class VoiceService {
         SearchBundle searchBundle = searchOrchestrator.orchestrate(
                 effectiveSearchMode, transcript, normalizedLanguage, effectiveProfile);
 
-        // 6. LLM Generation with consistent Profile Routing
+        // 6. LLM Generation with consistent Pool + Profile Routing
         String systemPrompt = buildVoiceSystemPrompt(normalizedLanguage, searchBundle);
 
         List<ChatMessage> messages = new ArrayList<>();
@@ -239,7 +265,7 @@ public class VoiceService {
 
         int answerBudget = resolveAnswerBudget(effectiveProfile);
         long llmStarted = System.currentTimeMillis();
-        ChatGenerationResult genResult = generateVoiceReply(effectiveProfile, messages, answerBudget, searchBundle);
+        ChatGenerationResult genResult = generateVoiceReply(effectiveProfile, effectivePool, messages, answerBudget, searchBundle);
         int llmMs = (int) (System.currentTimeMillis() - llmStarted);
 
         String replyText = genResult.getText() == null ? "" : genResult.getText().trim();
@@ -258,7 +284,7 @@ public class VoiceService {
             }
         }
 
-        String spoken = speakable(replyText);
+        String spoken = speakable(replyText, normalizedLanguage);
         SpeechLanguageCapability speech = speechSynthesisRouter.capability(normalizedLanguage);
         String audioUrl = "";
         int ttsMs = 0;
@@ -269,27 +295,34 @@ public class VoiceService {
             speech = new SpeechLanguageCapability(speech.language(), true, false, null,
                     "The reply has no Japanese text, so VOICEVOX was not called. Browser speech fallback can be used.");
         }
-        // Always attempt synthesizeBest when any server path may exist — cascading
-        // fallbacks can succeed even if the preferred capability later fails.
-        try {
-            long ttsStarted = System.currentTimeMillis();
-            var outcome = speechSynthesisRouter.synthesizeBest(spoken, normalizedLanguage);
-            ttsMs = (int) (System.currentTimeMillis() - ttsStarted);
-            if (outcome.isPresent()) {
-                String clipId = audioStoreService.storeClip(outcome.get().audio());
-                audioUrl = "/api/v1/voice/audio/" + clipId;
-                ttsProvider = outcome.get().providerId();
-                speech = new SpeechLanguageCapability(
-                        normalizedLanguage, true, true, ttsProvider,
-                        "Server speech via " + ttsProvider);
-            } else if (speech.speechSynthesis()) {
-                speech = new SpeechLanguageCapability(speech.language(), true, false, null,
-                        "Server TTS unavailable. Browser speech fallback can be used.");
-            }
-        } catch (VoiceException ttsFailure) {
-            log.warn("Server TTS failed; enabling browser speech fallback: {}", ttsFailure.getMessage());
+        long elapsedBeforeTts = System.currentTimeMillis() - totalStarted;
+        if (elapsedBeforeTts > TURN_TTS_BUDGET_MS) {
+            log.warn("Skipping voice TTS for session {} after {}ms request budget", activeSessionId, elapsedBeforeTts);
             speech = new SpeechLanguageCapability(speech.language(), true, false, null,
-                    "Server TTS failed. Browser speech fallback can be used. (" + ttsFailure.getMessage() + ")");
+                    "Voice synthesis exceeded request time budget. Browser speech fallback can be used.");
+        } else {
+            // Always attempt synthesizeBest when any server path may exist — cascading
+            // fallbacks can succeed even if the preferred capability later fails.
+            try {
+                long ttsStarted = System.currentTimeMillis();
+                var outcome = speechSynthesisRouter.synthesizeBest(spoken, normalizedLanguage);
+                ttsMs = (int) (System.currentTimeMillis() - ttsStarted);
+                if (outcome.isPresent()) {
+                    String clipId = audioStoreService.storeClip(outcome.get().audio());
+                    audioUrl = "/api/v1/voice/audio/" + clipId;
+                    ttsProvider = outcome.get().providerId();
+                    speech = new SpeechLanguageCapability(
+                            normalizedLanguage, true, true, ttsProvider,
+                            "Server speech via " + ttsProvider);
+                } else if (speech.speechSynthesis()) {
+                    speech = new SpeechLanguageCapability(speech.language(), true, false, null,
+                            "Server TTS unavailable. Browser speech fallback can be used.");
+                }
+            } catch (VoiceException ttsFailure) {
+                log.warn("Server TTS failed; enabling browser speech fallback: {}", ttsFailure.getMessage());
+                speech = new SpeechLanguageCapability(speech.language(), true, false, null,
+                        "Server TTS failed. Browser speech fallback can be used. (" + ttsFailure.getMessage() + ")");
+            }
         }
 
         boolean browserFallback = !speech.speechSynthesis() || audioUrl.isBlank();
@@ -316,7 +349,7 @@ public class VoiceService {
                 : speech.detail());
         response.setBrowserSpeechFallback(browserFallback);
         response.setLatencyMs(latency);
-        response.setAiProfile(effectiveProfile.name());
+        response.setAiProfile(effectivePool != null ? effectivePool.name() : effectiveProfile.name());
         response.setModel(effectiveProfile.getModelId());
         response.setEngineModel(genResult.getActualModelId());
         if (genResult.getProviderType() != null) {
@@ -358,6 +391,7 @@ public class VoiceService {
 
     private ChatGenerationResult generateVoiceReply(
             AiProfile profile,
+            AiPool pool,
             List<ChatMessage> messages,
             int answerBudget,
             SearchBundle searchBundle) {
@@ -374,9 +408,14 @@ public class VoiceService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI request queue saturated");
         }
         try {
+            // Explicit public experience pool (QUICK / BALANCED / DEEP): route through AiPoolExecutor.
+            if (pool != null) {
+                return generateVoiceViaGateway(mode, pool, messages, profile, answerBudget, userId, searchBundle);
+            }
+
             // Align with Chat: GTX FAST lock uses gateway OLLAMA_GTX only — no silent cloud fallback.
             if (mode == AiMode.FAST && aiGatewayProperties.isGtxFastModeEnabled()) {
-                return generateVoiceViaGateway(mode, messages, profile, answerBudget, userId, searchBundle);
+                return generateVoiceViaGateway(mode, null, messages, profile, answerBudget, userId, searchBundle);
             }
             boolean preferLocal = "LOCAL_OLLAMA".equals(route);
             if (preferLocal && (mode == AiMode.FAST || mode == AiMode.QUALITY)) {
@@ -402,13 +441,13 @@ public class VoiceService {
                         throw localDown;
                     }
                     log.info("Local voice FAST/QUALITY failed; falling back to cloud gateway");
-                    return generateVoiceViaGateway(resolveCloudVoiceMode(mode), messages, profile, answerBudget, userId, searchBundle);
+                    return generateVoiceViaGateway(resolveCloudVoiceMode(mode), null, messages, profile, answerBudget, userId, searchBundle);
                 }
             }
             if (!preferLocal && !hybrid.allowsCloudInference()) {
                 throw new IllegalStateException("Cloud AI routing is disabled while local inference is unavailable");
             }
-            return generateVoiceViaGateway(resolveCloudVoiceMode(mode), messages, profile, answerBudget, userId, searchBundle);
+            return generateVoiceViaGateway(resolveCloudVoiceMode(mode), null, messages, profile, answerBudget, userId, searchBundle);
         } finally {
             hybrid.releaseAiSlot();
         }
@@ -434,15 +473,7 @@ public class VoiceService {
 
     private ChatGenerationResult generateVoiceViaGateway(
             AiMode mode,
-            List<ChatMessage> messages,
-            AiProfile profile,
-            int answerBudget,
-            Long userId) {
-        return generateVoiceViaGateway(mode, messages, profile, answerBudget, userId, null);
-    }
-
-    private ChatGenerationResult generateVoiceViaGateway(
-            AiMode mode,
+            AiPool pool,
             List<ChatMessage> messages,
             AiProfile profile,
             int answerBudget,
@@ -451,6 +482,7 @@ public class VoiceService {
         AiRequestContext.Builder ctx = AiRequestContext.builder()
                 .feature(AiFeature.VOICE_REASONING)
                 .mode(mode)
+                .pool(pool)
                 .userId(userId)
                 .messages(messages)
                 .temperature(Math.min(0.55, profile.getDefaultTemperature()))
@@ -482,24 +514,49 @@ public class VoiceService {
     }
 
     public byte[] speak(String text, String requestedLanguage) {
-        String spoken = speakable(text);
-        String language = requestedLanguage == null || requestedLanguage.isBlank()
-                ? languageService.detect(spoken) : requestedLanguage;
+        String language;
+        if (requestedLanguage != null && !requestedLanguage.isBlank()) {
+            ExperienceLanguage parsed = ExperienceLanguage.parse(requestedLanguage);
+            if (parsed == null || (parsed != ExperienceLanguage.EN && parsed != ExperienceLanguage.JA)) {
+                throw new VoiceException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Voice speech supports English (en) and Japanese (ja) only: " + requestedLanguage);
+            }
+            language = parsed.code();
+        } else {
+            String detected = languageService.detect(text == null ? "" : text);
+            language = ExperienceLanguage.JA.code().equalsIgnoreCase(detected)
+                    ? ExperienceLanguage.JA.code()
+                    : ExperienceLanguage.EN.code();
+        }
+        String spoken = speakable(text, language);
         return speechSynthesisRouter.synthesizeRequired(spoken, language);
     }
 
     public static String speakable(String text) {
+        return speakable(text, ExperienceLanguage.JA.code());
+    }
+
+    public static String speakable(String text, String languageCode) {
         if (text == null) {
             return "";
         }
         String cleaned = text.replaceAll("\\s+", " ").trim();
-        if (cleaned.length() <= 400) {
+        int maxChars = 1150;
+        if (cleaned.length() <= maxChars) {
             return cleaned;
         }
-        String truncated = cleaned.substring(0, 399);
-        while (truncated.endsWith("、") || truncated.endsWith("。") || truncated.endsWith(" ") || truncated.endsWith(",")) {
+        String truncated = cleaned.substring(0, maxChars - 1);
+        boolean isJapanese = ExperienceLanguage.JA.code().equalsIgnoreCase(languageCode);
+        if (!isJapanese) {
+            int lastSpace = truncated.lastIndexOf(' ');
+            if (lastSpace > maxChars / 2) {
+                truncated = truncated.substring(0, lastSpace);
+            }
+        }
+        while (truncated.endsWith("、") || truncated.endsWith("。") || truncated.endsWith(" ")
+                || truncated.endsWith(",") || truncated.endsWith(".")) {
             truncated = truncated.substring(0, truncated.length() - 1);
         }
-        return truncated + "。";
+        return truncated + (isJapanese ? "。" : ".");
     }
 }

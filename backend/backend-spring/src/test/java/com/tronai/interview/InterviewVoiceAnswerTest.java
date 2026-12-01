@@ -22,6 +22,9 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -176,5 +179,150 @@ class InterviewVoiceAnswerTest {
                         .param("question_index", "0"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Interview session was not found"));
+        verify(speechToTextProvider, never()).transcribe(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("POST /voice-transcribe transcribes EN interview using 'en' without standalone AI/TTS or turn advance")
+    void voiceTranscribeEnglishUsesSessionLanguageOnly() throws Exception {
+        when(speechToTextProvider.transcribe(any(), any(), any(), eq("en"), any()))
+                .thenReturn(new SttTranscriptionResult("I built scalable Java microservices.", 2.4, "en"));
+
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("english");
+        config.setQuestionCount(2);
+        config.setCompanyName("Cloud Corp");
+        config.setJobPosition("Backend Engineer");
+
+        MvcResult startResult = mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String interviewId = objectMapper.readValue(
+                startResult.getResponse().getContentAsString(), InterviewStartResponse.class).getInterviewId();
+
+        org.mockito.Mockito.clearInvocations(aiProvider, textToSpeechProvider);
+
+        MockMultipartFile file = new MockMultipartFile("file", "answer.mp4", "audio/mp4", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/interviews/{id}/voice-transcribe", interviewId)
+                        .file(file)
+                        .header("Authorization", authHeader)
+                        .param("question_index", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.interviewId").value(interviewId))
+                .andExpect(jsonPath("$.transcript").value("I built scalable Java microservices."))
+                .andExpect(jsonPath("$.language").value("en"))
+                .andExpect(jsonPath("$.latency_ms.llm").value(0))
+                .andExpect(jsonPath("$.latency_ms.tts").value(0));
+
+        verify(speechToTextProvider).transcribe(any(), any(), any(), eq("en"), any());
+        verify(aiProvider, never()).generate(any());
+        verify(textToSpeechProvider, never()).synthesize(anyString());
+    }
+
+    @Test
+    @DisplayName("POST /voice-transcribe transcribes JA interview using 'ja' and ownership prevents other users")
+    void voiceTranscribeJapaneseAndOwnershipGuard() throws Exception {
+        when(speechToTextProvider.transcribe(any(), any(), any(), eq("ja"), any()))
+                .thenReturn(new SttTranscriptionResult("マイクロサービスの設計を担当しました。", 2.1, "ja"));
+
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("japanese");
+        config.setQuestionCount(2);
+        config.setCompanyName("メルカリ");
+        config.setJobPosition("エンジニア");
+
+        MvcResult startResult = mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String interviewId = objectMapper.readValue(
+                startResult.getResponse().getContentAsString(), InterviewStartResponse.class).getInterviewId();
+
+        MockMultipartFile file = new MockMultipartFile("file", "answer.webm", "audio/webm", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/interviews/{id}/voice-transcribe", interviewId)
+                        .file(file)
+                        .header("Authorization", authHeader)
+                        .param("question_index", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.language").value("ja"));
+
+        // Different user attempting to access the interview must fail with 404 BEFORE STT runs
+        com.tronai.user.User other = userRepository.findByEmailIgnoreCase("other-voice-user@tron.ai")
+                .orElseGet(() -> userRepository.save(com.tronai.user.User.builder()
+                        .email("other-voice-user@tron.ai")
+                        .displayName("Other User")
+                        .role("USER")
+                        .enabled(true)
+                        .createdAt(java.time.Instant.now())
+                        .updatedAt(java.time.Instant.now())
+                        .build()));
+        String otherHeader = "Bearer " + jwtService.generateAccessToken(
+                other.getId(), other.getEmail(), other.getRole(), other.getDisplayName());
+
+        org.mockito.Mockito.clearInvocations(speechToTextProvider);
+        mockMvc.perform(multipart("/api/v1/interviews/{id}/voice-transcribe", interviewId)
+                        .file(file)
+                        .header("Authorization", otherHeader)
+                        .param("question_index", "0"))
+                .andExpect(status().isNotFound());
+        verify(speechToTextProvider, never()).transcribe(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Server TTS failure returns browser fallback flags cleanly and Japanese with English tech words still synthesizes")
+    void voiceAnswerTtsFallbackAndMixedJapaneseTechTerms() throws Exception {
+        when(speechToTextProvider.transcribe(any(), any(), any(), eq("ja"), any()))
+                .thenReturn(new SttTranscriptionResult("Spring Bootを使っています。", 2.0, "ja"));
+        when(aiProvider.generate(any()))
+                .thenReturn(ChatGenerationResult.builder()
+                        .text("Spring BootとDockerの本番運用経験を教えてください。")
+                        .truncated(false)
+                        .build());
+
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("japanese");
+        config.setQuestionCount(3);
+        config.setCompanyName("Tech JP");
+        config.setJobPosition("SRE");
+
+        MvcResult startResult = mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String interviewId = objectMapper.readValue(
+                startResult.getResponse().getContentAsString(), InterviewStartResponse.class).getInterviewId();
+
+        // 1. Mixed Japanese + English technical words still synthesize via VOICEVOX/router
+        when(textToSpeechProvider.synthesize(anyString())).thenReturn(FAKE_WAV);
+        MockMultipartFile file1 = new MockMultipartFile("file", "q0.wav", "audio/wav", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/interviews/{id}/voice-answer", interviewId)
+                        .file(file1)
+                        .header("Authorization", authHeader)
+                        .param("question_index", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.audio_url").isNotEmpty())
+                .andExpect(jsonPath("$.speechSupported").value(true))
+                .andExpect(jsonPath("$.browserSpeechFallback").value(false));
+
+        // 2. When TTS throws, answer turn still succeeds with browserSpeechFallback=true
+        when(textToSpeechProvider.synthesize(anyString())).thenThrow(new RuntimeException("TTS down"));
+        MockMultipartFile file2 = new MockMultipartFile("file", "q1.wav", "audio/wav", FAKE_WAV);
+        mockMvc.perform(multipart("/api/v1/interviews/{id}/voice-answer", interviewId)
+                        .file(file2)
+                        .header("Authorization", authHeader)
+                        .param("question_index", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextQuestionIndex").value(2))
+                .andExpect(jsonPath("$.audio_url").value(""))
+                .andExpect(jsonPath("$.speechSupported").value(false))
+                .andExpect(jsonPath("$.browserSpeechFallback").value(true))
+                .andExpect(jsonPath("$.ttsProvider").value("browser"));
     }
 }

@@ -111,22 +111,3 @@ export function resolveLanguage(code?: string | null): LanguageResolution {
 export function resolveInterviewLanguage(code: SupportedLanguage): 'japanese' | 'english' {
   return code === 'ja' ? 'japanese' : 'english';
 }
-
-/**
- * Truthful notice when voice audio synthesizer (VOICEVOX) only supports Japanese
- */
-export function getVoiceNotice(code: SupportedLanguage): string | null {
-  switch (code) {
-    case 'ja':
-      return null;
-    case 'bn':
-      return 'VOICEVOX শুধুমাত্র জাপানি ভয়েস সমর্থন করে। টেক্সট প্রতিক্রিয়া উপরে প্রদর্শিত হয়েছে।';
-    case 'ne':
-      return 'VOICEVOX ले केवल जापानी आवाज समर्थन गर्दछ। पाठ प्रतिक्रिया माथि देखाइएको छ।';
-    case 'my':
-      return 'VOICEVOX သည် ဂျပန်အသံကိုသာ ထောက်ပံ့ပေးသည်။ စာသားအဖြေကို အထက်တွင် ပြသထားသည်။';
-    case 'en':
-    default:
-      return 'VOICEVOX Japanese-only notice: Spoken audio is unavailable for non-Japanese languages. Text reply displayed.';
-  }
-}

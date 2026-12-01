@@ -30,6 +30,7 @@ public class AudioStoreService {
 
         long now = System.currentTimeMillis();
         purge(now);
+        evictForInsert();
 
         String clipId = UUID.randomUUID().toString().replace("-", "");
         clips.put(clipId, new AudioClip(data, now));
@@ -51,6 +52,21 @@ public class AudioStoreService {
         clips.clear();
     }
 
+    private void evictForInsert() {
+        int maxClips = Math.max(1, properties.getMaxStoredClips());
+        int toRemove = (clips.size() - maxClips) + 1;
+        if (toRemove <= 0) {
+            return;
+        }
+        List<Map.Entry<String, AudioClip>> sorted = clips.entrySet().stream()
+                .sorted(Comparator.comparingLong(e -> e.getValue().getCreatedAt()))
+                .limit(toRemove)
+                .collect(Collectors.toList());
+        for (Map.Entry<String, AudioClip> entry : sorted) {
+            clips.remove(entry.getKey());
+        }
+    }
+
     private void purge(long now) {
         long ttlMillis = (long) properties.getAudioTtlSeconds() * 1000L;
 
@@ -58,7 +74,8 @@ public class AudioStoreService {
         clips.entrySet().removeIf(entry -> (now - entry.getValue().getCreatedAt()) > ttlMillis);
 
         // Enforce maximum stored clips limit
-        int overflow = clips.size() - properties.getMaxStoredClips();
+        int maxClips = Math.max(1, properties.getMaxStoredClips());
+        int overflow = clips.size() - maxClips;
         if (overflow > 0) {
             List<Map.Entry<String, AudioClip>> sorted = clips.entrySet().stream()
                     .sorted(Comparator.comparingLong(e -> e.getValue().getCreatedAt()))

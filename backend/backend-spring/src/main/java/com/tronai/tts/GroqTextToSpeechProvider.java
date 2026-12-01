@@ -30,11 +30,14 @@ public class GroqTextToSpeechProvider {
 
     private static final Logger log = LoggerFactory.getLogger(GroqTextToSpeechProvider.class);
     private static final String BASE_URL = "https://api.groq.com/openai/v1";
+    private static final long TERMS_UNACCEPTED_COOLDOWN_MS = 60 * 60 * 1000L;
+    private static final long TRANSIENT_FAILURE_COOLDOWN_MS = 30 * 1000L;
 
     private final GroqTtsProperties properties;
     private final AiGatewayProperties gatewayProperties;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
+    private final java.util.concurrent.atomic.AtomicLong cooldownUntilMs = new java.util.concurrent.atomic.AtomicLong(0L);
 
     public GroqTextToSpeechProvider(GroqTtsProperties properties, AiGatewayProperties gatewayProperties) {
         this.properties = properties;
@@ -56,9 +59,12 @@ public class GroqTextToSpeechProvider {
 
     /**
      * Groq Orpheus currently supports English (and Arabic). Not Japanese or other TRON languages.
+     * Returns false while in cooldown (e.g. model terms unaccepted or auth rejected).
      */
     public boolean supports(ExperienceLanguage language) {
-        return isConfigured() && language == ExperienceLanguage.EN;
+        return isConfigured()
+                && language == ExperienceLanguage.EN
+                && System.currentTimeMillis() >= cooldownUntilMs.get();
     }
 
     public byte[] synthesize(String text, ExperienceLanguage language) {
@@ -94,14 +100,25 @@ public class GroqTextToSpeechProvider {
         } catch (VoiceException ex) {
             throw ex;
         } catch (RestClientResponseException ex) {
-            String detail = extractDetail(ex.getResponseBodyAsString(), "Cloud TTS failed");
+            String rawBody = ex.getResponseBodyAsString();
+            String detail = extractDetail(rawBody, "Cloud TTS failed");
             HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
             if (status == null) {
                 status = HttpStatus.SERVICE_UNAVAILABLE;
             }
-            log.warn("Groq TTS HTTP {}: {}", status.value(), detail);
+            String lower = (detail + " " + rawBody).toLowerCase();
+            if (lower.contains("terms") || status == HttpStatus.UNAUTHORIZED || status == HttpStatus.FORBIDDEN) {
+                cooldownUntilMs.set(System.currentTimeMillis() + TERMS_UNACCEPTED_COOLDOWN_MS);
+                log.warn("Groq TTS disabled for 1h (HTTP {}): {}", status.value(), detail);
+            } else if (status.is5xxServerError() || status == HttpStatus.TOO_MANY_REQUESTS) {
+                cooldownUntilMs.set(System.currentTimeMillis() + TRANSIENT_FAILURE_COOLDOWN_MS);
+                log.warn("Groq TTS HTTP {}: {}", status.value(), detail);
+            } else {
+                log.warn("Groq TTS HTTP {}: {}", status.value(), detail);
+            }
             throw new VoiceException(status, detail, ex);
         } catch (ResourceAccessException ex) {
+            cooldownUntilMs.set(System.currentTimeMillis() + TRANSIENT_FAILURE_COOLDOWN_MS);
             log.error("Groq TTS connection or timeout: {}", ex.getMessage());
             throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE, "Cloud TTS is unavailable", ex);
         } catch (Exception ex) {

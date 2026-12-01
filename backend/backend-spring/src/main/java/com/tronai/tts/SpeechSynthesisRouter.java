@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Routes TTS by language (no RTX required):
@@ -26,6 +27,7 @@ import java.util.Optional;
 public class SpeechSynthesisRouter {
 
     private static final Logger log = LoggerFactory.getLogger(SpeechSynthesisRouter.class);
+    private static final Pattern JAPANESE_PATTERN = Pattern.compile("[\\u3040-\\u30FF\\u4E00-\\u9FFF]");
 
     private final TextToSpeechProvider japaneseProvider;
     private final MultilingualTtsProvider multilingualProvider;
@@ -73,6 +75,10 @@ public class SpeechSynthesisRouter {
         if (language == ExperienceLanguage.JA && japaneseProvider.isAvailable()) {
             return new SpeechLanguageCapability(language.code(), true, true, "voicevox",
                     "Japanese speech from local VOICEVOX");
+        }
+        if (language == ExperienceLanguage.JA && multilingualProvider.supports(language)) {
+            return new SpeechLanguageCapability(language.code(), true, true, "multilingual",
+                    "Speech from the configured multilingual TTS provider");
         }
         if (language == ExperienceLanguage.JA) {
             return new SpeechLanguageCapability(language.code(), true, false, null,
@@ -129,7 +135,10 @@ public class SpeechSynthesisRouter {
             return eleven;
         }
 
-        if (language == ExperienceLanguage.JA && japaneseProvider.isAvailable()) {
+        if (language == ExperienceLanguage.JA
+                && japaneseProvider.isAvailable()
+                && text != null
+                && JAPANESE_PATTERN.matcher(text).find()) {
             Optional<SynthesisOutcome> voicevox = tryProvider("voicevox", language,
                     () -> true,
                     () -> roboticVoiceProcessor.process(japaneseProvider.synthesize(text)),

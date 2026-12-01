@@ -15,7 +15,7 @@ from app.errors import STTError
 
 logger = logging.getLogger("stt_worker")
 
-_ALLOWED_EXTENSIONS = {".wav", ".mp3", ".m4a", ".webm", ".ogg", ".flac"}
+_ALLOWED_EXTENSIONS = {".wav", ".mp3", ".m4a", ".mp4", ".webm", ".ogg", ".flac"}
 _ALLOWED_MIME_TYPES = {
     "",
     "application/octet-stream",
@@ -145,7 +145,7 @@ def _matches_signature(data: bytes, extension: str) -> bool:
         return data.startswith(b"fLaC")
     if extension == ".mp3":
         return data.startswith(b"ID3") or (len(data) > 2 and data[0] == 0xFF and (data[1] & 0xE0) == 0xE0)
-    if extension == ".m4a":
+    if extension in (".m4a", ".mp4"):
         return len(data) > 11 and data[4:8] == b"ftyp"
     return False
 

@@ -28,6 +28,18 @@ public class V1VoiceAnswerResponse {
     @JsonProperty("latency_ms")
     private VoiceLatencyDto latencyMs;
 
+    @JsonProperty("speechSupported")
+    private boolean speechSupported = true;
+
+    @JsonProperty("speechDetail")
+    private String speechDetail;
+
+    @JsonProperty("browserSpeechFallback")
+    private boolean browserSpeechFallback = false;
+
+    @JsonProperty("ttsProvider")
+    private String ttsProvider;
+
     public V1VoiceAnswerResponse() {
     }
 
@@ -93,5 +105,37 @@ public class V1VoiceAnswerResponse {
 
     public void setLatencyMs(VoiceLatencyDto latencyMs) {
         this.latencyMs = latencyMs;
+    }
+
+    public boolean isSpeechSupported() {
+        return speechSupported;
+    }
+
+    public void setSpeechSupported(boolean speechSupported) {
+        this.speechSupported = speechSupported;
+    }
+
+    public String getSpeechDetail() {
+        return speechDetail;
+    }
+
+    public void setSpeechDetail(String speechDetail) {
+        this.speechDetail = speechDetail;
+    }
+
+    public boolean isBrowserSpeechFallback() {
+        return browserSpeechFallback;
+    }
+
+    public void setBrowserSpeechFallback(boolean browserSpeechFallback) {
+        this.browserSpeechFallback = browserSpeechFallback;
+    }
+
+    public String getTtsProvider() {
+        return ttsProvider;
+    }
+
+    public void setTtsProvider(String ttsProvider) {
+        this.ttsProvider = ttsProvider;
     }
 }

@@ -11,6 +11,7 @@ export default defineConfig({
     port: 5174,
     host: true,
     strictPort: true,
+    // Forward backend requests without changing the browser origin.
     proxy: {
       '/api': {
         target: spring,

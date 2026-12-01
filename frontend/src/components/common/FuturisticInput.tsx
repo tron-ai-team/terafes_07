@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useApp } from '../../context/AppContext';
+import React, { useState, useId } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 interface FuturisticInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -15,8 +16,12 @@ export const FuturisticInput: React.FC<FuturisticInputProps> = ({
   error,
   className = '',
   type = 'text',
+  id,
   ...props
 }) => {
+  const { uiLocale } = useApp();
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
   const [showPassword, setShowPassword] = useState(false);
 
   const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
@@ -24,25 +29,28 @@ export const FuturisticInput: React.FC<FuturisticInputProps> = ({
   return (
     <div className="w-full space-y-1.5 text-left">
       {label && (
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
+        <label htmlFor={inputId} className="block text-sm font-medium text-tron-muted">
           {label}
         </label>
       )}
       <div className="relative flex items-center">
         {icon && (
-          <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
+          <div className="absolute left-3.5 text-tron-muted pointer-events-none flex items-center justify-center">
             {icon}
           </div>
         )}
         <input
+          id={inputId}
           type={inputType}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? inputId + '-error' : undefined}
           className={`
-            w-full rounded-xl bg-white/95 border border-[#E2EEF8] text-slate-800 text-sm placeholder:text-slate-400
+            w-full rounded-xl bg-tron-surface border border-tron-line text-tron-ink text-sm placeholder:text-tron-muted
             transition-all duration-200 outline-none
             ${icon ? 'pl-10' : 'pl-3.5'}
             ${isPassword ? 'pr-10' : 'pr-3.5'}
             py-2.5
-            focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 focus:bg-white
+            focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 focus:bg-tron-surface
             ${error ? 'border-red-400 ring-1 ring-red-300' : ''}
             ${className}
           `}
@@ -52,13 +60,14 @@ export const FuturisticInput: React.FC<FuturisticInputProps> = ({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3.5 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors"
+            aria-label={showPassword ? (uiLocale === 'ja' ? 'パスワードを隠す' : 'Hide password') : (uiLocale === 'ja' ? 'パスワードを表示' : 'Show password')}
+            className="absolute right-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-tron-muted hover:bg-tron-well"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         )}
       </div>
-      {error && <p className="text-xs text-red-500 font-medium pl-1">{error}</p>}
+      {error && <p id={inputId + '-error'} className="text-xs text-tron-danger font-medium pl-1">{error}</p>}
     </div>
   );
 };

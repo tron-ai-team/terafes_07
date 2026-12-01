@@ -30,8 +30,8 @@ export const AI_POOLS: AiPoolDefinition[] = [
   {
     id: 'QUICK',
     displayName: 'Quick',
-    tagline: 'Fast everyday responses',
-    description: 'Fast everyday responses.',
+    tagline: 'Fast everyday assistance',
+    description: 'Fast everyday assistance.',
     descriptionJa: '毎日のやり取りに最適な高速応答。',
     legacyMode: 'FAST',
     icon: 'zap',
@@ -46,8 +46,8 @@ export const AI_POOLS: AiPoolDefinition[] = [
   {
     id: 'BALANCED',
     displayName: 'Balanced',
-    tagline: 'Balanced intelligence and speed',
-    description: 'Balanced intelligence and speed.',
+    tagline: 'Balanced intelligence and response speed',
+    description: 'Balanced intelligence and response speed.',
     descriptionJa: '知性と速度のバランスを取った応答。',
     legacyMode: 'SMART',
     icon: 'brain',
@@ -62,9 +62,9 @@ export const AI_POOLS: AiPoolDefinition[] = [
   {
     id: 'DEEP',
     displayName: 'Deep',
-    tagline: 'Advanced reasoning',
-    description: 'Advanced reasoning.',
-    descriptionJa: '高度な推論。',
+    tagline: 'Advanced reasoning for complex tasks',
+    description: 'Advanced reasoning for complex tasks.',
+    descriptionJa: '複雑な課題に適した高度な推論。',
     legacyMode: 'ULTRA',
     icon: 'rocket',
     accent: {

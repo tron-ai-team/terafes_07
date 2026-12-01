@@ -21,6 +21,8 @@ export interface InterviewQuota {
   used: number;
   remainingSessions: number;
   resetAt: string;
+  resetsAt?: string;
+  timezone?: string;
   unlimited?: boolean;
 }
 

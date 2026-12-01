@@ -962,8 +962,8 @@ export const CvBuilderPage: React.FC = () => {
   // ── Render Loading State ────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto py-24 text-center text-slate-500 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
+      <div className="max-w-6xl mx-auto py-24 text-center text-tron-muted flex flex-col items-center justify-center gap-3">
+        <RefreshCw className="w-8 h-8 animate-spin text-tron-ink-accent" />
         <span className="text-sm font-semibold">
           {ja ? 'TRON AI 履歴書ビルダーを読み込み中…' : 'Loading CV Builder V3…'}
         </span>
@@ -993,9 +993,9 @@ export const CvBuilderPage: React.FC = () => {
 
       {/* 2. Global Validation Alert Bar */}
       {validation.hasErrors && (
-        <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-xs text-red-800 space-y-1.5 shadow-xs">
-          <div className="font-bold flex items-center gap-2 text-sm text-red-900">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+        <div className="rounded-2xl border border-red-300 bg-tron-danger-bg p-4 text-xs text-tron-danger space-y-1.5 shadow-xs">
+          <div className="font-bold flex items-center gap-2 text-sm text-tron-danger">
+            <AlertCircle className="w-4 h-4 text-tron-danger shrink-0" />
             <span>{ja ? '枠外オーバーフロー警告（PDF出力前に修正が必要です）' : 'A4 Capacity Overflow Detected:'}</span>
           </div>
           <ul className="list-disc pl-5 space-y-0.5">
@@ -1010,7 +1010,7 @@ export const CvBuilderPage: React.FC = () => {
 
       {/* 3. Global Error Message */}
       {error && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-xs shadow-xs">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-tron-danger-bg text-tron-danger px-4 py-3 text-xs shadow-xs">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span className="whitespace-pre-wrap">{error}</span>
         </div>
@@ -1020,14 +1020,14 @@ export const CvBuilderPage: React.FC = () => {
       {!draft ? (
         /* Empty State: No Draft Selected */
         <GlassCard className="p-16 text-center space-y-5 max-w-2xl mx-auto my-12">
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
+          <div className="w-20 h-20 mx-auto rounded-3xl bg-tron-selected text-tron-ink-accent flex items-center justify-center shadow-inner">
             <FileText className="w-10 h-10" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-xl font-bold text-tron-ink">
               {ja ? '履歴書 / レジュメを作成しましょう' : 'Create a CV or résumé'}
             </h3>
-            <p className="text-sm text-slate-500 leading-relaxed">
+            <p className="text-sm text-tron-muted leading-relaxed">
               {ja
                 ? '日本語のJIS履歴書（RIREKISHO_JA）または英語レジュメ（RESUME_EN）を作成できます。候補者プロフィールから初期化できます。'
                 : 'Create a Japanese JIS 履歴書 (RIREKISHO_JA) or English résumé (RESUME_EN). Candidate Profile can initialize fields.'}
@@ -1040,7 +1040,7 @@ export const CvBuilderPage: React.FC = () => {
               className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
                 createTemplateCode === 'RIREKISHO_JA'
                   ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white text-slate-700 border-[#E2EEF8]'
+                  : 'bg-tron-surface text-tron-ink border-tron-line'
               }`}
             >
               {ja ? '日本語 履歴書' : 'Japanese 履歴書'}
@@ -1051,7 +1051,7 @@ export const CvBuilderPage: React.FC = () => {
               className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${
                 createTemplateCode === 'RESUME_EN'
                   ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white text-slate-700 border-[#E2EEF8]'
+                  : 'bg-tron-surface text-tron-ink border-tron-line'
               }`}
             >
               {ja ? '英語 Résumé' : 'English Résumé'}

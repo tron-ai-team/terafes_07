@@ -9,16 +9,16 @@ export const ToastContainer: React.FC = () => {
 
   const iconMap = {
     success: <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />,
-    error: <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />,
+    error: <AlertCircle className="w-4 h-4 text-tron-danger shrink-0" />,
     warning: <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />,
-    info: <Info className="w-4 h-4 text-blue-500 shrink-0" />,
+    info: <Info className="w-4 h-4 text-tron-ink-accent shrink-0" />,
   };
 
   const borderMap = {
-    success: 'border-emerald-200 bg-emerald-50/90 text-emerald-900',
-    error: 'border-red-200 bg-red-50/90 text-red-900',
-    warning: 'border-amber-200 bg-amber-50/90 text-amber-900',
-    info: 'border-blue-200 bg-white/95 text-slate-800 shadow-blue-500/10',
+    success: 'border-emerald-200 bg-tron-success-bg text-tron-success',
+    error: 'border-red-200 bg-tron-danger-bg text-tron-danger',
+    warning: 'border-amber-200 bg-tron-warning-bg text-tron-warning',
+    info: 'border-tron-line bg-tron-surface text-tron-ink shadow-blue-500/10',
   };
 
   return (
@@ -26,7 +26,7 @@ export const ToastContainer: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-lg transition-all duration-300 animate-slide-up ${borderMap[toast.type]}`}
+          className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border shadow-lg transition-all duration-300 animate-slide-up ${borderMap[toast.type]}`}
         >
           <div className="flex items-center gap-2.5 text-xs font-medium">
             {iconMap[toast.type]}
@@ -34,7 +34,7 @@ export const ToastContainer: React.FC = () => {
           </div>
           <button
             onClick={() => removeToast(toast.id)}
-            className="text-slate-400 hover:text-slate-600 p-0.5 rounded-lg transition-colors"
+            className="text-tron-muted hover:text-tron-muted p-0.5 rounded-lg transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>

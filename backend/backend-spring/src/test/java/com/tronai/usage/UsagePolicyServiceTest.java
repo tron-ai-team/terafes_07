@@ -1,5 +1,9 @@
 package com.tronai.usage;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +57,21 @@ class UsagePolicyServiceTest {
     void interviewQuotaIsIsolatedPerUser() {
         assertThat(usage.consumeInterviewSession(1L).remaining()).isEqualTo(2);
         assertThat(usage.interviewSnapshot(2L).used()).isZero();
+    }
+
+    @Test
+    void interviewResetUsesThePolicyTimezoneAndPreservesTheUsageDay() {
+        var policy = usage.policy();
+        policy.setQuotaTimezone("Pacific/Auckland");
+        policies.save(policy);
+
+        var snapshot = usage.interviewSnapshot(42L);
+        var zone = ZoneId.of("Pacific/Auckland");
+        var day = LocalDate.parse(snapshot.resetAt());
+        assertThat(snapshot.timezone()).isEqualTo(zone.getId());
+        assertThat(OffsetDateTime.parse(snapshot.resetsAt()))
+                .isEqualTo(day.plusDays(1).atStartOfDay(zone).toOffsetDateTime());
+        assertThat(snapshot.remaining()).isEqualTo(snapshot.limit());
     }
 
     @Test

@@ -21,7 +21,7 @@ export const BrandPillarsGrid: React.FC = () => {
       strength: tronInfo.letters.t.strength,
       color: 'from-blue-600 to-cyan-500',
       activeBorder: 'border-blue-500 shadow-blue-500/20',
-      bgGlow: 'bg-blue-500/10 text-blue-600',
+      bgGlow: 'bg-blue-500/10 text-tron-ink-accent',
     },
     {
       key: 'r' as const,
@@ -32,7 +32,7 @@ export const BrandPillarsGrid: React.FC = () => {
       strength: tronInfo.letters.r.strength,
       color: 'from-indigo-600 to-blue-500',
       activeBorder: 'border-indigo-500 shadow-indigo-500/20',
-      bgGlow: 'bg-indigo-500/10 text-indigo-600',
+      bgGlow: 'bg-indigo-500/10 text-tron-ink-accent',
     },
     {
       key: 'o' as const,
@@ -54,7 +54,7 @@ export const BrandPillarsGrid: React.FC = () => {
       strength: tronInfo.letters.n.strength,
       color: 'from-amber-600 to-orange-500',
       activeBorder: 'border-amber-500 shadow-amber-500/20',
-      bgGlow: 'bg-amber-500/10 text-amber-600',
+      bgGlow: 'bg-amber-500/10 text-tron-warning',
     },
   ];
 
@@ -63,7 +63,7 @@ export const BrandPillarsGrid: React.FC = () => {
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {/* ─── CARD 1: THE MEANING OF TRON ─── */}
-      <div className="relative rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-glass-card p-6 md:p-7 flex flex-col justify-between hover:shadow-glass-pop hover:border-blue-400/30 transition-all duration-300">
+      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-3">
@@ -71,12 +71,12 @@ export const BrandPillarsGrid: React.FC = () => {
               TRON
             </span>
             <span className="text-slate-300 font-light">|</span>
-            <h2 className="text-sm font-bold text-slate-800 tracking-tight">
+            <h2 className="text-sm font-bold text-tron-ink tracking-tight">
               {tronInfo.title}
             </h2>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-tron-muted leading-relaxed">
             {tronInfo.description}
           </p>
 
@@ -92,20 +92,20 @@ export const BrandPillarsGrid: React.FC = () => {
                     onMouseEnter={() => setActiveLetter(item.key)}
                     className={`flex flex-col items-center justify-center py-3 px-1 rounded-2xl border transition-all duration-200 cursor-pointer ${
                       isActive
-                        ? `bg-blue-50/90 ${item.activeBorder} shadow-md -translate-y-0.5`
-                        : 'bg-slate-50/60 border-slate-200/80 hover:bg-white hover:border-blue-300/60'
+                        ? `bg-tron-selected ${item.activeBorder} shadow-md -translate-y-0.5`
+                        : 'bg-tron-well border-tron-line hover:bg-tron-surface hover:border-blue-300/60'
                     }`}
                   >
                     <span
                       className={`text-2xl font-black font-display ${
                         isActive
                           ? `bg-gradient-to-br ${item.color} bg-clip-text text-transparent`
-                          : 'text-slate-700'
+                          : 'text-tron-ink'
                       }`}
                     >
                       {item.letter}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-600 mt-0.5 truncate max-w-full">
+                    <span className="text-[11px] font-semibold text-tron-muted mt-0.5 truncate max-w-full">
                       {item.name}
                     </span>
                   </button>
@@ -114,69 +114,69 @@ export const BrandPillarsGrid: React.FC = () => {
             </div>
 
             {/* Dynamic Active Letter Preview Callout */}
-            <div className="mt-3.5 p-3 rounded-2xl bg-gradient-to-br from-blue-50/70 to-cyan-50/50 border border-blue-100/80 text-xs">
+            <div className="mt-3.5 p-3 rounded-2xl bg-gradient-to-br from-tron-selected to-tron-selected border border-tron-line text-xs">
               <div className="flex items-center gap-2 mb-1">
                 <span className={`px-1.5 py-0.5 rounded-md font-mono font-bold text-[10px] ${currentMember.bgGlow}`}>
                   {currentMember.letter}
                 </span>
-                <span className="font-bold text-slate-900 truncate">
+                <span className="font-bold text-tron-ink truncate">
                   {currentMember.fullName}
                 </span>
               </div>
-              <div className="text-[11px] font-medium text-blue-600 mb-0.5">
+              <div className="text-[11px] font-medium text-tron-ink-accent mb-0.5">
                 {currentMember.role}
               </div>
-              <div className="text-[11px] text-slate-600 leading-snug">
+              <div className="text-[11px] text-tron-muted leading-snug">
                 {currentMember.strength}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="mt-4 pt-3 border-t border-tron-line flex items-center justify-between text-[11px] text-tron-muted">
           <span>{tronInfo.motto}</span>
-          <span className="font-mono text-blue-500 font-semibold">T • R • O • N</span>
+          <span className="font-mono text-tron-ink-accent font-semibold">T • R • O • N</span>
         </div>
       </div>
 
       {/* ─── CARD 2: OUR MISSION ─── */}
-      <div className="relative rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-glass-card p-6 md:p-7 flex flex-col justify-between hover:shadow-glass-pop hover:border-blue-400/30 transition-all duration-300">
+      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/15 to-cyan-500/20 text-blue-600 flex items-center justify-center border border-blue-200/60 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/15 to-cyan-500/20 text-tron-ink-accent flex items-center justify-center border border-tron-line shadow-xs">
               <Target className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight font-display">
+              <h2 className="text-base font-extrabold text-tron-ink tracking-tight font-display">
                 {mission.title}
               </h2>
-              <p className="text-[11px] font-medium text-blue-600">
+              <p className="text-[11px] font-medium text-tron-ink-accent">
                 {mission.heading}
               </p>
             </div>
           </div>
 
           {/* Main Mission Text */}
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-tron-muted leading-relaxed">
             {mission.description}
           </p>
 
           {/* Highlight Callout Quote */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-transparent border-l-4 border-blue-500 text-xs font-semibold text-slate-800 italic">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-transparent border-l-4 border-blue-500 text-xs font-semibold text-tron-ink italic">
             &ldquo;{mission.quote}&rdquo;
           </div>
 
           {/* Core Principles Chips */}
           <div className="pt-1">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+            <div className="text-[11px] font-semibold text-tron-muted uppercase tracking-wider mb-2">
               Core Principles
             </div>
             <div className="flex flex-wrap gap-1.5">
               {mission.principles.map((principle, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] text-slate-700 font-medium hover:bg-blue-50 hover:border-blue-200 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-tron-well border border-tron-line text-[11px] text-tron-ink font-medium hover:bg-tron-selected hover:border-tron-line transition-colors"
                 >
                   {principle}
                 </span>
@@ -185,25 +185,25 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-blue-600 font-medium">
+        <div className="mt-4 pt-3 border-t border-tron-line flex items-center gap-1.5 text-[11px] text-tron-ink-accent font-medium">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Real preparation for real career moments</span>
         </div>
       </div>
 
       {/* ─── CARD 3: OUR VISION ─── */}
-      <div className="relative rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-glass-card p-6 md:p-7 flex flex-col justify-between hover:shadow-glass-pop hover:border-blue-400/30 transition-all duration-300 md:col-span-2 lg:col-span-1">
+      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300 md:col-span-2 lg:col-span-1">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/15 to-blue-500/20 text-cyan-600 flex items-center justify-center border border-cyan-200/60 shadow-xs">
-              <Rocket className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/15 to-blue-500/20 text-tron-ink-accent flex items-center justify-center border border-cyan-200/60 shadow-xs">
+              <Rocket className="w-5 h-5 text-tron-ink-accent" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight font-display">
+              <h2 className="text-base font-extrabold text-tron-ink tracking-tight font-display">
                 {vision.title}
               </h2>
-              <p className="text-[11px] font-mono text-cyan-600">
+              <p className="text-[11px] font-mono text-tron-ink-accent">
                 Persistence & Growth
               </p>
             </div>
@@ -220,7 +220,7 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
 
           {/* Vision Story */}
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-tron-muted leading-relaxed">
             {vision.story}
           </p>
 
@@ -230,7 +230,7 @@ export const BrandPillarsGrid: React.FC = () => {
               {vision.principles.map((item, idx) => (
                 <div
                   key={idx}
-                  className="px-2.5 py-1.5 rounded-xl bg-cyan-50/60 border border-cyan-100 text-[11px] text-cyan-900 font-medium truncate"
+                  className="px-2.5 py-1.5 rounded-xl bg-tron-selected border border-cyan-100 text-[11px] text-tron-ink-accent font-medium truncate"
                 >
                   • {item}
                 </div>
@@ -239,9 +239,9 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="mt-4 pt-3 border-t border-tron-line flex items-center justify-between text-[11px] text-tron-muted">
           <span>Technology with purpose</span>
-          <span className="font-semibold text-blue-600">Never Give Up</span>
+          <span className="font-semibold text-tron-ink-accent">Never Give Up</span>
         </div>
       </div>
     </section>

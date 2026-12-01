@@ -1,3 +1,4 @@
+import { Modal } from '../common/Modal';
 import React, { useState } from 'react';
 import { Sparkles, Check, X, Info } from 'lucide-react';
 import { NeonButton } from '../common/NeonButton';
@@ -68,21 +69,21 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
+    <Modal label={ja ? 'AI で項目を編集' : 'Edit CV field with AI'} onClose={handleClose} dismissible={true}>
+      <div className="w-full rounded-3xl bg-tron-surface border border-tron-line shadow-2xl p-6 space-y-5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-tron-selected text-tron-ink-accent flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-bold text-tron-ink flex items-center gap-2">
                 <span>{fieldLabel}のAI添削</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-tron-selected text-tron-ink-accent">
                   Cloud SMART
                 </span>
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-tron-muted">
                 {ja
                   ? '指定した指示に基づいて、日本のビジネス慣習に沿った洗練された表現を提案します'
                   : 'Tailor expressions to Japanese business standards with custom prompts'}
@@ -93,14 +94,14 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
             type="button"
             onClick={handleClose}
             disabled={isBusy}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+            className="text-tron-muted hover:text-tron-muted p-1 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-700">
+          <label className="text-xs font-semibold text-tron-ink">
             {ja ? 'AIへの指示・希望するニュアンス（任意）' : 'Instruction or Desired Tone (Optional)'}
           </label>
           <div className="flex gap-2">
@@ -114,7 +115,7 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
               disabled={isBusy}
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-indigo-500"
+              className="flex-1 rounded-xl border border-tron-line px-3 py-2 text-xs focus:outline-none focus:border-indigo-500"
             />
             <NeonButton
               size="sm"
@@ -128,26 +129,26 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
         </div>
 
         {suggestion ? (
-          <div className="space-y-3 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs animate-in fade-in">
+          <div className="space-y-3 rounded-2xl bg-tron-well border border-tron-line p-4 text-xs animate-in fade-in">
             <div className="space-y-1">
-              <div className="text-[10px] font-bold uppercase text-slate-400">{ja ? '現在の入力' : 'Current'}</div>
-              <p className="text-slate-600 whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">
-                {currentValue || <span className="italic text-slate-400">{ja ? '（未入力）' : '(Empty)'}</span>}
+              <div className="text-[10px] font-bold uppercase text-tron-muted">{ja ? '現在の入力' : 'Current'}</div>
+              <p className="text-tron-muted whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">
+                {currentValue || <span className="italic text-tron-muted">{ja ? '（未入力）' : '(Empty)'}</span>}
               </p>
             </div>
 
-            <div className="space-y-1 pt-2 border-t border-slate-200">
-              <div className="text-[10px] font-bold uppercase text-emerald-700 flex items-center gap-1">
+            <div className="space-y-1 pt-2 border-t border-tron-line">
+              <div className="text-[10px] font-bold uppercase text-tron-success flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> {ja ? 'AI改善提案' : 'AI Suggestion'}
               </div>
-              <p className="text-slate-900 font-medium whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
+              <p className="text-tron-ink font-medium whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
                 {suggestion.proposedText}
               </p>
             </div>
 
             {suggestion.reason && (
-              <div className="text-[11px] text-slate-500 bg-white rounded-lg p-2 border border-slate-100 flex items-start gap-1.5">
-                <Info className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+              <div className="text-[11px] text-tron-muted bg-tron-surface rounded-lg p-2 border border-tron-line flex items-start gap-1.5">
+                <Info className="w-3 h-3 text-tron-muted shrink-0 mt-0.5" />
                 <span>{suggestion.reason}</span>
               </div>
             )}
@@ -156,7 +157,7 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
               <button
                 type="button"
                 onClick={handleReject}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
+                className="px-3 py-1.5 rounded-lg border border-tron-line text-tron-muted hover:bg-tron-well transition"
               >
                 {ja ? '却下' : 'Reject'}
               </button>
@@ -166,13 +167,13 @@ export const CvSingleFieldAiModal: React.FC<CvSingleFieldAiModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
+          <div className="rounded-xl border border-dashed border-tron-line p-4 text-center text-xs text-tron-muted">
             {ja
               ? '「添削を生成」を押すと、現在の文章をより魅力的な表現に書き換えた提案を表示します。'
               : 'Click "Generate" above to receive an improved rewrite.'}
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

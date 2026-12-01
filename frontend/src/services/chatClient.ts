@@ -89,6 +89,7 @@ export async function requestAssistantReply(
         return {
           status: 'unavailable',
           label: 'Sign in required',
+          httpStatus: res.status,
           detail: detailMsg || 'Your session expired. Please sign in again.',
         };
       }
@@ -96,6 +97,7 @@ export async function requestAssistantReply(
         return {
           status: 'unavailable',
           label: 'Rate limited',
+          httpStatus: res.status,
           detail: detailMsg || 'Too many requests. Please wait and try again.',
         };
       }

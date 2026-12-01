@@ -305,6 +305,8 @@ public class InterviewController {
         body.put("remainingSessions", snapshot.remaining());
         body.put("resetAt", snapshot.resetAt());
         body.put("unlimited", snapshot.unlimited());
+        body.put("resetsAt", snapshot.resetsAt());
+        body.put("timezone", snapshot.timezone());
         return ResponseEntity.ok(body);
     }
 

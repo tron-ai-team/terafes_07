@@ -70,6 +70,8 @@ public class InterviewReportService {
 
         String strengths = bulletList(analysis.getStrongPoints());
         String weaknesses = bulletList(analysis.getWeakPoints());
+        String suggestions = bulletList(analysis.getImprovementSuggestions());
+        String examples = bulletList(analysis.getImprovedAnswerExamples());
         StarSuggestionDto star = analysis.getStarSuggestion();
 
         return """
@@ -134,6 +136,12 @@ public class InterviewReportService {
                   <h2>改善点 / Areas to Improve</h2>
                   %s
 
+                  <h2>改善アクション / Improvement Actions</h2>
+                  %s
+
+                  <h2>改善例 / Improved Answer Examples</h2>
+                  %s
+
                   <h2>STAR 提案 / STAR Suggestion</h2>
                   <ul>
                     <li><strong>S:</strong> %s</li>
@@ -165,6 +173,8 @@ public class InterviewReportService {
                 esc(analysis.getAiOverallFeedback()),
                 strengths,
                 weaknesses,
+                suggestions,
+                examples,
                 esc(star != null ? star.getSituation() : ""),
                 esc(star != null ? star.getTask() : ""),
                 esc(star != null ? star.getAction() : ""),

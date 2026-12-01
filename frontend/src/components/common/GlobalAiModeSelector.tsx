@@ -1,113 +1,63 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { useApp } from '../../context/AppContext';
-import { AI_MODES, AI_MODE_SELECTOR_ORDER } from '../../config/aiModes';
-import { AiMode } from '../../types/aiProfile';
-import {
-  Sparkles,
-  Zap,
-  Brain,
-  Cloud,
-  Rocket,
-  ChevronDown,
-  Check,
-  Coins,
-  Settings,
-} from 'lucide-react';
+import { AI_POOLS, getAiPool, normalizeToPool } from '../../config/aiPools';
+import { Zap, Brain, Rocket, ChevronDown, Check, Sparkles } from 'lucide-react';
 
 interface GlobalAiModeSelectorProps {
   className?: string;
   compact?: boolean;
 }
 
+const poolIcon = (poolId: string, size = 'w-3.5 h-3.5') => {
+  const accent = getAiPool(poolId).accent.icon;
+  if (poolId === 'QUICK') return <Zap className={`${size} ${accent}`} aria-hidden="true" />;
+  if (poolId === 'DEEP') return <Rocket className={`${size} ${accent}`} aria-hidden="true" />;
+  return <Brain className={`${size} ${accent}`} aria-hidden="true" />;
+};
+
+/**
+ * Top navigation AI experience selector. Shares the exact same pool state as the
+ * chat composer selector, so choosing an experience in one place updates both.
+ */
 export const GlobalAiModeSelector: React.FC<GlobalAiModeSelectorProps> = ({
   className = '',
   compact = false,
 }) => {
-  const {
-    selectedAiMode,
-    setSelectedAiMode,
-    ultraCredits,
-    setAdvancedAiModalOpen,
-    uiLocale,
-  } = useApp();
+  const { selectedAiPool, setSelectedAiPool, uiLocale } = useApp();
 
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownId = useId();
 
-  const activeDef = AI_MODES[selectedAiMode] || AI_MODES.SMART;
+  const selectedPoolId = normalizeToPool(selectedAiPool);
+  const activeDef = getAiPool(selectedPoolId);
 
-  // Close on outside click
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+    if (!isOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen]);
 
-  const getModeIcon = (mode: AiMode, size = 'w-3.5 h-3.5') => {
-    switch (mode) {
-      case 'AUTO':
-        return <Sparkles className={`${size} text-blue-500`} />;
-      case 'FAST':
-        return <Zap className={`${size} text-cyan-500 fill-cyan-500/20`} />;
-      case 'SMART':
-        return <Brain className={`${size} text-indigo-500`} />;
-      case 'CLOUD':
-        return <Cloud className={`${size} text-sky-600`} />;
-      case 'ULTRA':
-        return <Rocket className={`${size} text-purple-600 fill-purple-600/10`} />;
-    }
-  };
-
-  const getThemeClasses = (mode: AiMode) => {
-    switch (mode) {
-      case 'ULTRA':
-        return {
-          pill: 'bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 border-purple-300/80 text-purple-900 shadow-sm hover:border-purple-400',
-          badge: 'bg-purple-100 text-purple-800 border-purple-200',
-          ring: 'focus-visible:ring-purple-400',
-        };
-      case 'SMART':
-        return {
-          pill: 'bg-indigo-50/80 border-indigo-200 text-indigo-900 hover:border-indigo-300',
-          badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-          ring: 'focus-visible:ring-indigo-400',
-        };
-      case 'CLOUD':
-        return {
-          pill: 'bg-sky-50/80 border-sky-200 text-sky-900 hover:border-sky-300',
-          badge: 'bg-sky-100 text-sky-800 border-sky-200',
-          ring: 'focus-visible:ring-sky-400',
-        };
-      case 'FAST':
-        return {
-          pill: 'bg-cyan-50/80 border-cyan-200 text-cyan-900 hover:border-cyan-300',
-          badge: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-          ring: 'focus-visible:ring-cyan-400',
-        };
-      case 'AUTO':
-      default:
-        return {
-          pill: 'bg-blue-50/80 border-blue-200 text-blue-900 hover:border-blue-300',
-          badge: 'bg-blue-100 text-blue-800 border-blue-200',
-          ring: 'focus-visible:ring-blue-400',
-        };
-    }
-  };
-
-  const currentTheme = getThemeClasses(selectedAiMode);
-
   return (
-    <div ref={containerRef} className={`relative inline-block text-left select-none ${className}`}>
-      {/* Trigger Button */}
+    <div
+      ref={containerRef}
+      className={`relative inline-block text-left select-none ${className}`}
+      style={{ isolation: 'isolate' }}
+    >
       <button
         type="button"
         id="tron-global-ai-mode-selector-button"
@@ -115,194 +65,102 @@ export const GlobalAiModeSelector: React.FC<GlobalAiModeSelectorProps> = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={dropdownId}
-        aria-label={`Current AI Mode: ${activeDef.displayName}. Click to change.`}
+        aria-label={`Current AI experience: ${activeDef.displayName}. Click to change.`}
         className={`
-          group inline-flex items-center gap-1.5 ${compact ? 'px-2 sm:px-3' : 'px-3'} py-1.5 rounded-2xl text-xs font-bold
-          border backdrop-blur-xl transition-all duration-200 cursor-pointer
-          hover:shadow-sm focus:outline-none focus-visible:ring-2
-          ${currentTheme.pill} ${currentTheme.ring}
+          group inline-flex items-center gap-1.5 ${compact ? 'px-2 sm:px-2.5' : 'px-3'} py-1.5 rounded-2xl
+          text-xs font-bold border-2 bg-white text-slate-900 shadow-sm transition-all duration-200
+          hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF]/50
+          dark:bg-slate-900 dark:text-slate-100
+          ${isOpen ? `${activeDef.accent.outline} ring-2` : activeDef.accent.pill}
         `}
       >
-        <span className="shrink-0">{getModeIcon(selectedAiMode, 'w-3.5 h-3.5')}</span>
-        <span className={`truncate tracking-tight font-display ${compact ? 'hidden md:inline' : ''}`}>{activeDef.displayName}</span>
-
-        {!activeDef.available && (
-          <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
-            Offline
-          </span>
-        )}
-
-        {/* Display credits badge if in ULTRA mode */}
-        {selectedAiMode === 'ULTRA' && (
-          <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold bg-purple-200/80 text-purple-900 border border-purple-300 shrink-0">
-            {ultraCredits.remaining}/{ultraCredits.total}
-          </span>
-        )}
-
+        <span className="shrink-0">{poolIcon(selectedPoolId)}</span>
+        <span className={`truncate tracking-tight font-display ${compact ? 'hidden sm:inline max-w-[7rem]' : 'max-w-[9rem]'}`}>
+          {activeDef.displayName}
+        </span>
         <ChevronDown
-          className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600' : 'group-hover:text-slate-600'
-            }`}
+          className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-[#008CFF]' : 'text-slate-500 dark:text-slate-400'
+          }`}
           aria-hidden="true"
         />
       </button>
 
-      {/* Popover Dropdown */}
       {isOpen && (
         <div
           id={dropdownId}
           role="listbox"
-          aria-label="TRON AI Intelligence Modes"
+          aria-label="TRON AI experiences"
           className="
-            absolute right-0 sm:right-auto sm:left-0 top-full mt-2 z-50 w-80 sm:w-88 rounded-3xl
-            bg-white/98 backdrop-blur-2xl border border-[#D6E6F7]
-            shadow-2xl shadow-blue-500/15 p-2.5 text-left animate-in fade-in-0 zoom-in-95 duration-150
+            absolute right-0 top-full mt-2 z-[120] w-[19rem] max-w-[calc(100vw-1.5rem)] rounded-2xl
+            border-2 border-slate-200 p-1.5 bg-white text-slate-900 shadow-2xl shadow-slate-900/25
+            dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:shadow-black/60
+            text-left animate-in fade-in-0 zoom-in-95 duration-150
           "
         >
-          {/* Header */}
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 mb-2">
+          <div className="flex items-center justify-between px-2.5 py-1.5 mb-1 border-b border-slate-200 dark:border-slate-700">
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 font-mono">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono">
                 TRON Intelligence
               </span>
-              <h4 className="text-xs font-bold text-slate-800">
-                {uiLocale === 'ja' ? 'グローバルAIモード選択' : 'Select AI Mode'}
+              <h4 className="text-xs font-bold">
+                {uiLocale === 'ja' ? 'AI体験を選択' : 'Select AI experience'}
               </h4>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{uiLocale === 'ja' ? 'リアルタイム連動' : 'Active Everywhere'}</span>
-            </div>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              {uiLocale === 'ja' ? '全画面で同期' : 'Synced'}
+            </span>
           </div>
 
-          {/* Mode Options List */}
-          <div className="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">
-            {AI_MODE_SELECTOR_ORDER.map((modeKey) => {
-              const mode = AI_MODES[modeKey];
-              const isSelected = selectedAiMode === modeKey;
-              const isUltra = modeKey === 'ULTRA';
-              const isUnavailable = !mode.available;
-
+          <div className="space-y-1 max-h-[min(60vh,20rem)] overflow-y-auto overscroll-contain pr-0.5">
+            {AI_POOLS.map((pool) => {
+              const isSelected = pool.id === selectedPoolId;
               return (
                 <button
-                  key={modeKey}
+                  key={pool.id}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
-                  aria-disabled={isUnavailable}
-                  disabled={isUnavailable}
                   onClick={() => {
-                    if (isUnavailable) return;
-                    setSelectedAiMode(modeKey);
+                    setSelectedAiPool(pool.id);
                     setIsOpen(false);
                   }}
                   className={`
-                    w-full flex items-start justify-between p-3 rounded-2xl text-left transition-all duration-150
-                    ${isUnavailable ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'}
-                    ${isSelected
-                      ? isUltra
-                        ? 'bg-purple-50/90 border border-purple-300 shadow-xs'
-                        : 'bg-blue-50/90 border border-blue-300 shadow-xs'
-                      : isUnavailable
-                        ? 'border border-transparent'
-                        : 'hover:bg-slate-50 border border-transparent hover:border-slate-100'
+                    w-full flex items-start justify-between gap-2 p-2.5 rounded-xl text-left transition-colors
+                    ${
+                      isSelected
+                        ? `border ${pool.accent.selectedRow}`
+                        : 'border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
                     }
                   `}
                 >
-                  <div className="flex items-start gap-2.5 min-w-0 pr-2">
-                    <div className="mt-0.5 shrink-0 p-1.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                      {getModeIcon(modeKey, 'w-4 h-4')}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-extrabold text-slate-900 font-display">
-                          {mode.displayName}
-                        </span>
-
-                        {mode.badgeText && (
-                          <span
-                            className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider ${isUltra
-                                ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                                : 'bg-slate-100 text-slate-600 border border-slate-200'
-                              }`}
-                          >
-                            {mode.badgeText}
-                          </span>
-                        )}
-
-                        {/* Availability Pill — genuine status only */}
-                        <span
-                          className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono border ${
-                            mode.available
-                              ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                              : 'text-amber-800 bg-amber-50 border-amber-200'
-                          }`}
-                        >
-                          {mode.status}
-                        </span>
-                      </div>
-
-                      <p className="text-[11px] text-slate-600 leading-snug mt-1 font-medium">
-                        {mode.shortDesc}
-                      </p>
-                      {isUnavailable && mode.reasonUnavailable && (
-                        <p className="text-[10px] text-amber-700 leading-snug mt-1">
-                          {mode.reasonUnavailable}
-                        </p>
-                      )}
-
-                      <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400 font-mono">
-                        <span>Model: {mode.model}</span>
-                        <span>•</span>
-                        <span>{mode.provider}</span>
-                      </div>
-
-                      {/* Ultra Credits Info if applicable */}
-                      {isUltra && (
-                        <div className="mt-2 pt-2 border-t border-purple-100 flex items-center justify-between text-[11px]">
-                          <div className="flex items-center gap-1 font-bold text-purple-900">
-                            <Coins className="w-3 h-3 text-purple-600" />
-                            <span>
-                              {ultraCredits.remaining} of {ultraCredits.total} credits remaining
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-purple-600 font-mono">
-                            {ultraCredits.resetTime}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
+                  <span className="flex items-start gap-2.5 min-w-0">
+                    <span className="mt-0.5 shrink-0 p-1.5 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                      {poolIcon(pool.id, 'w-4 h-4')}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-extrabold font-display">{pool.displayName}</span>
+                      <span className="block text-[11px] leading-snug mt-0.5 text-slate-600 dark:text-slate-300">
+                        {uiLocale === 'ja' ? pool.descriptionJa : pool.description}
+                      </span>
+                    </span>
+                  </span>
                   {isSelected && (
-                    <div className="mt-0.5 shrink-0 text-blue-600">
-                      <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-xs">
-                        <Check className="w-3 h-3" />
-                      </div>
-                    </div>
+                    <span
+                      className={`mt-0.5 shrink-0 w-5 h-5 rounded-full text-white flex items-center justify-center ${pool.accent.check}`}
+                    >
+                      <Check className="w-3 h-3" aria-hidden="true" />
+                    </span>
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Footer Controls: Advanced Settings & Usage */}
-          <div className="mt-2 pt-2 border-t border-slate-100 px-1 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                setAdvancedAiModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-blue-600 transition-colors p-1.5 rounded-xl hover:bg-slate-50 cursor-pointer"
-            >
-              <Settings className="w-3.5 h-3.5 text-slate-500" />
-              <span>{uiLocale === 'ja' ? '詳細AI設定' : 'Advanced AI Settings'}</span>
-            </button>
-
-            <span className="text-[10px] text-slate-400 font-mono">
-              TRON Gateway v1.4
-            </span>
+          <div className="mt-1.5 pt-1.5 px-2 border-t border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <Sparkles className="w-3 h-3" aria-hidden="true" />
+            <span>{uiLocale === 'ja' ? 'チャットと音声に適用' : 'Applies to chat and voice'}</span>
           </div>
         </div>
       )}

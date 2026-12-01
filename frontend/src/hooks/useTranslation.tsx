@@ -12,7 +12,6 @@ const TranslationContext = createContext<TranslationContextType | null>(null);
 export const TranslationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<SupportedLanguage>(() => getInitialLanguage());
 
-  // Keep the current language and both storage keys in sync.
   const setLang = useCallback((newLang: SupportedLanguage) => {
     setLangState(newLang);
     if (typeof window !== 'undefined') {

@@ -52,6 +52,12 @@ public class InterviewAnalysisEntity {
     @Column(name = "star_json", columnDefinition = "LONGTEXT")
     private String starJson;
 
+    @Column(name = "suggestions_json", columnDefinition = "LONGTEXT")
+    private String suggestionsJson;
+
+    @Column(name = "examples_json", columnDefinition = "LONGTEXT")
+    private String examplesJson;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

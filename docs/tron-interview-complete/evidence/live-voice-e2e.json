@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-30T23:29:53.901729+00:00",
+  "wav_bytes": 501072,
+  "register_status": 200,
+  "start": {
+    "status": 200,
+    "latency_ms": 94
+  },
+  "voice_answer": {
+    "status": 200,
+    "latency_ms": 4751,
+    "transcript": "I led the migration of a Spring Boot monolith to modular services. I owned the rollback plan and cut 95p latency by 38%.",
+    "transcript_chars": 120,
+    "next_question_chars": 247,
+    "audio_url": "/api/v1/voice/audio/944507f69bc2481a926c13cc9e0822e3",
+    "audio_content_type": "audio/wav",
+    "latency": {
+      "stt": 784,
+      "llm": 1133,
+      "tts": 2795,
+      "total": 4712
+    },
+    "finished": false
+  },
+  "tts_audio": {
+    "status": 200,
+    "bytes": 706604,
+    "latency_ms": 32,
+    "wav_header": true
+  }
+}

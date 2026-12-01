@@ -12,7 +12,6 @@ import { CORE_API_URL } from '../config/api';
  */
 
 let inMemoryAccessToken: string | null = null;
-// Share an in-flight refresh across concurrent requests.
 let refreshPromise: Promise<AuthResponse> | null = null;
 /** Epoch ms when the current access token should be considered expired. */
 let accessTokenExpiresAtMs: number | null = null;

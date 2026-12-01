@@ -1,0 +1,52 @@
+id,category,title,severity,priority,area,evidence,impact,recommendation,status,confidence
+OPS-01,operations,Production health reports all AI profiles unavailable,P0,P0,production,"GET https://api.tronai.tech/health 200 after 14.30s aiProfiles all unavailable; /health/ready 200","Core AI features cannot be served in production","Confirm provider/tunnel/keys; restore routing; add monitoring",OPEN,HIGH
+SEC-01,security,No rate limiting on any endpoint,P0,P0,backend,"no limiter dependency or filter found; login/AI/voice unprotected","Cost abuse; brute force; DoS","Add edge and app rate limits returning 429",OPEN,HIGH
+SEC-03,security,SSRF via redirects in SafeUrlFetcher,P1,P1,backend,"career/company/SafeUrlFetcher.java:18-29 validates host then followRedirects(true)","Internal/metadata endpoints reachable","Validate every redirect hop; block link-local",OPEN,HIGH
+SEC-02,security,CSRF disabled with cookie refresh,P2,P2,backend,"SecurityConfig csrf.disable; AuthService HttpOnly refresh cookie","Cross-site refresh/logout abuse","Origin check or CSRF token for cookie POSTs",OPEN,HIGH
+SEC-04,security,Upload validation trusts client Content-Type,P2,P2,backend,"CandidateProfileService.java:162; CvService.java:76-79","Malicious file storage","Magic-byte sniffing and re-encode images",OPEN,HIGH
+SEC-05,security,Swagger/OpenAPI public in production,P2,P2,backend,"SecurityConfig permits /v3/api-docs and /swagger-ui","API surface disclosure","Disable in prod or require ADMIN",OPEN,HIGH
+SEC-06,security,Schema validation not exercised in audit,P2,P2,database,"ddl-auto=validate; no MySQL available","Schema drift surfaces only at deploy","Gate release on disposable MySQL migration test",OPEN,MEDIUM
+SEC-07,security,Admin SPA route not auth-guarded,P3,P3,frontend,"App.tsx:236 /admin outside RequireAuth","Guest sees admin shell; backend still 403","Wrap in RequireAuth + role gate",OPEN,HIGH
+SEC-08,security,Development JWT fallback secret in base config,P3,P3,backend,"application.yml jwt.secret default; prod validator enforces","Risk if prod profile not active","Keep validator; document prod mandatory",MITIGATED,HIGH
+SEC-09,security,Voice audio clips public by UUID,P3,P3,backend,"SecurityConfig permits /api/v1/voice/audio/**; TTL 600s","Minor privacy risk if UUID leaks","Keep TTL; consider signed URLs",ACCEPTED,HIGH
+SEC-10,security,No account lockout or credential-stuffing defence,P3,P3,backend,"AuthService login path","Account takeover resilience","Lockout/backoff tied to SEC-01",OPEN,MEDIUM
+SEC-11,security,Admin audit log not surfaced,P3,P3,backend,"GET /api/v1/admin/audit unused","Poor accountability","Add read-only audit view",OPEN,HIGH
+CICD-01,cicd,Frontend production API base depends on build env,P2,P2,cicd,"config/api.ts defaults to https://api.tronai.tech when VITE_CORE_API_URL unset; CI builds with empty","Two different production behaviours","Pin Vercel env and document",OPEN,HIGH
+CICD-02,cicd,Production environment protection not asserted in workflow,P2,P2,cicd,"staging workflow asserts reviewers; backend-production does not","Weaker gate than intended","Add gh api protection assertion",OPEN,MEDIUM
+CICD-03,tests,Career journeys and live agent tests excluded from release gate,P2,P2,cicd,"ci.yml backend -Dtest excludes 8 classes","Regressions ship undetected","Add hermetic career journey suite",OPEN,HIGH
+G-07,integration,Chat conversation delete is client-only,P1,P1,frontend,"AppContext.tsx:834-843; backend DELETE exists","Deleted chats reappear after reload","Call DELETE and reconcile state",BUG,HIGH
+G-08,integration,CV document delete is client-only,P1,P1,frontend,"CVManagementPage removal toast; no delete wrapper","Uploads reappear; storage never freed","Call DELETE /api/v1/cv/{id}",BUG,HIGH
+G-09,integration,Interview history duplicated local and server,P2,P2,frontend,"api.ts writes localStorage; HistoryPage merges both","Duplicate and stale history","Use server as source of truth",BUG,HIGH
+G-10,ux,Admin page renders for guests,P3,P3,frontend,"AdminControlPage self-checks role","Confusing UX","Use RequireAuth",BUG,HIGH
+G-11,integration,updateUserSettings uses PUT while backend exposes PATCH,P3,P3,frontend,"httpClient.ts:613 vs UserController @PatchMapping","Latent 405 if called","Remove or change to PATCH",BUG,HIGH
+G-12,integration,careerAgentClient targets non-existent endpoints,P3,P3,frontend,"careerAgentClient.ts:20 /api/v1/agents/career","Dead code; future 404","Remove or implement",BUG,HIGH
+I-01,integration,Search mode has no visibility or persistence,P3,P3,frontend,"ChatModePage toggle sends searchMode only","User cannot tell if search ran","Show search metadata",INCOMPLETE,MEDIUM
+I-02,integration,Legacy CV suggestions have no UI,P3,P3,frontend,"GET /api/v1/cv/{id}/suggestions unused","Dead capability","Expose or retire",INCOMPLETE,HIGH
+I-03,integration,Chat session detail endpoint unused,P3,P3,frontend,"authApi.getChatSession no caller","Redundant path","Use or remove",INCOMPLETE,HIGH
+I-04,integration,Admin audit endpoint unused,P3,P3,backend,"GET /api/v1/admin/audit","No audit trail visibility","Add view",INCOMPLETE,HIGH
+I-05,integration,Career dashboard/matches/applications have no UI,P2,P2,product,"8 endpoints 0 frontend references","Backend value unrealised","Build UI or retire",INCOMPLETE,HIGH
+I-06,integration,Supervisor and agent-engine APIs have no consumer,P3,P3,backend,"12 endpoints 0 frontend references","Dead surface","Retire unless productised",INCOMPLETE,HIGH
+I-07,integration,CV mark-primary has no UI,P3,P3,backend,"POST /api/v1/cv/{id}/primary unused","Primary CV concept invisible","Expose in CV management",INCOMPLETE,HIGH
+I-08,integration,Interview repeat and delete have no UI,P3,P3,backend,"POST /repeat and DELETE unused","History cannot be managed","Add actions to history",INCOMPLETE,HIGH
+I-09,localization,Sinhala locale missing,P3,P3,frontend,"locales en ja bn ne my only","Sinhala users fall back","Add pack or remove si type",INCOMPLETE,HIGH
+PERF-01,performance,Single 1.38MB JS chunk,P2,P2,frontend,"vite build output 1383.69 kB / 386.14 kB gzip","Slow first load","Route-level lazy + vendor chunks",OPEN,HIGH
+PERF-02,performance,Ten unreachable pages shipped in bundle,P2,P2,frontend,"App.tsx routes; page files still imported","Wasted bytes and maintenance","Remove or lazy-load",OPEN,HIGH
+PERF-05,performance,Voice pipeline runs STT+LLM+TTS inline,P2,P1,backend,"InterviewController and VoiceController","Long blocking requests","Stage budgets or async job",OPEN,MEDIUM
+PERF-09,performance,No pagination on list endpoints,P3,P3,backend,"interviews/cv/chat sessions return full lists","Degrades with data volume","Add cursor pagination",OPEN,HIGH
+AI-01,ai,Chat is non-streaming,P2,P2,ai,"ChatController single JSON; 60s client timeout","Feels stalled on local GPU","SSE streaming",OPEN,HIGH
+AI-02,ai,Static AI availability defaults before /ai/modes,P3,P3,frontend,"config/aiModes.ts SMART/CLOUD/ULTRA available=true","Can display availability that server denies","Loading state until modes fetched",OPEN,HIGH
+AI-03,ai,FAST unavailable by default but prominent in selector,P2,P2,product,"GTX flag false; router locks FAST under RTX mode","Confusing mode choice","Deprioritise or configure GTX",OPEN,HIGH
+AI-04,ai,No central retry or circuit breaker,P1,P1,ai,"providers lack retry/circuit breaker; only Gemini TTS cooldown","Timeouts and cost spikes","Add budgeted retry + breaker",OPEN,HIGH
+AI-05,ai,No AI cost governance beyond Ultra credits and Serper,P1,P1,ai,"only AiQuotaService and Serper ledger","Cost abuse risk","Per-user and provider budgets",OPEN,HIGH
+AI-07,ai,Default context window 4096 truncates long inputs,P2,P2,ai,"OLLAMA_NUM_CTX default 4096","Silent quality loss","Per-feature context config",OPEN,MEDIUM
+DB-01,database,Large JSON LONGTEXT blobs without schema validation,P3,P3,database,"V14 plan_json/steps_json; V22 engine_state_json","Silent corruption","Add versioned JSON schema",OPEN,HIGH
+DB-03,database,Soft-deleted drafts filtered only in application code,P2,P2,database,"V20 deleted_at; no DB constraint","Leaks if filter omitted","Centralise query predicate",OPEN,MEDIUM
+DB-04,database,desktop_device_access table unused,P3,P3,database,"no Java reference","Dead schema","Drop in forward migration",OPEN,HIGH
+DB-06,database,No retention policy for events/audit/agent history,P3,P3,database,"schema lacks purge jobs","Unbounded growth","Add retention job",OPEN,MEDIUM
+TEST-01,tests,Three backend tests hard-code C:/Users/engrm paths,P1,P1,tests,"Cp03e...java:35; RirekishoEvidenceWriteTest.java:21; RirekishoTemplateInspectTest.java:51","Backend suite fails off that machine","Use target/ temp dirs",BUG,HIGH
+TEST-02,tests,Frontend unit tests have no runner,P1,P1,tests,"package.json has no test script or Vitest dependency","Refresh logic unverified in CI","Add Vitest and npm test",OPEN,HIGH
+TD-05,documentation,Current docs contradict source,P1,P1,docs,"README no-.git claim; V1-V18 vs V22; missing master report; hidden features listed working","Wrong decisions and onboarding cost","Rewrite current-state docs",OPEN,HIGH
+ARCH-01,architecture,Two parallel CV stacks,P2,P2,backend,"cv_documents vs cv_builder_drafts; CvService vs CvBuilderService","Duplicate logic and inconsistent semantics","Consolidate behind one boundary",OPEN,HIGH
+ARCH-02,architecture,Three agent execution models,P3,P3,backend,"agent_runs, agent_tasks, agent_engine_sessions","Confusing ownership and tests","Retire unused models",OPEN,HIGH
+ARCH-03,architecture,AppContext god object,P2,P2,frontend,"AppContext.tsx 1059 LOC","Re-render cost and low testability","Split into providers",OPEN,HIGH
+ARCH-04,architecture,Fat controllers and services,P3,P3,backend,"InterviewController voice handler; CvBuilderService 1045 LOC","Hard to test and change","Extract orchestration services",OPEN,HIGH

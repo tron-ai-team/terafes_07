@@ -89,6 +89,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/ai-profiles", "/api/v1/ai-profiles/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ai/modes", "/api/v1/ai/models").permitAll()
 
+                        // Public guest chat trial (quota enforced server-side per guest token).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/chat/guest/session").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/chat/guest/messages").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ai/pools").permitAll()
+
                         // Deliberate ephemeral-audio exception: clips are cryptographically random UUIDs expiring after 10 mins
                         .requestMatchers("/api/v1/voice/audio/**").permitAll()
 

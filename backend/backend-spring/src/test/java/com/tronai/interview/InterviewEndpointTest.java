@@ -234,6 +234,148 @@ class InterviewEndpointTest {
     }
 
     @Test
+    @DisplayName("Quota endpoint reports the server-authoritative daily interview counter")
+    void quotaEndpointReportsDailyCounter() throws Exception {
+        mockMvc.perform(get("/api/v1/interviews/quota")
+                        .header("Authorization", authHeader))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dailyLimit").value(100))
+                .andExpect(jsonPath("$.used").isNumber())
+                .andExpect(jsonPath("$.remainingSessions").isNumber())
+                .andExpect(jsonPath("$.resetAt").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("Start canonicalizes legacy difficulty and returns remaining sessions")
+    void startCanonicalizesDifficultyAndReturnsQuota() throws Exception {
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("english");
+        config.setDifficulty("advanced");
+        config.setQuestionCount(3);
+
+        mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.config.difficulty").value("BOSS_BATTLE"))
+                .andExpect(jsonPath("$.config.language").value("en"))
+                .andExpect(jsonPath("$.dailyLimit").value(100))
+                .andExpect(jsonPath("$.remainingSessions").isNumber())
+                .andExpect(jsonPath("$.quotaResetAt").isNotEmpty())
+                .andExpect(jsonPath("$.questions[0].textJa")
+                        .value(org.hamcrest.Matchers.containsString("final-round interview")));
+    }
+
+    @Test
+    @DisplayName("Unsupported interview difficulty returns HTTP 400")
+    void unsupportedDifficultyReturns400() throws Exception {
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setDifficulty("nightmare");
+
+        mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("FRIENDLY, PROFESSIONAL, BOSS_BATTLE")));
+    }
+
+    @Test
+    @DisplayName("Interview Practice rejects languages other than English and Japanese")
+    void unsupportedLanguageReturns400() throws Exception {
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("sinhala");
+
+        mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Interview Practice supports English and Japanese only"));
+    }
+
+    @Test
+    @DisplayName("Resume returns the durable transcript and keeps provider/model hidden")
+    void resumeReturnsTranscriptAndHidesInternalRouting() throws Exception {
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setLanguage("english");
+        config.setQuestionCount(3);
+
+        MvcResult start = mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String id = objectMapper.readTree(start.getResponse().getContentAsString())
+                .get("interviewId").asText();
+
+        mockMvc.perform(get("/api/v1/interviews/{id}/resume", id)
+                        .header("Authorization", authHeader))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.finished").value(false))
+                .andExpect(jsonPath("$.transcript").isArray())
+                .andExpect(jsonPath("$.transcript[0].sender").value("ai"))
+                .andExpect(jsonPath("$.modelId").doesNotExist());
+
+        mockMvc.perform(post("/api/v1/interviews/{id}/answers", id)
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new InterviewAnswerRequest(0, "I built a resilient API with Spring Boot."))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.provider").doesNotExist())
+                .andExpect(jsonPath("$.modelId").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Over-long answers are rejected with HTTP 422")
+    void overLongAnswerReturns422() throws Exception {
+        InterviewConfigDto config = new InterviewConfigDto();
+        config.setQuestionCount(3);
+        MvcResult start = mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(config)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String id = objectMapper.readTree(start.getResponse().getContentAsString())
+                .get("interviewId").asText();
+
+        String tooLong = "あ".repeat(4001);
+        mockMvc.perform(post("/api/v1/interviews/{id}/answers", id)
+                        .header("Authorization", authHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new InterviewAnswerRequest(0, tooLong))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("Answer is too long")));
+    }
+
+    @Test
+    @DisplayName("Suspended accounts cannot start interviews")
+    void suspendedAccountCannotStart() throws Exception {
+        com.tronai.user.User suspended = userRepository.findByEmailIgnoreCase("suspended@tron.ai")
+                .orElseGet(() -> userRepository.save(com.tronai.user.User.builder()
+                        .email("suspended@tron.ai")
+                        .displayName("Suspended")
+                        .role("USER")
+                        .enabled(true)
+                        .suspendedAt(java.time.Instant.now())
+                        .createdAt(java.time.Instant.now())
+                        .updatedAt(java.time.Instant.now())
+                        .build()));
+        String token = "Bearer " + jwtService.generateAccessToken(
+                suspended.getId(), suspended.getEmail(), suspended.getRole(), suspended.getDisplayName());
+
+        mockMvc.perform(post("/api/v1/interviews/start")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Interview V2 upgrades QUALITY/FAST to SMART cloud routing and locks profile")
     void startQualityInterviewLocksProfile() throws Exception {
         InterviewConfigDto config = new InterviewConfigDto();

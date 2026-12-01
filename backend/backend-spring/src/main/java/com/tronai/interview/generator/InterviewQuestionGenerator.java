@@ -1,6 +1,7 @@
 package com.tronai.interview.generator;
 
 import com.tronai.interview.dto.InterviewConfigDto;
+import com.tronai.interview.engine.InterviewDifficultyMode;
 import com.tronai.interview.engine.InterviewTurnDecision;
 import com.tronai.interview.engine.InterviewTurnEngine;
 import com.tronai.interview.session.InterviewSession;
@@ -35,39 +36,29 @@ public class InterviewQuestionGenerator {
         String company = config.getCompanyNameJa() != null && !config.getCompanyNameJa().isBlank()
                 ? config.getCompanyNameJa()
                 : (config.getCompanyName() != null ? config.getCompanyName() : "");
+        InterviewDifficultyMode mode = InterviewDifficultyMode.fromStored(config.getDifficulty());
 
-        if (language != com.tronai.language.ExperienceLanguage.JA && language != com.tronai.language.ExperienceLanguage.EN) {
-            return openingIn(language, company);
-        }
+        // Interview Practice officially supports Japanese and English only.
         if (isEnglish) {
-            if (!company.isBlank()) {
-                return "Thank you for interviewing with " + company + " today. Could you please start by introducing yourself and giving a brief overview of your background?";
-            }
-            return "Thank you for joining us today. Could you please start by introducing yourself and giving a brief overview of your background?";
+            String withCompany = company.isBlank() ? "" : "Thank you for interviewing with " + company + " today. ";
+            return switch (mode) {
+                case FRIENDLY -> withCompany
+                        + "We want this to be a relaxed conversation. Could you start by introducing yourself and telling us a little about your background?";
+                case PROFESSIONAL -> withCompany
+                        + "Could you please start by introducing yourself and giving a brief overview of your background?";
+                case BOSS_BATTLE -> withCompany
+                        + "For this final-round interview, please introduce yourself briefly, then describe the most technically demanding project you have owned.";
+            };
         }
 
-        if (!company.isBlank()) {
-            return company + "の面接にお越しいただきありがとうございます。1分程度で自己紹介をお願いできますでしょうか？";
-        }
-        return "候補者さん、本日はありがとうございます。1分程度で自己紹介をお願いします。";
-    }
-
-    private static String openingIn(com.tronai.language.ExperienceLanguage language, String company) {
-        String name = company == null ? "" : company;
-        return switch (language) {
-            case SI -> name.isBlank()
-                    ? "කරුණාකර ඔබව හඳුන්වා දී ඔබේ පසුබිම කෙටියෙන් කියන්න."
-                    : name + " සම්මුඛ පරීක්ෂණයට ස්තූතියි. කරුණාකර ඔබව හඳුන්වා දෙන්න.";
-            case BN -> name.isBlank()
-                    ? "অনুগ্রহ করে নিজের পরিচয় দিন এবং আপনার পটভূমি সংক্ষেপে বলুন।"
-                    : name + " সাক্ষাৎকারে স্বাগতম। অনুগ্রহ করে নিজের পরিচয় দিন।";
-            case NE -> name.isBlank()
-                    ? "कृपया आफ्नो परिचय दिनुहोस् र आफ्नो पृष्ठभूमि छोटकरीमा भन्नुहोस्।"
-                    : name + " को अन्तर्वार्तामा स्वागत छ। कृपया आफ्नो परिचय दिनुहोस्।";
-            case MY -> name.isBlank()
-                    ? "ကျေးဇူးပြု၍ မိမိကိုယ်ကို မိတ်ဆက်ပြီး နောက်ခံကို အကျဉ်းချုပ် ပြောပြပါ။"
-                    : name + " အင်တာဗျူးကို ကြိုဆိုပါတယ်။ ကျေးဇူးပြု၍ မိမိကိုယ်ကို မိတ်ဆက်ပေးပါ။";
-            default -> "Please introduce yourself and give a brief overview of your background.";
+        String withCompany = company.isBlank() ? "" : company + "の面接にお越しいただきありがとうございます。";
+        return switch (mode) {
+            case FRIENDLY -> withCompany
+                    + "本日はリラックスしてお話しください。まずは、これまでのご経験を簡単に自己紹介していただけますか？";
+            case PROFESSIONAL -> withCompany
+                    + "1分程度で自己紹介とこれまでの職務経歴の概要をお願いできますでしょうか？";
+            case BOSS_BATTLE -> withCompany
+                    + "最終面接として、まず簡単に自己紹介をお願いします。その後、これまでで最も技術的に難しかった取り組みを簡潔に説明してください。";
         };
     }
 

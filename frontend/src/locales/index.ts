@@ -15,7 +15,6 @@ export const LANGUAGES: LanguageInfo[] = [
   { code: 'my', label: 'Burmese', nativeName: 'မြန်မာဘာသာ' },
 ];
 
-// All locale dictionaries share the same translation schema.
 export const translations: Record<SupportedLanguage, TranslationSchema> = {
   en,
   ja,
@@ -45,7 +44,6 @@ export function detectBrowserLanguage(): SupportedLanguage {
   return DEFAULT_LANGUAGE;
 }
 
-// Prefer a previously saved, supported language.
 export function getInitialLanguage(): SupportedLanguage {
   if (typeof window !== 'undefined') {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);

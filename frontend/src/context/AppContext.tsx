@@ -12,6 +12,12 @@ import {
   mapAiModeToBackendProfile,
   shouldAutoMigrateAwayFromFast,
 } from '../config/aiModes';
+import {
+  AI_POOL_STORAGE_KEY,
+  AiPoolId,
+  normalizeToPool,
+  poolToLegacyMode,
+} from '../config/aiPools';
 import { requestAssistantReply } from '../services/chatClient';
 import {
   authApi,
@@ -98,6 +104,9 @@ interface AppContextType {
   // Universal AI Profile & Centralized AI Mode System
   selectedAiMode: AiMode;
   setSelectedAiMode: (mode: AiMode) => void;
+  /** Public QUICK / BALANCED / DEEP experience, shared by every selector. */
+  selectedAiPool: AiPoolId;
+  setSelectedAiPool: (pool: AiPoolId) => void;
   ultraCredits: UltraCreditsInfo;
   consumeUltraCredit: (required?: number) => boolean;
   resetUltraCredits: () => void;
@@ -141,7 +150,7 @@ const initialSampleChatSession: ChatSession = {
       id: 'msg-welcome-ai',
       role: 'assistant',
       content:
-        'Hello! I am TRON AI. Choose FAST, SMART, or CLOUD, then send a message to start a real conversation. This welcome note is not a model reply.',
+        'Hello! I am TRON AI. Choose Quick, Balanced, or Deep, then send a message to start a real conversation. This welcome note is not a model reply.',
       createdAt: new Date().toISOString(),
     },
   ],
@@ -209,6 +218,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return 'SMART';
   });
 
+  // Public AI experience pool (QUICK | BALANCED | DEEP) — the single source of truth
+  // for the top navigation and the chat composer selectors.
+  const [selectedAiPool, setSelectedAiPoolState] = useState<AiPoolId>(() => {
+    try {
+      const savedPool = localStorage.getItem(AI_POOL_STORAGE_KEY);
+      if (savedPool) return normalizeToPool(savedPool);
+      const legacy = localStorage.getItem(AI_MODE_STORAGE_KEY);
+      if (legacy) return normalizeToPool(legacy);
+    } catch {}
+    return 'BALANCED';
+  });
+
   // Daily Ultra Credits State (3 of 5 remaining by default, survives reload)
   const [ultraCredits, setUltraCreditsState] = useState<UltraCreditsInfo>(() => {
     try {
@@ -228,35 +249,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Universal AI Profile System State
   const [aiProfiles, setAiProfiles] = useState<AiProfileDefinition[]>([
-    {
-      id: 'FAST',
-      displayName: 'Fast',
-      description: 'Fast responses. Best for everyday use.',
-      available: true,
-      modelDisplayName: 'qwen3:8b',
-    },
-    {
-      id: 'QUALITY',
-      displayName: 'Quality',
-      description: 'Higher-quality answers and deeper reasoning. May respond more slowly.',
-      available: true,
-      modelDisplayName: 'gemma3:12b',
-    },
+    { id: 'QUICK', displayName: 'Quick', description: 'Fast everyday responses.', available: true },
+    { id: 'BALANCED', displayName: 'Balanced', description: 'Balanced intelligence and speed.', available: true },
+    { id: 'DEEP', displayName: 'Deep', description: 'Advanced reasoning.', available: true },
   ]);
-  const [preferredAiProfile, setPreferredAiProfileState] = useState<AiProfile>('QUALITY');
+  const [preferredAiProfile, setPreferredAiProfileState] = useState<AiProfile>('BALANCED');
 
   const setSelectedAiMode = useCallback(
     (mode: AiMode) => {
-      setSelectedAiModeState(mode);
+      const pool = normalizeToPool(mode);
+      setSelectedAiModeState(poolToLegacyMode(pool) as AiMode);
+      setSelectedAiPoolState(pool);
       try {
         localStorage.setItem(AI_MODE_STORAGE_KEY, mode);
+        localStorage.setItem(AI_POOL_STORAGE_KEY, pool);
       } catch {}
 
-      const mappedProfile = mapAiModeToBackendProfile(mode) as AiProfile;
+      const mappedProfile = mapAiModeToBackendProfile(pool) as AiProfile;
       setPreferredAiProfileState(mappedProfile);
 
       if (user && accessToken) {
-        void authApi.updateSettings({ preferredAiProfile: mode }).catch(() => {});
+        void authApi.updateSettings({ preferredAiProfile: pool }).catch(() => {});
+      }
+    },
+    [user, accessToken]
+  );
+
+  const setSelectedAiPool = useCallback(
+    (pool: AiPoolId) => {
+      const normalized = normalizeToPool(pool);
+      setSelectedAiPoolState(normalized);
+      setSelectedAiModeState(poolToLegacyMode(normalized) as AiMode);
+      setPreferredAiProfileState(normalized);
+      try {
+        localStorage.setItem(AI_POOL_STORAGE_KEY, normalized);
+        localStorage.setItem(AI_MODE_STORAGE_KEY, poolToLegacyMode(normalized));
+      } catch {}
+      if (user && accessToken) {
+        void authApi.updateSettings({ preferredAiProfile: normalized }).catch(() => {});
       }
     },
     [user, accessToken]
@@ -264,10 +294,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setPreferredAiProfile = (profile: AiProfile) => {
     setPreferredAiProfileState(profile);
-    const upper = profile.toUpperCase();
-    if (upper === 'QUALITY') setSelectedAiModeState('SMART');
-    else if (upper === 'FAST') setSelectedAiModeState('FAST');
-    else if (['AUTO', 'FAST', 'SMART', 'CLOUD', 'ULTRA'].includes(upper)) setSelectedAiModeState(upper as AiMode);
+    const pool = normalizeToPool(profile);
+    setSelectedAiPoolState(pool);
+    setSelectedAiModeState(poolToLegacyMode(pool) as AiMode);
 
     if (user && accessToken) {
       void authApi.updateSettings({ preferredAiProfile: profile }).catch(() => {});
@@ -816,7 +845,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       title: 'New Conversation',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      aiProfile: selectedAiMode,
+      aiProfile: selectedAiPool,
       locked: false,
       messages: [],
     };
@@ -967,7 +996,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   ...s,
                   messages: [...s.messages, aiMsg],
                   aiProfile: result.aiProfile || sessionProfile,
-                  modelDisplayName: result.model || s.modelDisplayName,
+                  modelDisplayName: undefined,
                   locked: true,
                   updatedAt: new Date().toISOString(),
                 }
@@ -1031,6 +1060,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         checkBackendHealth,
         selectedAiMode,
         setSelectedAiMode,
+        selectedAiPool,
+        setSelectedAiPool,
         ultraCredits,
         consumeUltraCredit,
         resetUltraCredits,

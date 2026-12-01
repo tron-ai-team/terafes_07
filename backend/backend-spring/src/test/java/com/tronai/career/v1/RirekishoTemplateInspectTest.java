@@ -46,10 +46,11 @@ class RirekishoTemplateInspectTest {
                         if (shown > 80) break;
                     }
                 }
-                java.nio.file.Path out = java.nio.file.Path.of(
-                        System.getenv().getOrDefault("CAREER_V1_EVIDENCE",
-                                "C:/Users/engrm/OneDrive/Desktop/Group7/_career_center_v1_evidence"),
-                        "rirekisho_template_inspect.txt");
+                // Portable default: never depend on another developer's Windows profile.
+                String evidenceDir = System.getenv().getOrDefault("CAREER_V1_EVIDENCE",
+                        System.getProperty("tron.evidence.dir",
+                                System.getProperty("java.io.tmpdir") + "/tron-evidence/career-v1"));
+                java.nio.file.Path out = java.nio.file.Path.of(evidenceDir, "rirekisho_template_inspect.txt");
                 java.nio.file.Files.createDirectories(out.getParent());
                 java.nio.file.Files.writeString(out, String.join(System.lineSeparator(), lines));
                 System.out.println(String.join("\n", lines.subList(0, Math.min(40, lines.size()))));

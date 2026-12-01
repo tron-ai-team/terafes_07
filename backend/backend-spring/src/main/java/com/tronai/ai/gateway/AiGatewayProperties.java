@@ -13,6 +13,11 @@ public class AiGatewayProperties {
     private int maxProviderCallsPerTask = 12;
     private int maxTokensPerTask = 24000;
     private long globalDailyBudgetUsdCents = 500;
+    /**
+     * Conservative spend estimate used to enforce the daily budgets: cents per 1,000
+     * prompt+completion tokens. Set 0 to disable cost estimation (budgets then never trip).
+     */
+    private int centsPer1kTokens = 1;
     private int requestTimeoutSeconds = 90;
 
     private String groqApiKey = "";
@@ -25,6 +30,8 @@ public class AiGatewayProperties {
     private String geminiApiKey2 = "";
     private String geminiApiKey3 = "";
     private String geminiApiKey4 = "";
+    private String cerebrasApiKey = "";
+    private String cohereApiKey = "";
 
     // Documented Groq model IDs — override via env without code changes.
     // Default cloud target: openai/gpt-oss-120b (subject to account availability).
@@ -32,12 +39,19 @@ public class AiGatewayProperties {
     private String groqModelSmart = "openai/gpt-oss-120b";
     private String openrouterModelSmart = "meta-llama/llama-3.3-70b-instruct";
     /** Capable OpenRouter chat model verified live; deepseek-r1 has no endpoints on this account. */
-    private String openrouterModelUltra = "deepseek/deepseek-chat";
+    private String openrouterModelUltra = "deepseek/deepseek-chat-v3.1";
     private String mistralModelSmart = "mistral-small-latest";
     private String mistralModelUltra = "mistral-large-latest";
     private String cloudflareModelFast = "@cf/meta/llama-3.1-8b-instruct";
-    private String geminiModelSmart = "gemini-2.0-flash";
-    private String geminiModelUltra = "gemini-2.5-pro";
+    private String geminiModelSmart = "gemini-3-flash-preview";
+    private String geminiModelUltra = "gemini-flash-latest";
+    /** Lowest-latency Gemini tier, used as the QUICK pool tail. */
+    private String geminiModelLite = "gemini-flash-lite-latest";
+    private String cerebrasModelFast = "gpt-oss-120b";
+    private String cerebrasModelSmart = "gpt-oss-120b";
+    private String cohereModelFast = "command-r7b-12-2024";
+    private String cohereModelSmart = "command-a-03-2025";
+    private String cohereModelUltra = "command-a-03-2025";
 
     /** Prefer Groq ahead of OpenRouter for SMART when Groq is configured. */
     private boolean preferGroqForSmart = true;
@@ -78,6 +92,8 @@ public class AiGatewayProperties {
     public void setMaxTokensPerTask(int maxTokensPerTask) { this.maxTokensPerTask = maxTokensPerTask; }
     public long getGlobalDailyBudgetUsdCents() { return globalDailyBudgetUsdCents; }
     public void setGlobalDailyBudgetUsdCents(long globalDailyBudgetUsdCents) { this.globalDailyBudgetUsdCents = globalDailyBudgetUsdCents; }
+    public int getCentsPer1kTokens() { return centsPer1kTokens; }
+    public void setCentsPer1kTokens(int centsPer1kTokens) { this.centsPer1kTokens = centsPer1kTokens; }
     public int getRequestTimeoutSeconds() { return requestTimeoutSeconds; }
     public void setRequestTimeoutSeconds(int requestTimeoutSeconds) { this.requestTimeoutSeconds = requestTimeoutSeconds; }
 
@@ -101,6 +117,10 @@ public class AiGatewayProperties {
     public void setGeminiApiKey3(String geminiApiKey3) { this.geminiApiKey3 = geminiApiKey3; }
     public String getGeminiApiKey4() { return geminiApiKey4; }
     public void setGeminiApiKey4(String geminiApiKey4) { this.geminiApiKey4 = geminiApiKey4; }
+    public String getCerebrasApiKey() { return cerebrasApiKey; }
+    public void setCerebrasApiKey(String cerebrasApiKey) { this.cerebrasApiKey = cerebrasApiKey; }
+    public String getCohereApiKey() { return cohereApiKey; }
+    public void setCohereApiKey(String cohereApiKey) { this.cohereApiKey = cohereApiKey; }
 
     public String getGroqModelFast() { return groqModelFast; }
     public void setGroqModelFast(String groqModelFast) { this.groqModelFast = groqModelFast; }
@@ -120,6 +140,18 @@ public class AiGatewayProperties {
     public void setGeminiModelSmart(String geminiModelSmart) { this.geminiModelSmart = geminiModelSmart; }
     public String getGeminiModelUltra() { return geminiModelUltra; }
     public void setGeminiModelUltra(String geminiModelUltra) { this.geminiModelUltra = geminiModelUltra; }
+    public String getGeminiModelLite() { return geminiModelLite; }
+    public void setGeminiModelLite(String geminiModelLite) { this.geminiModelLite = geminiModelLite; }
+    public String getCerebrasModelFast() { return cerebrasModelFast; }
+    public void setCerebrasModelFast(String cerebrasModelFast) { this.cerebrasModelFast = cerebrasModelFast; }
+    public String getCerebrasModelSmart() { return cerebrasModelSmart; }
+    public void setCerebrasModelSmart(String cerebrasModelSmart) { this.cerebrasModelSmart = cerebrasModelSmart; }
+    public String getCohereModelFast() { return cohereModelFast; }
+    public void setCohereModelFast(String cohereModelFast) { this.cohereModelFast = cohereModelFast; }
+    public String getCohereModelSmart() { return cohereModelSmart; }
+    public void setCohereModelSmart(String cohereModelSmart) { this.cohereModelSmart = cohereModelSmart; }
+    public String getCohereModelUltra() { return cohereModelUltra; }
+    public void setCohereModelUltra(String cohereModelUltra) { this.cohereModelUltra = cohereModelUltra; }
 
     public boolean isPreferGroqForSmart() { return preferGroqForSmart; }
     public void setPreferGroqForSmart(boolean preferGroqForSmart) { this.preferGroqForSmart = preferGroqForSmart; }

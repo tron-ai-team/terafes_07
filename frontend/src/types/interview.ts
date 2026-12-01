@@ -3,9 +3,26 @@ import { AiProfile } from './aiProfile';
 export type AIInterviewerState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
 export type InterviewType = 'general' | 'technical' | 'hr' | 'behavioral' | 'company-specific';
-export type InterviewDifficulty = 'beginner' | 'intermediate' | 'advanced';
+/** Three official modes. Legacy labels remain readable for stored history. */
+export type InterviewDifficulty =
+  | 'FRIENDLY'
+  | 'PROFESSIONAL'
+  | 'BOSS_BATTLE'
+  | 'beginner'
+  | 'intermediate'
+  | 'advanced';
 export type InterviewMode = 'manual' | 'auto';
-export type InterviewLanguage = 'japanese' | 'english' | 'sinhala' | 'bengali' | 'nepali' | 'myanmar' | string;
+/** Interview Practice officially supports Japanese and English only. */
+export type InterviewLanguage = 'japanese' | 'english' | 'ja' | 'en';
+export type InterviewAnswerMode = 'text' | 'voice';
+
+export interface InterviewQuota {
+  dailyLimit: number;
+  used: number;
+  remainingSessions: number;
+  resetAt: string;
+  unlimited?: boolean;
+}
 
 export interface InterviewConfig {
   companyName: string;
@@ -19,6 +36,8 @@ export interface InterviewConfig {
   difficulty: InterviewDifficulty;
   mode: InterviewMode;
   questionCount: number;
+  /** Text-only answers or microphone answers. Voice always falls back to text. */
+  answerMode?: InterviewAnswerMode;
   cvFileName?: string;
   cvFileData?: string;
   aiProfile?: AiProfile;

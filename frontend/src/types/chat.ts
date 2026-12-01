@@ -35,7 +35,6 @@ export interface ChatMessage {
   language?: string;
 }
 
-// Session metadata and its ordered message history.
 export interface ChatSession {
   id: string;
   title: string;

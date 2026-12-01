@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-01T09:55:35.088177+00:00",
+  "language": "japanese",
+  "input_source": "app Gemini TTS (real WAV)",
+  "register_status": 200,
+  "tts_input": {
+    "status": 200,
+    "bytes": 565484,
+    "latency_ms": 2791,
+    "riff_header": true
+  },
+  "start": {
+    "status": 200,
+    "latency_ms": 90
+  },
+  "opening_question": "",
+  "voice_answer": {
+    "status": 200,
+    "latency_ms": 4965,
+    "transcript": "前職では、Javaのバックエンド開発を担当しました。データベースの移行計画を作成し、チームで協力して安全にリリースしました。",
+    "transcript_chars": 62,
+    "japanese_chars": 54,
+    "stt_ms": 1108,
+    "llm_ms": 897,
+    "tts_ms": 2879,
+    "total_ms": 4886,
+    "next_question_japanese_chars": 77,
+    "audio_url_present": true
+  },
+  "tts_output": {
+    "status": 200,
+    "bytes": 716684,
+    "latency_ms": 49,
+    "riff_header": true
+  },
+  "pass": true
+}

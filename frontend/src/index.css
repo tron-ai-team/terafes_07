@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shared theme tokens and default page styles. */
 @layer base {
   :root {
     --tron-blue: #0066ff;

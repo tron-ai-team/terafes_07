@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - name: Preserve the verified production revision
         if: github.base_ref == 'main' || github.ref == 'refs/heads/main'
-        run: git merge-base --is-ancestor fcaa29e6dd6a81c01213559af15b3c58566f7ae8 HEAD
+        run: git merge-base --is-ancestor 43d1f3f12a24182e863342be27bb5059b5185edc HEAD
       - name: Release transaction and provenance regressions
         run: python3 -m unittest discover -s deploy/tests -v
       - name: Shell syntax

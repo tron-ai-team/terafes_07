@@ -1,0 +1,33 @@
+TRON NEXT — Session baseline (captured 2026-11-29)
+
+$ git rev-parse --abbrev-ref HEAD
+feature/tron-next-upgrade
+
+$ git rev-parse HEAD
+07ede197c47012551dd2c943908e60fabb38a30b
+
+$ git rev-parse --short origin/main
+07ede197
+
+$ git rev-list --left-right --count HEAD...origin/main
+0	0
+
+$ git status --short
+?? audit/          (pre-existing audit artifacts, left untouched)
+
+Toolchain:
+  java -version  -> openjdk 21.0.13.1 (Eclipse Adoptium jdk-21.0.13.10002-hotspot)
+  JAVA_HOME set explicitly for every Maven run (system default is JDK 25, which
+  previously produced the known Lombok compile failure).
+  node -v        -> v26.13.1
+  npm -v         -> 11.20.0
+  Maven wrapper  -> backend/backend-spring/mvnw (used, not a system Maven)
+
+Secrets:
+  No .env in repository root or backend directory.
+  Only .env.example exists. No provider credential was available locally.
+  Therefore every live-provider check is BLOCKED, not passed.
+
+Audit baseline:
+  audit/TRON-AUDIT-01/ contains the 19 reports and 3 inventories from the prior
+  read-only audit. It was not modified by this session.

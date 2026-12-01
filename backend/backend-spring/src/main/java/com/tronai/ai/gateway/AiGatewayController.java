@@ -27,6 +27,7 @@ public class AiGatewayController {
     private final AiModelRouter modelRouter;
     private final WebResearchService webResearchService;
     private final InfisicalSecretsLoader infisicalSecretsLoader;
+    private final com.tronai.ai.pool.AiPoolService poolService;
 
     public AiGatewayController(
             AiGatewayProperties properties,
@@ -35,7 +36,8 @@ public class AiGatewayController {
             AiProviderHealthService providerHealthService,
             AiModelRouter modelRouter,
             WebResearchService webResearchService,
-            InfisicalSecretsLoader infisicalSecretsLoader) {
+            InfisicalSecretsLoader infisicalSecretsLoader,
+            com.tronai.ai.pool.AiPoolService poolService) {
         this.properties = properties;
         this.modelCatalog = modelCatalog;
         this.quotaService = quotaService;
@@ -43,6 +45,20 @@ public class AiGatewayController {
         this.modelRouter = modelRouter;
         this.webResearchService = webResearchService;
         this.infisicalSecretsLoader = infisicalSecretsLoader;
+        this.poolService = poolService;
+    }
+
+    @GetMapping("/pools")
+    @Operation(summary = "Public experience pools (Quick / Balanced / Deep)")
+    public ResponseEntity<Map<String, Object>> pools() {
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (com.tronai.ai.pool.AiPool pool : com.tronai.ai.pool.AiPool.values()) {
+            items.add(Map.of(
+                    "id", pool.name(),
+                    "description", pool.publicDescription(),
+                    "available", poolService.isPoolAvailable(pool)));
+        }
+        return ResponseEntity.ok(Map.of("pools", items));
     }
 
     @GetMapping("/modes")
@@ -54,14 +70,11 @@ public class AiGatewayController {
         boolean cloudAvailable = isModeRouteAvailable(AiMode.CLOUD);
         List<Map<String, Object>> modes = new ArrayList<>();
         modes.add(modeEntry(AiMode.FAST, fastModeDescription(), fastAvailable));
-        modes.add(modeEntry(AiMode.SMART,
-                properties.isRtxSmartModeEnabled()
-                        ? "RTX-powered Qwen 3.5 9B via local Ollama (no cloud fallback)."
-                        : "Balanced quality for analysis, CV, and agents.",
-                smartAvailable));
-        modes.add(modeEntry(AiMode.CLOUD, "Existing verified cloud providers (Groq / OpenRouter / Mistral).", cloudAvailable));
+        // Public descriptions never name providers, models, credentials or GPUs.
+        modes.add(modeEntry(AiMode.SMART, "Balanced intelligence and speed for analysis, CV, and agents.", smartAvailable));
+        modes.add(modeEntry(AiMode.CLOUD, "Balanced cloud-routed experience.", cloudAvailable));
         modes.add(modeEntry(AiMode.QUALITY, "Alias for SMART (legacy clients).", smartAvailable));
-        modes.add(modeEntry(AiMode.ULTRA, "Highest-quality models; consumes daily Ultra credits.", ultraAvailable));
+        modes.add(modeEntry(AiMode.ULTRA, "Advanced reasoning for demanding tasks.", ultraAvailable));
         modes.add(modeEntry(AiMode.AUTO, "Automatic mode selection based on feature and context.", true));
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -74,52 +87,13 @@ public class AiGatewayController {
         body.put("smartAvailable", smartAvailable);
         body.put("fastAvailable", fastAvailable);
         body.put("cloudAvailable", cloudAvailable);
-        if (ultraAvailable) {
-            try {
-                AiModelRouter.Route ultraRoute = modelRouter.resolveRoute(
-                        AiRequestContext.builder().feature(AiFeature.CHAT).mode(AiMode.ULTRA).build(),
-                        AiMode.ULTRA);
-                body.put("ultraProvider", ultraRoute.provider().name());
-                body.put("ultraModelId", ultraRoute.modelId());
-            } catch (RuntimeException ignored) {
-                // availability already computed; route metadata is best-effort
-            }
-        }
-        try {
-            AiModelRouter.Route smartRoute = modelRouter.resolveRoute(
-                    AiRequestContext.builder().feature(AiFeature.CHAT).mode(AiMode.SMART).build(),
-                    AiMode.SMART);
-            body.put("smartProvider", smartRoute.provider().name());
-            body.put("smartModelId", smartRoute.modelId());
-        } catch (RuntimeException ignored) {
-            if (properties.isRtxSmartModeEnabled()) {
-                body.put("smartProvider", "OLLAMA");
-                body.put("smartModelId", properties.getRtxSmartModel());
-            }
-        }
-        try {
-            AiModelRouter.Route fastRoute = modelRouter.resolveRoute(
-                    AiRequestContext.builder().feature(AiFeature.CHAT).mode(AiMode.FAST).build(),
-                    AiMode.FAST);
-            body.put("fastProvider", fastRoute.provider().name());
-            body.put("fastModelId", fastRoute.modelId());
-        } catch (RuntimeException ignored) {
-            if (properties.isGtxFastModeEnabled()) {
-                body.put("fastProvider", "OLLAMA_GTX");
-                body.put("fastModelId", properties.getGtxFastModel());
-            }
-        }
+        // Mission 02: provider/model routing metadata is admin-only. Public payloads
+        // expose experience names and availability only.
         return ResponseEntity.ok(body);
     }
 
     private String fastModeDescription() {
-        if (properties.isGtxFastModeEnabled()) {
-            return "GTX-powered Qwen3 8B via local Ollama (no RTX/cloud fallback).";
-        }
-        if (properties.isRtxSmartModeEnabled()) {
-            return "Future GTX Fast server — not configured yet.";
-        }
-        return "Low-latency responses for chat and voice.";
+        return "Fast everyday responses for chat and voice.";
     }
 
     private boolean isModeRouteAvailable(AiMode mode) {

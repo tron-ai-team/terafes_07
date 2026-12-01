@@ -1,0 +1,25 @@
+TRON-AUDIT-01 environment capture
+date: 2026-11-29T16:21:16Z
+os: MINGW64_NT-10.0-26300 DESKTOP-9RFC5IS 3.6.10-5a1665c8.x86_64 2026-09-28 10:40 UTC x86_64 Msys
+
+java (active):
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+
+java homes present:
+jdk-17.0.21.10002-hotspot
+jdk-21.0.13.10002-hotspot
+jdk-25.0.5.10002-hotspot
+jdk-8.0.512.9-hotspot
+
+node: v26.13.1
+npm: 11.20.0
+mvn: /usr/bin/bash: line 1: mvn: command not found
+mvnw present: backend/backend-spring/mvnw
+docker CLI: Docker version 29.9.3, build 5457199
+docker daemon: 
+mysql client: /usr/bin/bash: line 1: mysql: command not found
+
+tracked .env files: 0
+env examples: .env.example backend/backend-spring/.env.example backend/stt-worker/.env.example deploy/.env.example deploy/runtime.env.example deploy/ubuntu/config/tron-ai-stt.env.example deploy/ubuntu/config/tron-ai.env.example frontend/.env.example 

@@ -5,6 +5,7 @@ import {
   TranscriptMessage,
   InterviewHistoryItem,
   InterviewAnswerSubmissionResult,
+  InterviewQuota,
 } from '../types/interview';
 
 import { LEGACY_API_URL, CORE_API_URL } from '../config/api';
@@ -83,6 +84,10 @@ export const tronApi = {
     questions: InterviewQuestion[];
     currentQuestionIndex: number;
     transcript: TranscriptMessage[];
+    aiProfile?: string;
+    dailyLimit?: number;
+    remainingSessions?: number;
+    quotaResetAt?: string;
   }> {
     const fullConfig: InterviewConfig = {
       companyName: config.companyName || 'LINEヤフー株式会社 (LY Corporation)',
@@ -95,6 +100,7 @@ export const tronApi = {
       type: config.type || 'technical',
       difficulty: config.difficulty || 'intermediate',
       mode: config.mode || 'manual',
+      answerMode: config.answerMode || 'voice',
       questionCount: Math.min(15, Math.max(1, config.questionCount || 5)),
       cvFileName: config.cvFileName,
       aiProfile: config.aiProfile || 'SMART',
@@ -191,20 +197,48 @@ export const tronApi = {
 
     const result: InterviewAnalysisResult = await res.json();
 
-    // Persist real completed interview to local history
-    tronApi.saveHistoryItem({
-      id: interviewId,
-      date: result.completionDate || new Date().toLocaleDateString('ja-JP'),
-      companyName: result.companyName || config?.companyName || 'LINEヤフー株式会社',
-      jobPosition: result.jobPosition || config?.jobPosition || 'Software Engineer',
-      interviewType: result.interviewType || config?.type || 'technical',
-      difficulty: result.difficulty || config?.difficulty || 'intermediate',
-      score: result.overallScore || 0,
-      durationMinutes: result.durationMinutes || 1,
-      status: 'completed',
-    });
+    // MySQL is authoritative for registered users; localStorage is not duplicated here.
+    // Any previously cached entry for this session is pruned so deletions stay deleted.
+    tronApi.removeHistoryItem(interviewId);
 
     return result;
+  },
+
+  /** Server-authoritative remaining daily interview sessions. */
+  async getInterviewQuota(): Promise<InterviewQuota> {
+    const res = await apiFetch('/api/v1/interviews/quota');
+    if (!res.ok) {
+      const detail = await parseErrorDetail(res);
+      throw new Error(detail || `Quota lookup failed with status ${res.status}`);
+    }
+    return await res.json();
+  },
+
+  /** Resume an unfinished interview owned by the signed-in user. */
+  async resumeInterview(interviewId: string): Promise<{
+    id: string;
+    config?: InterviewConfig;
+    transcript?: TranscriptMessage[];
+    currentQuestionIndex?: number;
+    questionCount?: number;
+    finished?: boolean;
+  }> {
+    const res = await apiFetch(`/api/v1/interviews/${interviewId}/resume`);
+    if (!res.ok) {
+      const detail = await parseErrorDetail(res);
+      throw new Error(detail || `Resume failed with status ${res.status}`);
+    }
+    return await res.json();
+  },
+
+  /** Delete an interview owned by the signed-in user (MySQL + local cache). */
+  async deleteInterview(interviewId: string): Promise<void> {
+    const res = await apiFetch(`/api/v1/interviews/${interviewId}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const detail = await parseErrorDetail(res);
+      throw new Error(detail || `Delete failed with status ${res.status}`);
+    }
+    tronApi.removeHistoryItem(interviewId);
   },
 
   /**
@@ -375,6 +409,25 @@ export const tronApi = {
       const history = tronApi.getInterviewHistory();
       const updated = [item, ...history.filter((h) => h.id !== item.id)];
       localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  },
+
+  /** Remove one cached history entry so a deleted interview cannot reappear. */
+  removeHistoryItem(interviewId: string) {
+    try {
+      const history = tronApi.getInterviewHistory().filter((h) => h.id !== interviewId);
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history));
+    } catch {
+      // ignore
+    }
+  },
+
+  /** Clear the legacy localStorage mirror once MySQL history is available. */
+  clearLocalInterviewHistory() {
+    try {
+      localStorage.removeItem(STORAGE_HISTORY_KEY);
     } catch {
       // ignore
     }

@@ -18,7 +18,11 @@ class RirekishoEvidenceWriteTest {
 
     @Test
     void writeSampleXlsx() throws Exception {
-        Path out = Path.of("c:/Users/engrm/OneDrive/Desktop/Group7/_gotenberg_verify_evidence/sample_rirekisho.xlsx");
+        // Portable default: never depend on another developer's Windows profile.
+        // Override with -Dtron.evidence.dir=<dir> to write evidence elsewhere.
+        Path out = Path.of(System.getProperty("tron.evidence.dir",
+                        System.getProperty("java.io.tmpdir") + "/tron-evidence/career-cv"))
+                .resolve("sample_rirekisho.xlsx");
         Files.createDirectories(out.getParent());
 
         Map<String, Object> payload = new HashMap<>();

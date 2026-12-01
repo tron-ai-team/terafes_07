@@ -128,9 +128,21 @@ tron:
     gemini-api-key-2: ${GEMINI_API_KEY_2:}
     gemini-api-key-3: ${GEMINI_API_KEY_3:}
     gemini-api-key-4: ${GEMINI_API_KEY_4:}
+    cerebras-api-key: ${CEREBRAS_API_KEY:}
+    cohere-api-key: ${COHERE_API_KEY:}
     # Documented Groq IDs — change via env without code edits.
     groq-model-fast: ${GROQ_MODEL_FAST:openai/gpt-oss-20b}
     groq-model-smart: ${GROQ_MODEL_SMART:openai/gpt-oss-120b}
+    # Verified live 2026-11-30 (see docs/tron-interview-complete/evidence/live-provider-matrix.json)
+    gemini-model-smart: ${GEMINI_MODEL_SMART:gemini-3-flash-preview}
+    gemini-model-ultra: ${GEMINI_MODEL_ULTRA:gemini-flash-latest}
+    gemini-model-lite: ${GEMINI_MODEL_LITE:gemini-flash-lite-latest}
+    openrouter-model-ultra: ${OPENROUTER_MODEL_ULTRA:deepseek/deepseek-chat-v3.1}
+    cerebras-model-fast: ${CEREBRAS_MODEL_FAST:gpt-oss-120b}
+    cerebras-model-smart: ${CEREBRAS_MODEL_SMART:gpt-oss-120b}
+    cohere-model-fast: ${COHERE_MODEL_FAST:command-r7b-12-2024}
+    cohere-model-smart: ${COHERE_MODEL_SMART:command-a-03-2025}
+    cohere-model-ultra: ${COHERE_MODEL_ULTRA:command-a-03-2025}
     prefer-groq-for-smart: ${TRON_AI_PREFER_GROQ_SMART:true}
     # Exhibition RTX Smart Mode (default off — production SMART stays cloud until activated).
     # When true: SMART → RTX Ollama only (no paid cloud fallback). CLOUD remains selectable.
@@ -145,6 +157,21 @@ tron:
     cv-assist-cloud-enabled: ${TRON_AI_CV_CLOUD_ENABLED:true}
     company-analysis-cloud-enabled: ${TRON_AI_COMPANY_CLOUD_ENABLED:true}
     interview-cloud-enabled: ${TRON_AI_INTERVIEW_CLOUD_ENABLED:true}
+    # Daily spend guard. Estimated from recorded tokens at this rate; set 0 to disable.
+    global-daily-budget-usd-cents: ${TRON_AI_GLOBAL_DAILY_BUDGET_USD_CENTS:500}
+    cents-per-1k-tokens: ${TRON_AI_CENTS_PER_1K_TOKENS:1}
+    request-timeout-seconds: ${TRON_AI_REQUEST_TIMEOUT_SECONDS:90}
+  # Interview burst protection (per authenticated user, one-minute window).
+  interview:
+    rate-limit:
+      requests-per-minute: ${TRON_INTERVIEW_RATE_LIMIT_PER_MINUTE:60}
+      starts-per-minute: ${TRON_INTERVIEW_STARTS_PER_MINUTE:10}
+  # Server-authoritative quota defaults (the database policy row wins once seeded).
+  usage:
+    interview-daily-limit: ${TRON_USAGE_INTERVIEW_DAILY_LIMIT:3}
+    guest-chat-limit: ${TRON_USAGE_GUEST_CHAT_LIMIT:5}
+    registered-chat-daily-limit: ${TRON_USAGE_REGISTERED_CHAT_DAILY_LIMIT:0}
+    quota-timezone: ${TRON_USAGE_QUOTA_TIMEZONE:Asia/Tokyo}
   research:
     company-advisor-enabled: ${TRON_RESEARCH_COMPANY_ADVISOR:true}
     max-search-results: ${TRON_RESEARCH_MAX_RESULTS:5}

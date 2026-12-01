@@ -1,0 +1,1007 @@
+{
+  "generated_at": "2026-11-30T12:00:24.938085+00:00",
+  "env_file": "temporary-provider-keys.env",
+  "providers_tested": 12,
+  "providers_ok": 5,
+  "providers_failed": 7,
+  "results": [
+    {
+      "provider": "groq",
+      "key_env": "GROQ_API_KEY",
+      "key": "set(len=56)",
+      "models_endpoint_status": 200,
+      "model_count": 6,
+      "models_sample": [
+        "canopylabs/orpheus-arabic-saudi",
+        "allam-2-7b",
+        "canopylabs/orpheus-v1-english",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b"
+      ],
+      "attempts": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "http": 200,
+          "latency_ms": 420,
+          "text": "",
+          "usage": {
+            "queue_time": 0.178597834,
+            "prompt_tokens": 78,
+            "prompt_time": 0.004238984,
+            "completion_tokens": 24,
+            "completion_time": 0.049640078,
+            "total_tokens": 102,
+            "total_time": 0.053879062,
+            "completion_tokens_details": {
+              "reasoning_tokens": 22
+            }
+          },
+          "error": null
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "http": 200,
+          "latency_ms": 388,
+          "text": "",
+          "usage": {
+            "queue_time": 0.113322213,
+            "prompt_tokens": 78,
+            "prompt_time": 0.006522416,
+            "completion_tokens": 24,
+            "completion_time": 0.024949679,
+            "total_tokens": 102,
+            "total_time": 0.031472095,
+            "completion_tokens_details": {
+              "reasoning_tokens": 21
+            }
+          },
+          "error": null
+        }
+      ],
+      "status": "OK",
+      "working_model": "openai/gpt-oss-120b",
+      "best_latency_ms": 420,
+      "models_discovered_raw": "",
+      "working_models": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "latency_ms": 420,
+          "usage": {
+            "queue_time": 0.178597834,
+            "prompt_tokens": 78,
+            "prompt_time": 0.004238984,
+            "completion_tokens": 24,
+            "completion_time": 0.049640078,
+            "total_tokens": 102,
+            "total_time": 0.053879062,
+            "completion_tokens_details": {
+              "reasoning_tokens": 22
+            }
+          }
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "latency_ms": 388,
+          "usage": {
+            "queue_time": 0.113322213,
+            "prompt_tokens": 78,
+            "prompt_time": 0.006522416,
+            "completion_tokens": 24,
+            "completion_time": 0.024949679,
+            "total_tokens": 102,
+            "total_time": 0.031472095,
+            "completion_tokens_details": {
+              "reasoning_tokens": 21
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "mistral",
+      "key_env": "MISTRAL_API_KEY",
+      "key": "set(len=45)",
+      "models_endpoint_status": 200,
+      "model_count": 42,
+      "models_sample": [
+        "codestral-2508",
+        "codestral-latest",
+        "mistral-code-latest",
+        "mistral-code-fim-latest",
+        "ministral-14b-2512",
+        "ministral-14b-latest",
+        "ministral-3b-2512",
+        "ministral-3b-latest",
+        "ministral-8b-2512",
+        "ministral-8b-latest",
+        "mistral-medium-latest",
+        "mistral-medium",
+        "mistral-medium-3-5",
+        "mistral-medium-3.5",
+        "mistral-medium-3",
+        "mistral-medium-2604",
+        "mistral-vibe-cli-latest",
+        "mistral-vibe-cli-with-tools",
+        "magistral-medium-latest",
+        "mistral-small-2603",
+        "mistral-small-latest",
+        "mistral-vibe-cli-fast",
+        "magistral-small-latest",
+        "voxtral-small-2507",
+        "voxtral-small-latest"
+      ],
+      "attempts": [
+        {
+          "model": "mistral-small-latest",
+          "http": 402,
+          "latency_ms": 374,
+          "text": "",
+          "usage": {},
+          "error": "{\"object\":\"error\",\"message\":\"You need a subscription to access this API.\",\"type\":\"billing_no_api_budget_configured\",\"param\":null,\"code\":\"2314\",\"raw_status_code\":402}"
+        }
+      ],
+      "status": "BILLING_BLOCKED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "auth_note": "{\"object\":\"error\",\"message\":\"You need a subscription to access this API.\",\"type\":\"billing_no_api_budget_configured\",\"param\":null,\"code\":\"2314\",\"raw_status_code\":402}"
+    },
+    {
+      "provider": "gemini",
+      "key_env": "GEMINI_API_KEY",
+      "key": "set(len=53)",
+      "models_endpoint_status": 200,
+      "model_count": 44,
+      "models_sample": [
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemma-4-26b-a4b-it",
+        "gemma-4-31b-it",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-pro-latest",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.1-flash-lite",
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image",
+        "nano-banana-pro-preview",
+        "gemini-3.1-flash-image-preview",
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-lite-image",
+        "gemini-nano-banana-2.1",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-omni-flash-preview",
+        "gemini-omni-1.1-flash"
+      ],
+      "attempts": [
+        {
+          "model": "gemini-3-flash-preview",
+          "http": 200,
+          "latency_ms": 1085,
+          "text": "",
+          "usage": {
+            "promptTokenCount": 8,
+            "totalTokenCount": 28,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 8
+              }
+            ],
+            "thoughtsTokenCount": 20,
+            "serviceTier": "standard"
+          },
+          "error": null
+        },
+        {
+          "model": "gemini-flash-latest",
+          "http": 0,
+          "latency_ms": 45078,
+          "text": "",
+          "usage": {},
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "model": "gemini-flash-lite-latest",
+          "http": 200,
+          "latency_ms": 1051,
+          "text": "OK",
+          "usage": {
+            "promptTokenCount": 8,
+            "candidatesTokenCount": 1,
+            "totalTokenCount": 9,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 8
+              }
+            ],
+            "serviceTier": "standard"
+          },
+          "error": null
+        },
+        {
+          "model": "gemini-2.5-flash",
+          "http": 404,
+          "latency_ms": 163,
+          "text": "",
+          "usage": {},
+          "error": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+        }
+      ],
+      "status": "OK",
+      "working_model": "gemini-3-flash-preview",
+      "best_latency_ms": 1085,
+      "models_discovered_raw": "",
+      "working_models": [
+        {
+          "model": "gemini-3-flash-preview",
+          "latency_ms": 1085,
+          "usage": {
+            "promptTokenCount": 8,
+            "totalTokenCount": 28,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 8
+              }
+            ],
+            "thoughtsTokenCount": 20,
+            "serviceTier": "standard"
+          }
+        },
+        {
+          "model": "gemini-flash-lite-latest",
+          "latency_ms": 1051,
+          "usage": {
+            "promptTokenCount": 8,
+            "candidatesTokenCount": 1,
+            "totalTokenCount": 9,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 8
+              }
+            ],
+            "serviceTier": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "provider": "cloudflare",
+      "key_env": "CLOUDFLARE_API_TOKEN",
+      "key": "set(len=53)",
+      "models_endpoint_status": 0,
+      "model_count": 0,
+      "models_sample": [],
+      "attempts": [
+        {
+          "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "http": 404,
+          "latency_ms": 101,
+          "text": "",
+          "usage": {},
+          "error": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast, perhaps your object identifier is invalid?\"}],\"messages\":[]}"
+        },
+        {
+          "model": "@cf/meta/llama-3.1-8b-instruct",
+          "http": 404,
+          "latency_ms": 93,
+          "text": "",
+          "usage": {},
+          "error": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/ai/run/@cf/meta/llama-3.1-8b-instruct, perhaps your object identifier is invalid?\"}],\"messages\":[]}"
+        },
+        {
+          "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+          "http": 404,
+          "latency_ms": 93,
+          "text": "",
+          "usage": {},
+          "error": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct, perhaps your object identifier is invalid?\"}],\"messages\":[]}"
+        }
+      ],
+      "status": "FAILED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "CLOUDFLARE_ACCOUNT_ID missing",
+      "last_http": 404,
+      "last_error": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct, perhaps your object identifier is invalid?\"}],\"messages\":[]}"
+    },
+    {
+      "provider": "sambanova",
+      "key_env": "SAMBANOVA_API_KEY",
+      "key": "set(len=36)",
+      "models_endpoint_status": 200,
+      "model_count": 4,
+      "models_sample": [
+        "GLM-5.3",
+        "MiniMax-M3.1-Flash",
+        "gemma-4-31B-it",
+        "gpt-oss-120b"
+      ],
+      "attempts": [
+        {
+          "model": "GLM-5.3",
+          "http": 429,
+          "latency_ms": 832,
+          "text": "",
+          "usage": {},
+          "error": "{\"error\":{\"code\":null,\"message\":\"GLM-5.3-1024k is currently experiencing high demand. Please try again later!\",\"param\":null,\"type\":\"\"},\"request_id\":\"be1583f9-3a25-44e8-98c8-6bdbb6815f2f\"}\n"
+        },
+        {
+          "model": "MiniMax-M3.1-Flash",
+          "http": 0,
+          "latency_ms": 45070,
+          "text": "",
+          "usage": {},
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "model": "gemma-4-31B-it",
+          "http": 402,
+          "latency_ms": 115,
+          "text": "",
+          "usage": {},
+          "error": "{\"error\":{\"balance_units\":0,\"billing_portal_url\":\"https://cloud.sambanova.ai/plans/billing\",\"code\":\"PAYMENT_METHOD_REQUIRED\",\"message\":\"A payment method is required. Add one at https://cloud.sambanova.ai/plans/billing to continue.\"}}\n"
+        }
+      ],
+      "status": "BILLING_BLOCKED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "auth_note": "{\"error\":{\"balance_units\":0,\"billing_portal_url\":\"https://cloud.sambanova.ai/plans/billing\",\"code\":\"PAYMENT_METHOD_REQUIRED\",\"message\":\"A payment method is required. Add one at https://cloud.sambanova.ai/plans/billing to continue.\"}}\n"
+    },
+    {
+      "provider": "openrouter",
+      "key_env": "OPENROUTER_API_KEY",
+      "key": "set(len=73)",
+      "models_endpoint_status": 200,
+      "model_count": 434,
+      "models_sample": [
+        "inclusionai/lingsante-3.1-air-vl",
+        "upstage/solar-mini-4-5",
+        "upstage/solar-pro-4-contributor",
+        "xiaomi/mimo-v2.6-flash-mopd",
+        "thinkingmachines/inkling-2-mini",
+        "radixark/daisyrose-27b",
+        "mistralai/pixtral-large-2502",
+        "google/gemini-4-neon",
+        "google/gemini-4-neon:batch",
+        "openai/gpt-6.2-astra-pro",
+        "openai/gpt-6.2-astra-pro:batch",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-astra:batch",
+        "openai/gpt-6.2-sol-pro",
+        "openai/gpt-6.2-sol-pro:batch",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.2-sol:batch",
+        "tencent/hy4-flash",
+        "qwen/qwen4-max",
+        "inclusionai/ling-3.2-flash",
+        "google/gemini-4-hydrogen",
+        "google/gemini-4-hydrogen:batch",
+        "baidu/ernie-5.5-flash-preview:free",
+        "baidu/ernie-light-dt-1.0-intl",
+        "google/gemini-4-carbon"
+      ],
+      "attempts": [
+        {
+          "model": "deepseek/deepseek-chat-v3.1",
+          "http": 200,
+          "latency_ms": 1592,
+          "text": "OK",
+          "usage": {
+            "prompt_tokens": 11,
+            "completion_tokens": 2,
+            "total_tokens": 13,
+            "cost": 4.65e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 4.65e-06,
+              "upstream_inference_prompt_cost": 2.75e-06,
+              "upstream_inference_completions_cost": 1.9e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "error": null
+        },
+        {
+          "model": "google/gemini-3-flash-preview",
+          "http": 200,
+          "latency_ms": 807,
+          "text": "OK",
+          "usage": {
+            "prompt_tokens": 7,
+            "completion_tokens": 1,
+            "total_tokens": 8,
+            "cost": 6.5e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 6.5e-06,
+              "upstream_inference_prompt_cost": 3.5e-06,
+              "upstream_inference_completions_cost": 3e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "error": null
+        },
+        {
+          "model": "openai/gpt-4o-mini",
+          "http": 200,
+          "latency_ms": 678,
+          "text": "OK",
+          "usage": {
+            "prompt_tokens": 14,
+            "completion_tokens": 1,
+            "total_tokens": 15,
+            "cost": 2.7e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 2.7e-06,
+              "upstream_inference_prompt_cost": 2.1e-06,
+              "upstream_inference_completions_cost": 6e-07
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "error": null
+        },
+        {
+          "model": "meta-llama/llama-3.3-70b-instruct",
+          "http": 200,
+          "latency_ms": 352,
+          "text": "OK",
+          "usage": {
+            "prompt_tokens": 17,
+            "completion_tokens": 2,
+            "total_tokens": 19,
+            "cost": 1.349e-05,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 1.349e-05,
+              "upstream_inference_prompt_cost": 1.207e-05,
+              "upstream_inference_completions_cost": 1.42e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "error": null
+        }
+      ],
+      "status": "OK",
+      "working_model": "deepseek/deepseek-chat-v3.1",
+      "best_latency_ms": 1592,
+      "models_discovered_raw": "",
+      "working_models": [
+        {
+          "model": "deepseek/deepseek-chat-v3.1",
+          "latency_ms": 1592,
+          "usage": {
+            "prompt_tokens": 11,
+            "completion_tokens": 2,
+            "total_tokens": 13,
+            "cost": 4.65e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 4.65e-06,
+              "upstream_inference_prompt_cost": 2.75e-06,
+              "upstream_inference_completions_cost": 1.9e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "model": "google/gemini-3-flash-preview",
+          "latency_ms": 807,
+          "usage": {
+            "prompt_tokens": 7,
+            "completion_tokens": 1,
+            "total_tokens": 8,
+            "cost": 6.5e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 6.5e-06,
+              "upstream_inference_prompt_cost": 3.5e-06,
+              "upstream_inference_completions_cost": 3e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "model": "openai/gpt-4o-mini",
+          "latency_ms": 678,
+          "usage": {
+            "prompt_tokens": 14,
+            "completion_tokens": 1,
+            "total_tokens": 15,
+            "cost": 2.7e-06,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 2.7e-06,
+              "upstream_inference_prompt_cost": 2.1e-06,
+              "upstream_inference_completions_cost": 6e-07
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "model": "meta-llama/llama-3.3-70b-instruct",
+          "latency_ms": 352,
+          "usage": {
+            "prompt_tokens": 17,
+            "completion_tokens": 2,
+            "total_tokens": 19,
+            "cost": 1.349e-05,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 1.349e-05,
+              "upstream_inference_prompt_cost": 1.207e-05,
+              "upstream_inference_completions_cost": 1.42e-06
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "zai",
+      "key_env": "ZAI_API_KEY",
+      "key": "set(len=49)",
+      "models_endpoint_status": 200,
+      "model_count": 13,
+      "models_sample": [
+        "glm-4.5",
+        "glm-4.5-air",
+        "glm-4.6",
+        "glm-4.7",
+        "glm-5",
+        "glm-5-turbo",
+        "glm-5.1",
+        "glm-5.2",
+        "glm-5.3",
+        "glm-5.3-flash",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal",
+        "glm-5.4"
+      ],
+      "attempts": [
+        {
+          "model": "glm-4.6",
+          "http": 429,
+          "latency_ms": 181,
+          "text": "",
+          "usage": {},
+          "error": "{\"error\":{\"code\":\"1113\",\"message\":\"Insufficient balance or no resource package. Please recharge.\"}}"
+        }
+      ],
+      "status": "BILLING_BLOCKED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "auth_note": "{\"error\":{\"code\":\"1113\",\"message\":\"Insufficient balance or no resource package. Please recharge.\"}}"
+    },
+    {
+      "provider": "cerebras",
+      "key_env": "CEREBRAS_API_KEY",
+      "key": "set(len=52)",
+      "models_endpoint_status": 200,
+      "model_count": 2,
+      "models_sample": [
+        "qwen-3.8-27b",
+        "gpt-oss-120b"
+      ],
+      "attempts": [
+        {
+          "model": "gpt-oss-120b",
+          "http": 200,
+          "latency_ms": 296,
+          "text": "",
+          "usage": {
+            "total_tokens": 98,
+            "completion_tokens": 24,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0,
+              "reasoning_tokens": 21
+            },
+            "prompt_tokens": 74,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "error": null
+        }
+      ],
+      "status": "OK",
+      "working_model": "gpt-oss-120b",
+      "best_latency_ms": 296,
+      "models_discovered_raw": "",
+      "working_models": [
+        {
+          "model": "gpt-oss-120b",
+          "latency_ms": 296,
+          "usage": {
+            "total_tokens": 98,
+            "completion_tokens": 24,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0,
+              "reasoning_tokens": 21
+            },
+            "prompt_tokens": 74,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "cohere",
+      "key_env": "COHERE_API_KEY",
+      "key": "set(len=40)",
+      "models_endpoint_status": 200,
+      "model_count": 17,
+      "models_sample": [
+        "c4ai-aya-expanse-32b",
+        "c4ai-aya-vision-32b",
+        "command-a-03-2025",
+        "command-a-plus-05-2026",
+        "command-a-reasoning-08-2025",
+        "command-a-translate-08-2025",
+        "command-a-vision-07-2025",
+        "command-r-08-2024",
+        "command-r-plus-08-2024",
+        "command-r7b-12-2024",
+        "command-r7b-arabic-02-2025",
+        "north-mini-code-1.0",
+        "north-small-translate-1.0",
+        "tiny-aya-earth",
+        "tiny-aya-fire",
+        "tiny-aya-global",
+        "tiny-aya-water"
+      ],
+      "attempts": [
+        {
+          "model": "command-a-03-2025",
+          "http": 200,
+          "latency_ms": 417,
+          "text": "OK.",
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 2
+            },
+            "tokens": {
+              "input_tokens": 502,
+              "output_tokens": 5
+            },
+            "cached_tokens": 464
+          },
+          "error": null
+        },
+        {
+          "model": "command-r-plus-08-2024",
+          "http": 200,
+          "latency_ms": 764,
+          "text": "OK.",
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 2
+            },
+            "tokens": {
+              "input_tokens": 208,
+              "output_tokens": 3
+            },
+            "cached_tokens": 192
+          },
+          "error": null
+        },
+        {
+          "model": "command-r7b-12-2024",
+          "http": 200,
+          "latency_ms": 364,
+          "text": "OK",
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 1
+            },
+            "tokens": {
+              "input_tokens": 502,
+              "output_tokens": 4
+            },
+            "cached_tokens": 480
+          },
+          "error": null
+        }
+      ],
+      "status": "OK",
+      "working_model": "command-a-03-2025",
+      "best_latency_ms": 417,
+      "models_discovered_raw": "",
+      "working_models": [
+        {
+          "model": "command-a-03-2025",
+          "latency_ms": 417,
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 2
+            },
+            "tokens": {
+              "input_tokens": 502,
+              "output_tokens": 5
+            },
+            "cached_tokens": 464
+          }
+        },
+        {
+          "model": "command-r-plus-08-2024",
+          "latency_ms": 764,
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 2
+            },
+            "tokens": {
+              "input_tokens": 208,
+              "output_tokens": 3
+            },
+            "cached_tokens": 192
+          }
+        },
+        {
+          "model": "command-r7b-12-2024",
+          "latency_ms": 364,
+          "usage": {
+            "billed_units": {
+              "input_tokens": 7,
+              "output_tokens": 1
+            },
+            "tokens": {
+              "input_tokens": 502,
+              "output_tokens": 4
+            },
+            "cached_tokens": 480
+          }
+        }
+      ]
+    },
+    {
+      "provider": "requesty",
+      "key_env": "REQUESTY_API_KEY",
+      "key": "set(len=117)",
+      "models_endpoint_status": 200,
+      "model_count": 790,
+      "models_sample": [
+        "vertex/gemini-4-neon",
+        "vertex/gemini-4-neon@eu",
+        "vertex/gemini-4-neon@us",
+        "azure/gpt-6.2-astra@eastus",
+        "azure/gpt-6.2-sol@eastus",
+        "azure/gpt-6.2-astra@francecentral",
+        "azure/gpt-6.2-astra@germanywestcentral",
+        "azure/gpt-6.2-astra@polandcentral",
+        "azure/gpt-6.2-astra@swedencentral",
+        "azure/gpt-6.2-astra@westeurope",
+        "azure/gpt-6.2-sol@francecentral",
+        "azure/gpt-6.2-sol@germanywestcentral",
+        "azure/gpt-6.2-sol@polandcentral",
+        "azure/gpt-6.2-sol@swedencentral",
+        "azure/gpt-6.2-sol@westeurope",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.2-astra",
+        "bedrock/gpt-6.2-astra@us-east-1",
+        "bedrock/gpt-6.2-astra@us-east-2",
+        "bedrock/gpt-6.2-astra@us-west-2",
+        "bedrock/gpt-6.2-sol@us-east-1",
+        "bedrock/gpt-6.2-sol@us-east-2",
+        "bedrock/gpt-6.2-sol@us-west-2",
+        "tencent/hy4-flash",
+        "fireworks/qwen4-max"
+      ],
+      "attempts": [
+        {
+          "model": "openai/gpt-4o-mini",
+          "http": 402,
+          "latency_ms": 515,
+          "text": "",
+          "usage": {},
+          "error": "{\"error\":{\"origin\":\"router\",\"message\":\"Your organization's balance is too low to run this request. Top up at https://app.requesty.ai/settings/billing or enable auto-top-up\"}}\n"
+        }
+      ],
+      "status": "BILLING_BLOCKED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "auth_note": "{\"error\":{\"origin\":\"router\",\"message\":\"Your organization's balance is too low to run this request. Top up at https://app.requesty.ai/settings/billing or enable auto-top-up\"}}\n"
+    },
+    {
+      "provider": "routeway",
+      "key_env": "ROUTEWAY_API_KEY",
+      "key": "set(len=81)",
+      "models_endpoint_status": 200,
+      "model_count": 259,
+      "models_sample": [
+        "claude-fable-5-2",
+        "kimi-k3.1-pro",
+        "kimi-k3.1-pro-highspeed",
+        "mercury-3",
+        "minimax-m3.1-flash",
+        "deepseek-v4.1-flash-1017-fast",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6.1-terra-pro",
+        "claude-haiku-5.5",
+        "claude-sonnet-5.5",
+        "gemma-4-26b-a4b-it-chimerax:free",
+        "gemma-4-26b-a4b-it-darksoul:free",
+        "gemma-4-26b-a4b-it-luminous:free",
+        "gemma-4-26b-a4b-it-moonlight:free",
+        "gemma-4-26b-a4b-it-musica:free",
+        "gpt-6-luna",
+        "gpt-6-luna-pro",
+        "gpt-6-sol",
+        "gpt-6-sol-pro",
+        "claude-opus-5-5",
+        "mimo-v2.6-flash",
+        "mimo-v2.6-pro",
+        "mimo-v2.6-pro-ultraspeed",
+        "grok-4.7"
+      ],
+      "attempts": [
+        {
+          "model": "gpt-4o-mini",
+          "http": 0,
+          "latency_ms": 45063,
+          "text": "",
+          "usage": {},
+          "error": "TimeoutError: The read operation timed out"
+        }
+      ],
+      "status": "FAILED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "last_http": 0,
+      "last_error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "provider": "ollama-cloud",
+      "key_env": "OLLAMA_CLOUD_API_KEY",
+      "key": "set(len=57)",
+      "models_endpoint_status": 200,
+      "model_count": 25,
+      "models_sample": [
+        "nemotron-3-super",
+        "muse-spark-open",
+        "glm-5.3-flash",
+        "clef:27b",
+        "kimi-k2.7-code",
+        "kimi-k3",
+        "deepseek-v4.1-flash:1017",
+        "gpt-oss:20b",
+        "minimax-m3",
+        "gemma4:31b",
+        "inkling-2-small",
+        "glm-5.3",
+        "mimo-v2.6-flash",
+        "kimi-k3.1-pro",
+        "minimax-m3.1-flash",
+        "mistral-large-4",
+        "gpt-oss:120b",
+        "deepseek-v4.1-flash",
+        "beam",
+        "mimo-v2.6-pro",
+        "hy4",
+        "deepseek-v4-pro:0813",
+        "glm-5.2",
+        "kimi-k2.6",
+        "nemotron-3-ultra"
+      ],
+      "attempts": [
+        {
+          "model": "gpt-oss:120b",
+          "http": 402,
+          "latency_ms": 311,
+          "text": "",
+          "usage": {},
+          "error": "{\"error\":{\"message\":\"Add usage credits or subscribe and save up to 66%: https://ollama.com/plans (ref: 8848477c-b5e3-446a-9fc4-827d5db6580e)\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n"
+        }
+      ],
+      "status": "BILLING_BLOCKED",
+      "working_model": null,
+      "best_latency_ms": null,
+      "models_discovered_raw": "",
+      "auth_note": "{\"error\":{\"message\":\"Add usage credits or subscribe and save up to 66%: https://ollama.com/plans (ref: 8848477c-b5e3-446a-9fc4-827d5db6580e)\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n"
+    }
+  ]
+}

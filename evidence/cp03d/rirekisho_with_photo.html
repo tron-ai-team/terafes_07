@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<title>履歴書</title>
+<style>/*
+ * TRON AI CP-03G — Japanese 履歴書 print CSS (CP-03F geometry + polish)
+ * Coordinates in print points (1pt = 1/72 in). A4 = 595.28 × 841.89 pt.
+ * Typography / borders / spacing refined; structure unchanged.
+ */
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; }
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #111;
+  font-family: "Noto Serif CJK JP", "Source Han Serif JP", "Yu Mincho", "Hiragino Mincho ProN",
+               "MS Mincho", "Noto Sans CJK JP", "Yu Gothic", serif;
+}
+/* Identical A4 canvas for both pages — prevents p1/p2 shift when printed. */
+.paper {
+  width: 595.28pt;
+  height: 841.89pt;
+  position: relative;
+  background: #fff;
+  margin: 0;
+  padding: 0;
+  page-break-after: always;
+  break-after: page;
+  overflow: hidden;
+}
+.paper:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+.at { position: absolute; }
+/* Outer form: stronger than internal grid */
+.form-frame {
+  border: 1.7pt solid #0e0e0e;
+  background: transparent;
+}
+.thin { border: .5pt solid #151515; }
+.cell { position: absolute; display: flex; align-items: center; justify-content: center; padding: 1.5pt 3pt; }
+.label {
+  font-size: 10.2pt;
+  line-height: 1.35;
+  text-align: center;
+  font-weight: 650;
+  letter-spacing: 0.15pt;
+}
+.label-small {
+  font-size: 8.4pt;
+  line-height: 1.3;
+  font-weight: 600;
+}
+/* Internal dividers — lighter than outer frame */
+.line { position: absolute; background: #151515; pointer-events: none; }
+.v { width: .5pt; }
+.h { height: .5pt; }
+.dotted-v { background: transparent; border-left: .65pt dotted #555; }
+.dotted-h { background: transparent; border-top: .55pt dashed #555; }
+.value {
+  position: absolute;
+  font-family: "Noto Sans CJK JP", "Source Han Sans JP", "Yu Gothic", "Hiragino Sans", "Meiryo", sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 1.5pt 3pt;
+}
+.compact {
+  font-size: 8.5pt;
+  line-height: 1.35;
+  padding: 1pt 2.5pt;
+}
+.muted { font-size: 7.2pt; line-height: 1.3; }
+.small { font-size: 8.1pt; line-height: 1.35; }
+.center { text-align: center; }
+.bold { font-weight: 700; }
+.field-name {
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  padding: 2pt 3pt;
+}
+.field-name.long {
+  font-size: 10.8pt;
+  line-height: 1.22;
+}
+.furi {
+  font-size: 8.3pt;
+  line-height: 1.25;
+  padding: 1pt 3pt;
+}
+.title {
+  font-size: 20pt;
+  letter-spacing: 10pt;
+  font-weight: bold;
+  font-family: "Noto Serif CJK JP", "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+}
+/* Page-2 prose (continuation + 自己PR): readable at A4 print size */
+.prose {
+  font-size: 9.9pt;
+  line-height: 1.48;
+  padding: 3pt 4pt;
+}
+.history-table, .license-table {
+  position: absolute;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9.8pt;
+  border: .5pt solid #151515;
+}
+.history-table { left: 51.7pt; top: 381.3pt; width: 494.9pt; }
+.history-table td, .history-table th,
+.license-table td, .license-table th {
+  border: .5pt solid #151515;
+  padding: 1pt 4pt;
+  height: 24.48pt;
+  vertical-align: middle;
+}
+.history-table thead th {
+  height: 22pt;
+  font-weight: 650;
+  text-align: center;
+  font-size: 9.8pt;
+}
+.history-table td.y, .history-table td.m,
+.license-table td.y, .license-table td.m {
+  text-align: center;
+  font-size: 9pt;
+}
+.history-table td.detail {
+  padding-left: 6pt;
+  font-family: "Noto Sans CJK JP", "Yu Gothic", sans-serif;
+  font-size: 9.2pt;
+  white-space: nowrap;
+  overflow: visible;
+}
+.history-table .marker td.detail {
+  text-align: center;
+  font-size: 10.4pt;
+  font-weight: 650;
+  letter-spacing: 2pt;
+  white-space: normal;
+}
+.history-table .tail td.detail {
+  text-align: right;
+  padding-right: 12pt;
+  font-size: 10.2pt;
+  white-space: normal;
+}
+/* Align license table with page-2 content column; width keeps right edge with form */
+.license-table { left: 106.5pt; top: 359.4pt; width: 438.1pt; }
+.license-table th {
+  height: 24.48pt;
+  text-align: center;
+  font-size: 9.8pt;
+  font-weight: 650;
+}
+.license-table td {
+  height: 24.49pt;
+  font-size: 9pt;
+}
+.license-table td.detail {
+  font-family: "Noto Sans CJK JP", "Yu Gothic", sans-serif;
+  white-space: nowrap;
+  padding-left: 5pt;
+}
+.portrait {
+  position: absolute;
+  left: 449.7pt;
+  top: 68.2pt;
+  width: 85.05pt;   /* 30mm */
+  height: 113.39pt; /* 40mm */
+  border: .85pt dashed #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9pt;
+  text-align: center;
+  line-height: 1.45;
+  overflow: hidden;
+  background: #fff;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+.free-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.email-plain {
+  color: #111 !important;
+  text-decoration: none !important;
+}
+</style>
+</head>
+<body>
+<section class="paper" id="cv-page-1" aria-label="履歴書 1ページ">
+  <div class="at title" style="left:107pt;top:52pt;">履 歴 書</div>
+  <div class="at" style="left:264pt;top:59.5pt;font-size:10pt;white-space:nowrap;">令和 8 年　12 月　1 日　現在</div>
+  <div class="portrait" id="photo-box"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAGQASwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHooor3DygooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACipIYJrmZYYInllboiKWJ79BXU2Xw/1OfY11NBbIc7lzvdfTgcHt37/hWdSrCn8bsXCnOfwo5KivT7PwDpFvg3Bnum2YYO+1c+oC4I+mT1rUt/DWi2sZSPTbdgTn96nmH82yfwrllmFJbJs6Y4Ko93Y8cor2n+w9J/6Bdl/wCA6f4Uf2HpP/QLsv8AwHT/AAqP7Rj/AClfUZdzxaivXpvCWhXEzSvpyBm6hHZB+SkAVh3vw6t2jzY3sqOAeJwGDHtyMY/I1pDH0pb6GcsHUW2p57RW5qnhLVtKj82SFZ4QMtJASwXrnIwCMAdcY96w664TjNXi7nPKEou0kFFFFUSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUVNa2s97cx21tG0k0hwqr3/z60N21YJXIa7bQPAjzqlzq5aOMgMtupwx56Pxxx2HPPYiui8PeFbTRY45pFWa/wd03OFz1Cj+vU5PriugrysRjm/dp/eejQwiXvVPuK1lp1np0eyztooQQAdigFsdMnqfqas0UV5rbbuzuSS0QUUUUhhRRRQAUUUUAFY+p+F9J1VWMtssUpJbzoAEbJOST2OfcHqa2KKqM5Qd4uxMoqStJHj+u+G7zQZFM22W3ckJMmcfQ+hxzj8icGsevdnRJY2jkRXRgVZWGQQeoIrzzxV4OFjGb/S42Nso/ew5LGP8A2hnkj19OvTp62Gxqn7k9zzq+EcfehscZRRRXoHEFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFADkR5ZFjjRndiFVVGSSegAr1bwr4eTRbASTRr9vlH71s7tozwoP5Z9T3OBXOeA9C8+4bVLqHMUfFvvXhnzyw+mMdOp9RXodeVjsRd+yj8z0cHRsvaP5BRRRXmHeFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAeaeMvDX9nXH2+yg22Un+sVekTk+nZTxj3444FclXuV1awXttJbXMayQyDDK3f/AD6141q2mT6RqMtnOrZU/IxGN69mH1/+t2r2sFiPaR5Jbo8rF0eR80dmUqKKK7jkCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKciPLIscaM7sQqqoyST0AFNrpPA9kl34kjd9pFvG021lzk8AfTBYHPtUVJ8kHLsVCPPJR7npenWSadp1vZptIhjCZVdu49zj3OT+NWaKK+bbbd2e6lZWQUUUUhhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABXF/EPT/MsrbUEX5oX8uQhMna3Qk9gCMfVvz7Sq2o2Sajp1xZvtAmjKZZd209jj2OD+FbUKns6ikZ1Yc8HE8Qooor6I8MKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAruPhxDG1xqE5X96iIitnoGJJH/jo/KuHrvPht/zE/8Atl/7PXNjP4Ev66m+F/io7yiiivAPZCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA8S1WGO21i9ghXbFFcSIi5zgBiAKqVf1z/kP6l/19S/8AoZqhX00NYo8CXxMKKKKoQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFdr8ObnZqF7a7M+ZEsm7PTacYx77/0riq2vCmpLpfiC3lkfZDJmKU8YwemSegB2kn0FY4mHPSkka0JctRM9eooor509sKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiszxBqS6Volzc79kuwpFjBO88LgHrjr9AaqMXJqK6kykoq7PIb65+26hc3WzZ50rSbc5xkk4z+NQUUV9MlZWR4Ld9QooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD2Xw/qS6roltc798uwJLnAO8cNkDpnr9CK068p8H62uj6qY5ji2utqOcgBDn5WJPYZOeehz2r1avAxVH2VS3R7Hs4er7SHmFFFFcxuFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFef/ABD1JXmttNjfPl/vZVGCATwvuDjdx6MK7HWdVh0bTJbyUbtuAkYYAux6Afz+gJrxqeaS5uJJ5m3SyuXdsYySck16OAo80vaPZHFjKto8i6kdFFFeueYFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFegeC/E8bQxaRettkX5beVjw47Ic9D2HbGB1xnz+isq1GNWPLI0pVXTlzI94orgfD3joRxx2mrliFBAuuWPsGAGT35+mR1Nd4jpLGskbq6MAyspyCD0INeFVozpO0kevTqxqK8R1FFFYmoUUUUAFFFFABRRRQAUUUUAFQ3V1BZW0lzcyLHDGMszdv8+lVtV1mx0a3Et5Lt3Z2IoyzkDOAP6njkc15h4g8SXWvzIHXybZOUgDZGe5J4yf5D8c9WHwsqzvsu5z1sRGmvMb4k119e1HzgrR28Y2RRk9vU9sn29AOcZrHoor3IQUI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" alt="本人写真"/></div>
+
+  <div class="at form-frame" style="left:50.05pt;top:80.76pt;width:382.74pt;height:62.65pt;"></div>
+  <div class="line v" style="left:113.55pt;top:82.44pt;height:60.17pt;"></div>
+  <div class="line v" style="left:385.4pt;top:82.44pt;height:60.17pt;"></div>
+  <div class="line dotted-h" style="left:51.72pt;top:94.6pt;width:333.68pt;height:0;"></div>
+  <div class="at label" style="left:53pt;top:83pt;width:58pt;height:13pt;">ふりがな</div>
+  <div class="at label" style="left:53pt;top:105pt;width:58pt;height:36pt;display:flex;align-items:center;justify-content:center;">氏名</div>
+  <div class="value furi" style="left:116pt;top:83pt;width:265pt;height:12pt;line-height:1.15;">やまだ　たろう</div>
+  <div class="value field-name" style="left:116pt;top:99pt;width:266pt;max-height:41pt;">山田　太郎</div>
+  <div class="at center" style="left:388pt;top:82pt;width:42pt;font-size:10pt;line-height:1.52;">※<br>男<br>・<br>女</div>
+
+  <div class="at form-frame" style="left:50.05pt;top:142.59pt;width:382.74pt;height:39.72pt;"></div>
+  <div class="line v" style="left:113.55pt;top:143.4pt;height:38.05pt;"></div>
+  <div class="line v" style="left:291.17pt;top:143.4pt;height:38.05pt;"></div>
+  <div class="line v" style="left:328.87pt;top:143.4pt;height:38.05pt;"></div>
+  <div class="at label" style="left:51pt;top:144pt;width:62pt;height:36pt;display:flex;align-items:center;justify-content:center;">生 年 月 日</div>
+  <div class="value" style="left:117pt;top:146pt;width:171pt;height:18pt;white-space:nowrap;">平成10年4月15日</div>
+  <div class="at center small" style="left:205pt;top:166pt;width:82pt;">（満 28 歳）</div>
+  <div class="at label" style="left:297pt;top:148pt;width:28pt;height:29pt;">国<br>籍</div>
+  <div class="value small" style="left:331pt;top:153pt;width:98pt;max-height:26pt;"></div>
+  <div class="at" style="left:334pt;top:145pt;font-size:6.4pt;">（留学生のみ記入）</div>
+
+  <div class="at form-frame" style="left:50.05pt;top:181.01pt;width:497.85pt;height:85.25pt;"></div>
+  <div class="line v" style="left:113.55pt;top:182.6pt;height:82.77pt;"></div>
+  <div class="line v" style="left:431.59pt;top:182.6pt;height:82.77pt;"></div>
+  <div class="line dotted-h" style="left:51.72pt;top:199pt;width:380pt;height:0;"></div>
+  <div class="at label" style="left:52pt;top:185pt;width:60pt;height:13pt;">ふりがな</div>
+  <div class="at label" style="left:52pt;top:204pt;width:60pt;height:60pt;display:flex;align-items:center;justify-content:center;">現 住 所</div>
+  <div class="value furi" style="left:117pt;top:184pt;width:311pt;height:13pt;"></div>
+  <div class="value" style="left:117pt;top:202pt;width:309pt;max-height:58pt;line-height:1.5;">〒150-0001<br/>東京都渋谷区神宮前1-2-3</div>
+  <div class="at small" style="left:435pt;top:184pt;">電話</div>
+  <div class="value" style="left:435pt;top:207pt;width:108pt;max-height:50pt;"></div>
+
+  <div class="at form-frame" style="left:50.05pt;top:265.36pt;width:497.85pt;height:22.81pt;"></div>
+  <div class="line v" style="left:113.55pt;top:266.2pt;height:21.2pt;"></div>
+  <div class="line v" style="left:328.87pt;top:266.2pt;height:21.2pt;"></div>
+  <div class="line v" style="left:431.59pt;top:266.2pt;height:21.2pt;"></div>
+  <div class="at label-small" style="left:52pt;top:273pt;">E-mailアドレス</div>
+  <div class="value compact email-plain" style="left:116pt;top:270pt;width:209pt;max-height:15pt;">taro@example.com</div>
+  <div class="at center label-small" style="left:334pt;top:272pt;width:92pt;">携帯電話</div>
+  <div class="value compact center" style="left:434pt;top:271pt;width:110pt;max-height:15pt;">090-1234-5678</div>
+
+  <div class="at form-frame" style="left:50.05pt;top:287.33pt;width:497.85pt;height:93.97pt;"></div>
+  <div class="line v" style="left:113.55pt;top:288.17pt;height:92.3pt;"></div>
+  <div class="line v" style="left:431.59pt;top:288.17pt;height:92.3pt;"></div>
+  <div class="line dotted-h" style="left:51.72pt;top:305pt;width:380pt;height:0;"></div>
+  <div class="at label" style="left:52pt;top:289pt;width:60pt;height:14pt;">ふりがな</div>
+  <div class="at label" style="left:52pt;top:313pt;width:60pt;height:63pt;display:flex;align-items:center;justify-content:center;">休暇中の<br>連絡先</div>
+  <div class="at muted" style="left:170pt;top:306pt;width:256pt;white-space:nowrap;">（現住所以外で休暇中に連絡を希望する場合にのみ記入）</div>
+  <div class="value furi" style="left:116pt;top:291pt;width:310pt;max-height:12pt;"></div>
+  <div class="value" style="left:116pt;top:325pt;width:308pt;max-height:49pt;"></div>
+  <div class="at small" style="left:434pt;top:291pt;">電話</div>
+  <div class="value compact" style="left:434pt;top:324pt;width:108pt;max-height:45pt;"></div>
+
+  <table class="history-table" aria-label="学歴・職歴"><colgroup><col style="width:62pt"><col style="width:28pt"><col></colgroup>
+    <thead><tr><th>年</th><th>月</th><th>学 歴・職 歴（各別にまとめて書く）</th></tr></thead>
+    <tbody><tr class="marker"><td class="y"></td><td class="m"></td><td class="detail">学　歴</td></tr><tr><td class="y">2025</td><td class="m">3</td><td class="detail">東京都立高校　卒業</td></tr><tr><td class="y">2025</td><td class="m">4</td><td class="detail">東京テクニカルカレッジ　情報処理科　入学</td></tr><tr><td class="y">2027</td><td class="m">3</td><td class="detail">東京テクニカルカレッジ　情報処理科　卒業見込み</td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr class="marker"><td class="y"></td><td class="m"></td><td class="detail">職　歴</td></tr><tr><td class="y"></td><td class="m"></td><td class="detail">な　し</td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr class="marker"><td class="y"></td><td class="m"></td><td class="detail">賞　罰</td></tr><tr class="tail"><td class="y"></td><td class="m"></td><td class="detail">以上</td></tr></tbody>
+  </table>
+</section>
+
+<section class="paper" id="cv-page-2" aria-label="履歴書 2ページ">
+  <div class="at form-frame" style="left:50.05pt;top:64.68pt;width:497.85pt;height:711.7pt;"></div>
+  <div class="line v" style="left:105.86pt;top:66.36pt;height:708.35pt;"></div>
+  <div class="line h" style="left:51.7pt;top:212.1pt;width:494.9pt;"></div>
+  <div class="line h" style="left:51.7pt;top:359pt;width:494.9pt;"></div>
+  <div class="line h" style="left:51.7pt;top:530.35pt;width:494.9pt;"></div>
+  <div class="value free-text prose" style="left:111pt;top:70pt;width:426pt;max-height:136pt;">【志望動機】<br/>貴社のエンジニア職に貢献したいと考えています。</div>
+  <div class="at label" style="left:51pt;top:258pt;width:52pt;height:70pt;display:flex;align-items:center;justify-content:center;">自己<br>PR</div>
+  <div class="value free-text prose" style="left:110pt;top:218pt;width:429pt;max-height:134pt;">大学でJavaとSpring Bootを学び、チーム開発で丁寧なコミュニケーションを心がけています。大学でJavaとSpring Bootを学び、チーム開発で丁寧なコミュニケーションを心がけています。大学でJavaとSpring Bootを学び、チーム開発で丁寧なコミュニケーションを心がけています。</div>
+  <div class="at label" style="left:50pt;top:412pt;width:54pt;height:64pt;display:flex;align-items:center;justify-content:center;">免許<br>・<br>資格</div>
+  <table class="license-table" aria-label="免許・資格"><colgroup><col style="width:64.6pt"><col style="width:40pt"><col></colgroup>
+    <thead><tr><th>年</th><th>月</th><th>免許・資格（取得順に記入）</th></tr></thead>
+    <tbody><tr><td class="y">2024</td><td class="m">8</td><td class="detail">普通自動車第一種運転免許</td></tr><tr><td class="y">2025</td><td class="m">4</td><td class="detail">基本情報技術者試験</td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr><tr><td class="y"></td><td class="m"></td><td class="detail"></td></tr></tbody>
+  </table>
+  <div class="line v" style="left:298.49pt;top:531.2pt;height:243.5pt;"></div>
+  <div class="line v" style="left:355.75pt;top:531.2pt;height:243.5pt;"></div>
+  <div class="line h" style="left:51.7pt;top:579.3pt;width:247.6pt;"></div>
+  <div class="line h" style="left:51.7pt;top:628.3pt;width:494.9pt;"></div>
+  <div class="at label" style="left:51pt;top:541pt;width:52pt;height:35pt;">得意<br>科目</div>
+  <div class="at label" style="left:51pt;top:587pt;width:52pt;height:38pt;">健康<br>状態</div>
+  <div class="at label" style="left:51pt;top:667pt;width:52pt;height:69pt;">課外<br>活動<br>・<br>他</div>
+  <div class="at label" style="left:302pt;top:558pt;width:51pt;height:57pt;">趣味<br>・<br>特技</div>
+  <div class="at label" style="left:302pt;top:677pt;width:51pt;height:67pt;">愛好する<br>スポーツ</div>
+  <div class="line h" style="left:106.7pt;top:554.83pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:603.79pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:652.78pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:677.26pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:701.74pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:726.22pt;width:191.8pt;"></div>
+  <div class="line h" style="left:106.7pt;top:750.7pt;width:191.8pt;"></div>
+  <div class="line h" style="left:356.6pt;top:554.83pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:579.31pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:603.79pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:652.78pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:677.26pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:701.74pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:726.22pt;width:187.9pt;"></div>
+  <div class="line h" style="left:356.6pt;top:750.7pt;width:187.9pt;"></div>
+  <div class="value compact" style="left:110pt;top:536pt;width:184pt;max-height:39pt;"></div>
+  <div class="value compact" style="left:110pt;top:583pt;width:184pt;max-height:40pt;"></div>
+  <div class="value compact" style="left:110pt;top:633pt;width:184pt;max-height:139pt;"></div>
+  <div class="value compact" style="left:360pt;top:535pt;width:180pt;max-height:89pt;">読書・ウォーキング</div>
+  <div class="value compact" style="left:360pt;top:633pt;width:180pt;max-height:139pt;"></div>
+</section>
+</body>
+</html>

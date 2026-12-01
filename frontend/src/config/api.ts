@@ -29,7 +29,6 @@ function readViteEnv(key: 'VITE_CORE_API_URL' | 'VITE_LEGACY_API_URL'): string |
   return String(env[key] ?? '');
 }
 
-// Explicit configuration takes precedence over environment defaults.
 function resolveCoreApiUrl(): string {
   const configured = readViteEnv('VITE_CORE_API_URL');
   if (configured !== undefined) {

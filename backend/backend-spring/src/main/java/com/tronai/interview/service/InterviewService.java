@@ -14,6 +14,7 @@ import com.tronai.career.profile.CandidateProfileEntity;
 import com.tronai.career.profile.CandidateProfileService;
 import com.tronai.interview.*;
 import com.tronai.interview.dto.*;
+import com.tronai.interview.engine.InterviewDifficultyMode;
 import com.tronai.interview.engine.InterviewTurnAction;
 import com.tronai.interview.engine.InterviewTurnDecision;
 import com.tronai.interview.engine.InterviewTurnEngine;
@@ -31,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
@@ -43,7 +45,6 @@ import java.util.*;
 public class InterviewService {
 
     private static final Logger log = LoggerFactory.getLogger(InterviewService.class);
-    private static final int MAX_QUESTION_COUNT = 15;
 
     private final InterviewSessionManager sessionManager;
     private final InterviewQuestionGenerator questionGenerator;
@@ -61,6 +62,8 @@ public class InterviewService {
     private final ObjectMapper objectMapper;
     private final InterviewReportService interviewReportService;
     private final GotenbergPdfClient gotenbergPdfClient;
+    private final com.tronai.usage.UsagePolicyService usagePolicyService;
+    private final com.tronai.interview.InterviewProperties interviewProperties;
 
     private static final String FOLLOW_UP_CARD_JA = "次の質問は、回答後に下の文字起こしへ追加されます。";
     private static final String FOLLOW_UP_CARD_EN = "The next question will appear in the transcript below after your answer.";
@@ -82,7 +85,9 @@ public class InterviewService {
                             CandidateProfileService candidateProfileService,
                             ObjectMapper objectMapper,
                             InterviewReportService interviewReportService,
-                            GotenbergPdfClient gotenbergPdfClient) {
+                            GotenbergPdfClient gotenbergPdfClient,
+                            com.tronai.usage.UsagePolicyService usagePolicyService,
+                            com.tronai.interview.InterviewProperties interviewProperties) {
         this.sessionManager = sessionManager;
         this.questionGenerator = questionGenerator;
         this.turnEngine = turnEngine;
@@ -99,6 +104,8 @@ public class InterviewService {
         this.objectMapper = objectMapper;
         this.interviewReportService = interviewReportService;
         this.gotenbergPdfClient = gotenbergPdfClient;
+        this.usagePolicyService = usagePolicyService;
+        this.interviewProperties = interviewProperties;
     }
 
     /**
@@ -111,19 +118,36 @@ public class InterviewService {
             config = new InterviewConfigDto();
         }
 
-        int questionCount = config.getQuestionCount() != null ? config.getQuestionCount() : 5;
-        questionCount = Math.max(1, Math.min(MAX_QUESTION_COUNT, questionCount));
+        int maxQuestions = Math.max(1, interviewProperties.getMaxQuestions());
+        int questionCount = config.getQuestionCount() != null
+                ? config.getQuestionCount()
+                : Math.min(interviewProperties.getDefaultQuestions(), maxQuestions);
+        questionCount = Math.max(1, Math.min(maxQuestions, questionCount));
         config.setQuestionCount(questionCount);
 
+        // Interview Practice officially supports English and Japanese only (LV-04).
         com.tronai.language.ExperienceLanguage selectedLanguage =
-                com.tronai.language.ExperienceLanguage.parseOrDefault(config.getLanguage(), com.tronai.language.ExperienceLanguage.JA);
+                com.tronai.language.ExperienceLanguage.parse(config.getLanguage());
+        if (selectedLanguage == null) {
+            selectedLanguage = com.tronai.language.ExperienceLanguage.JA;
+        }
+        if (selectedLanguage != com.tronai.language.ExperienceLanguage.JA
+                && selectedLanguage != com.tronai.language.ExperienceLanguage.EN) {
+            throw new InterviewException(HttpStatus.BAD_REQUEST,
+                    "Interview Practice supports English and Japanese only");
+        }
         config.setLanguage(selectedLanguage.code());
         if (config.getType() == null || config.getType().isBlank()) {
             config.setType("technical");
         }
-        if (config.getDifficulty() == null || config.getDifficulty().isBlank()) {
-            config.setDifficulty("intermediate");
+        // Three official difficulty modes; legacy aliases are canonicalized for storage.
+        InterviewDifficultyMode difficultyMode;
+        try {
+            difficultyMode = InterviewDifficultyMode.parse(config.getDifficulty());
+        } catch (IllegalArgumentException ex) {
+            throw new InterviewException(HttpStatus.BAD_REQUEST, ex.getMessage());
         }
+        config.setDifficulty(difficultyMode.name());
         if (config.getMode() == null || config.getMode().isBlank()) {
             config.setMode("manual");
         }
@@ -138,6 +162,11 @@ public class InterviewService {
 
         // Resolve or create user for interview ownership
         User user = resolveCurrentUser();
+
+        // LV-07: server-enforced daily interview quota (3 sessions/day by default).
+        // Runs in the same transaction, so a failed start rolls the reservation back.
+        com.tronai.usage.UsagePolicyService.QuotaSnapshot quota =
+                usagePolicyService.consumeInterviewSession(user.getId());
 
         // Hydrate company-specific interview context from Career Center analysis (owned by user)
         applyCompanyAnalysisContext(user.getId(), config);
@@ -228,10 +257,10 @@ public class InterviewService {
                 .build();
         interviewMessageRepository.save(msgEntity);
 
-        log.info("Started interview session [{}] in MySQL with {} questions, aiProfile={}, model={}, user={}",
-                interviewId, questionCount, profile.name(), modelProfile.getId(), user.getEmail());
+        log.info("Started interview session [{}] in MySQL with {} questions, aiProfile={}, model={}, userId={}",
+                interviewId, questionCount, profile.name(), modelProfile.getId(), user.getId());
 
-        return new InterviewStartResponse(
+        InterviewStartResponse response = new InterviewStartResponse(
                 interviewId,
                 config,
                 questions,
@@ -240,6 +269,10 @@ public class InterviewService {
                 profile.name(),
                 true
         );
+        response.setDailyLimit(quota.limit());
+        response.setRemainingSessions(quota.remaining());
+        response.setQuotaResetAt(quota.resetAt());
+        return response;
     }
 
     /**
@@ -269,6 +302,10 @@ public class InterviewService {
             // Guard: Empty answer text
             if (answerText == null || answerText.trim().isEmpty()) {
                 throw new InterviewException(HttpStatus.UNPROCESSABLE_ENTITY, "Answer text cannot be empty");
+            }
+            if (answerText.trim().length() > Math.max(100, interviewProperties.getMaxAnswerChars())) {
+                throw new InterviewException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Answer is too long (max " + interviewProperties.getMaxAnswerChars() + " characters)");
             }
 
             // Fetch DB session entity for optimistic locking and ownership enforcement
@@ -310,6 +347,12 @@ public class InterviewService {
 
             int nextIndex = session.getCurrentQuestionIndex() + 1;
             InterviewTurnDecision decision = turnEngine.decide(session, cleanAnswer);
+            // Configurable wall-clock limit: close gracefully instead of rejecting the turn.
+            boolean durationExceeded = Duration.between(session.getStartedAt(), Instant.now()).toMinutes()
+                    >= Math.max(1, interviewProperties.getMaxDurationMinutes());
+            if (durationExceeded) {
+                decision.setNextAction(InterviewTurnAction.CLOSE);
+            }
             boolean isFinished = decision.getNextAction() == InterviewTurnAction.CLOSE
                     || nextIndex >= session.getQuestionCount();
 
@@ -618,6 +661,8 @@ public class InterviewService {
                     .weakPointsJson(serializeJson(result.getWeakPoints()))
                     .feedback(result.getAiOverallFeedback())
                     .starJson(serializeJson(result.getStarSuggestion()))
+                    .suggestionsJson(serializeJson(result.getImprovementSuggestions()))
+                    .examplesJson(serializeJson(result.getImprovedAnswerExamples()))
                     .createdAt(Instant.now())
                     .build();
 
@@ -651,6 +696,14 @@ public class InterviewService {
             dto.setWeakPoints(objectMapper.readValue(entity.getWeakPointsJson(), objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)));
             if (entity.getStarJson() != null && !entity.getStarJson().isBlank()) {
                 dto.setStarSuggestion(objectMapper.readValue(entity.getStarJson(), StarSuggestionDto.class));
+            }
+            if (entity.getSuggestionsJson() != null && !entity.getSuggestionsJson().isBlank()) {
+                dto.setImprovementSuggestions(objectMapper.readValue(entity.getSuggestionsJson(),
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)));
+            }
+            if (entity.getExamplesJson() != null && !entity.getExamplesJson().isBlank()) {
+                dto.setImprovedAnswerExamples(objectMapper.readValue(entity.getExamplesJson(),
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)));
             }
         } catch (Exception e) {
             // keep defaults
@@ -736,41 +789,49 @@ public class InterviewService {
         return t.length() <= max ? t : t.substring(0, max) + "…";
     }
 
+    /**
+     * Interview Practice requires a signed-in, active account (LV-07).
+     * Guest ownership is never synthesized: it would bypass quotas and data isolation.
+     */
     private User resolveCurrentUser() {
         Optional<UserPrincipal> current = SecurityUtils.getCurrentUser();
-        if (current.isPresent()) {
-            UserPrincipal principal = current.get();
-            if (principal.getId() != null) {
-                Optional<User> byId = userRepository.findById(principal.getId());
-                if (byId.isPresent()) {
-                    return byId.get();
-                }
-            }
-            if (principal.getEmail() != null) {
-                Optional<User> byEmail = userRepository.findByEmailIgnoreCase(principal.getEmail());
-                if (byEmail.isPresent()) {
-                    return byEmail.get();
-                }
-            }
-            return userRepository.save(User.builder()
-                    .email(principal.getEmail() != null ? principal.getEmail() : "user@tron.ai")
-                    .displayName(principal.getDisplayName() != null ? principal.getDisplayName() : "User")
-                    .role(principal.getRole() != null ? principal.getRole() : "USER")
-                    .enabled(true)
-                    .createdAt(Instant.now())
-                    .updatedAt(Instant.now())
-                    .build());
+        if (current.isEmpty()) {
+            throw new InterviewException(HttpStatus.UNAUTHORIZED, "Sign in to start an interview");
         }
-        // Guest / default user
-        return userRepository.findByEmailIgnoreCase("guest@tron.ai")
-                .orElseGet(() -> userRepository.save(User.builder()
-                        .email("guest@tron.ai")
-                        .displayName("Guest User")
-                        .role("GUEST")
-                        .enabled(true)
-                        .createdAt(Instant.now())
-                        .updatedAt(Instant.now())
-                        .build()));
+        UserPrincipal principal = current.get();
+        User user = null;
+        if (principal.getId() != null) {
+            user = userRepository.findById(principal.getId()).orElse(null);
+        }
+        if (user == null && principal.getEmail() != null) {
+            user = userRepository.findByEmailIgnoreCase(principal.getEmail()).orElse(null);
+        }
+        if (user == null) {
+            throw new InterviewException(HttpStatus.UNAUTHORIZED, "Sign in to start an interview");
+        }
+        if (!user.isEnabled() || user.getSuspendedAt() != null) {
+            throw new InterviewException(HttpStatus.FORBIDDEN, "Account is disabled");
+        }
+        return user;
+    }
+
+    /** Server-authoritative remaining-session counter for the dashboard (LV-07). */
+    @Transactional(readOnly = true)
+    public com.tronai.usage.UsagePolicyService.QuotaSnapshot interviewQuota(Long userId) {
+        return usagePolicyService.interviewSnapshot(userId);
+    }
+
+    /**
+     * Loads an unfinished session for resume. MySQL is authoritative; the in-memory
+     * engine state is rebuilt from persisted messages when the process restarted.
+     */
+    @Transactional(readOnly = true)
+    public InterviewDetailDto resumeUserInterview(Long userId, String interviewId) {
+        InterviewDetailDto detail = getUserInterviewDetail(userId, interviewId);
+        if (detail.isFinished()) {
+            throw new InterviewException(HttpStatus.CONFLICT, "This interview has already ended");
+        }
+        return detail;
     }
 
     private String serializeJson(Object obj) {

@@ -1,0 +1,417 @@
+{
+  "generated_at": "2026-12-01T09:53:50.874360+00:00",
+  "scenario_set": "main",
+  "registration": {
+    "status": 200,
+    "latency_ms": 142,
+    "keys": [
+      "accessToken",
+      "expiresIn",
+      "tokenType",
+      "user"
+    ],
+    "error": null
+  },
+  "scenarios": [
+    {
+      "label": "friendly_en",
+      "difficulty": "FRIENDLY",
+      "language": "english",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 670,
+          "finished": null,
+          "next_question": "That sounds like a great accomplishment! What motivated you to take on that migration, and what did you enjoy most about the process?",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 687,
+          "finished": null,
+          "next_question": "That\u2019s a great example of spotting a gap and taking quick action\u2014adding a two\u2011minute smoke test and cutting regressions is impressive. I\u2019m curious, what did you enjoy most about introducing that smoke test and seeing the",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 797,
+          "finished": null,
+          "next_question": "That\u2019s a fantastic way to bring clarity when opinions differ\u2014writing a concise decision record really helped the team align quickly. I\u2019m curious, how did that decision record shape the way you and your team approached AP",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 849,
+          "finished": null,
+          "next_question": "I\u2019m really impressed by how you turned a weakness into a strength\u2014that takes courage and dedication. It\u2019s great to hear you\u2019re now comfortable presenting without notes. Could you share what you consider one of your bigge",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 3940,
+          "finished": null,
+          "next_question": "Thank you for sharing that\u2014it's clear you\u2019re excited about working on distributed systems that directly help customers, and that enthusiasm is exactly what we love to see. We appreciate you taking the time to talk with u",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "That sounds like a great accomplishment! What motivated you to take on that migration, and what did you enjoy most about the process?",
+        "That\u2019s a great example of spotting a gap and taking quick action\u2014adding a two\u2011minute smoke test and cutting regressions is impressive. I\u2019m curious, what did you enjoy most about introducing that smoke test and seeing the",
+        "That\u2019s a fantastic way to bring clarity when opinions differ\u2014writing a concise decision record really helped the team align quickly. I\u2019m curious, how did that decision record shape the way you and your team approached AP",
+        "I\u2019m really impressed by how you turned a weakness into a strength\u2014that takes courage and dedication. It\u2019s great to hear you\u2019re now comfortable presenting without notes. Could you share what you consider one of your bigge",
+        "Thank you for sharing that\u2014it's clear you\u2019re excited about working on distributed systems that directly help customers, and that enthusiasm is exactly what we love to see. We appreciate you taking the time to talk with u"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 70,
+        "quota_remaining": 2,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "cdf95dfb-0371-4fcf-9618-f00745404f8e",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 42,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 62,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 93,
+        "communicationScore": 89,
+        "technicalScore": 95,
+        "confidenceScore": 90,
+        "suggestions_count": 3,
+        "examples_count": 1,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 362,
+        "bytes": 168532,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 52,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    },
+    {
+      "label": "professional_ja",
+      "difficulty": "PROFESSIONAL",
+      "language": "japanese",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 1627,
+          "finished": null,
+          "next_question": "\u3054\u7d4c\u9a13\u306e\u8a73\u7d30\u3001\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u5206\u5272\u4f5c\u696d\u3067\u76f4\u9762\u3055\u308c\u305f\u8ab2\u984c\u3084\u3001\u3069\u306e\u3088\u3046\u306b\u89e3\u6c7a\u3055\u308c\u305f\u304b\u3082\u3046\u5c11\u3057\u304a\u805e\u304b\u305b\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 1958,
+          "finished": null,
+          "next_question": "\u5177\u4f53\u7684\u306a\u6539\u5584\u7b56\u3092\u3054\u5171\u6709\u3044\u305f\u3060\u304d\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u30b9\u30e2\u30fc\u30af\u30c6\u30b9\u30c8\u3092\u5fc5\u9808\u5316\u3055\u308c\u305f\u3068\u306e\u3053\u3068\u3067\u3059\u304c\u3001\u30c6\u30b9\u30c8\u30b1\u30fc\u30b9\u306f\u3069\u306e\u3088\u3046\u306b\u9078\u5b9a\u3055\u308c\u3001\u5b9f\u88c5\u306f\u3069\u306e\u3088\u3046\u306b\u884c\u308f\u308c\u307e\u3057\u305f\u304b\uff1f\u307e\u305f\u3001\u30c6\u30b9\u30c8\u306e\u81ea\u52d5\u5316\u3084CI/CD\u30d1\u30a4\u30d7\u30e9\u30a4\u30f3\u3078\u306e\u7d44\u307f\u8fbc\u307f\u306f\u3069\u306e\u3088\u3046\u306b\u9032\u3081\u3089\u308c\u305f\u306e\u3067\u3057\u3087\u3046\u304b\u3002",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 2023,
+          "finished": null,
+          "next_question": "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u8a2d\u8a08\u4e0a\u306e\u5408\u610f\u5f62\u6210\u306b\u3064\u3044\u3066\u306f\u8208\u5473\u6df1\u3044\u3067\u3059\u306d\u3002\u3067\u306f\u3001\u30c1\u30fc\u30e0\u5185\u3067\u610f\u898b\u304c\u5206\u304b\u308c\u305f\u969b\u306b\u3001\u3069\u306e\u3088\u3046\u306b\u5408\u610f\u3092\u5f97\u308b\u30d7\u30ed\u30bb\u30b9\u3092\u9032\u3081\u3089\u308c\u305f\u306e\u304b\u3001\u5177\u4f53\u7684\u306a\u30b9\u30c6\u30c3\u30d7\u3084\u3054\u81ea\u8eab\u306e\u5f79\u5272\u306b\u3064\u3044\u3066\u3082\u3046\u5c11\u3057\u8a73\u3057\u304f\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 2361,
+          "finished": null,
+          "next_question": "\u30d7\u30ec\u30bc\u30f3\u30c6\u30fc\u30b7\u30e7\u30f3\u3078\u306e\u82e6\u624b\u610f\u8b58\u3092\u514b\u670d\u3059\u308b\u305f\u3081\u306b\u3001\u9031\u6b21\u306e\u30c7\u30e2\u306b\u7a4d\u6975\u7684\u306b\u53c2\u52a0\u3055\u308c\u3066\u3044\u308b\u3068\u306e\u3053\u3068\u3001\u7d20\u6674\u3089\u3057\u3044\u53d6\u308a\u7d44\u307f\u3067\u3059\u306d\u3002\u5b9f\u969b\u306b\u30a8\u30f3\u30b8\u30cb\u30a2\u5168\u4f53\u306e\u524d\u3067\u767a\u8868\u3055\u308c\u305f\u7d4c\u9a13\u306b\u3064\u3044\u3066\u3001\u3082\u3046\u5c11\u3057\u5177\u4f53\u7684\u306b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 58372,
+          "finished": null,
+          "next_question": "TRON AI Labs\u3067\u306e\u9762\u63a5\u306b\u3054\u53c2\u52a0\u3044\u305f\u3060\u304d\u3001\u8aa0\u306b\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002\u3054\u81ea\u8eab\u306e\u7d4c\u9a13\u3084\u5fd7\u671b\u52d5\u6a5f\u3092\u8a73\u3057\u304f\u304a\u8a71\u3057\u3044\u305f\u3060\u304d\u3001\u611f\u8b1d\u7533\u3057\u4e0a\u3052\u307e\u3059\u3002\u9762\u63a5\u5b98\u4e00\u540c\u3067\u3054\u56de\u7b54\u3092\u7cbe\u67fb\u3057\u3001\u7d50\u679c\u3092\u3054\u9023\u7d61\u3044\u305f\u3057\u307e\u3059\u306e\u3067\u3001\u4eca\u5f8c\u3068\u3082\u3088\u308d\u3057\u304f\u304a\u9858\u3044\u3044\u305f\u3057\u307e\u3059\u3002",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "\u3054\u7d4c\u9a13\u306e\u8a73\u7d30\u3001\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u5206\u5272\u4f5c\u696d\u3067\u76f4\u9762\u3055\u308c\u305f\u8ab2\u984c\u3084\u3001\u3069\u306e\u3088\u3046\u306b\u89e3\u6c7a\u3055\u308c\u305f\u304b\u3082\u3046\u5c11\u3057\u304a\u805e\u304b\u305b\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u5177\u4f53\u7684\u306a\u6539\u5584\u7b56\u3092\u3054\u5171\u6709\u3044\u305f\u3060\u304d\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u30b9\u30e2\u30fc\u30af\u30c6\u30b9\u30c8\u3092\u5fc5\u9808\u5316\u3055\u308c\u305f\u3068\u306e\u3053\u3068\u3067\u3059\u304c\u3001\u30c6\u30b9\u30c8\u30b1\u30fc\u30b9\u306f\u3069\u306e\u3088\u3046\u306b\u9078\u5b9a\u3055\u308c\u3001\u5b9f\u88c5\u306f\u3069\u306e\u3088\u3046\u306b\u884c\u308f\u308c\u307e\u3057\u305f\u304b\uff1f\u307e\u305f\u3001\u30c6\u30b9\u30c8\u306e\u81ea\u52d5\u5316\u3084CI/CD\u30d1\u30a4\u30d7\u30e9\u30a4\u30f3\u3078\u306e\u7d44\u307f\u8fbc\u307f\u306f\u3069\u306e\u3088\u3046\u306b\u9032\u3081\u3089\u308c\u305f\u306e\u3067\u3057\u3087\u3046\u304b\u3002",
+        "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u8a2d\u8a08\u4e0a\u306e\u5408\u610f\u5f62\u6210\u306b\u3064\u3044\u3066\u306f\u8208\u5473\u6df1\u3044\u3067\u3059\u306d\u3002\u3067\u306f\u3001\u30c1\u30fc\u30e0\u5185\u3067\u610f\u898b\u304c\u5206\u304b\u308c\u305f\u969b\u306b\u3001\u3069\u306e\u3088\u3046\u306b\u5408\u610f\u3092\u5f97\u308b\u30d7\u30ed\u30bb\u30b9\u3092\u9032\u3081\u3089\u308c\u305f\u306e\u304b\u3001\u5177\u4f53\u7684\u306a\u30b9\u30c6\u30c3\u30d7\u3084\u3054\u81ea\u8eab\u306e\u5f79\u5272\u306b\u3064\u3044\u3066\u3082\u3046\u5c11\u3057\u8a73\u3057\u304f\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "\u30d7\u30ec\u30bc\u30f3\u30c6\u30fc\u30b7\u30e7\u30f3\u3078\u306e\u82e6\u624b\u610f\u8b58\u3092\u514b\u670d\u3059\u308b\u305f\u3081\u306b\u3001\u9031\u6b21\u306e\u30c7\u30e2\u306b\u7a4d\u6975\u7684\u306b\u53c2\u52a0\u3055\u308c\u3066\u3044\u308b\u3068\u306e\u3053\u3068\u3001\u7d20\u6674\u3089\u3057\u3044\u53d6\u308a\u7d44\u307f\u3067\u3059\u306d\u3002\u5b9f\u969b\u306b\u30a8\u30f3\u30b8\u30cb\u30a2\u5168\u4f53\u306e\u524d\u3067\u767a\u8868\u3055\u308c\u305f\u7d4c\u9a13\u306b\u3064\u3044\u3066\u3001\u3082\u3046\u5c11\u3057\u5177\u4f53\u7684\u306b\u6559\u3048\u3066\u3044\u305f\u3060\u3051\u307e\u3059\u304b\uff1f",
+        "TRON AI Labs\u3067\u306e\u9762\u63a5\u306b\u3054\u53c2\u52a0\u3044\u305f\u3060\u304d\u3001\u8aa0\u306b\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3057\u305f\u3002\u3054\u81ea\u8eab\u306e\u7d4c\u9a13\u3084\u5fd7\u671b\u52d5\u6a5f\u3092\u8a73\u3057\u304f\u304a\u8a71\u3057\u3044\u305f\u3060\u304d\u3001\u611f\u8b1d\u7533\u3057\u4e0a\u3052\u307e\u3059\u3002\u9762\u63a5\u5b98\u4e00\u540c\u3067\u3054\u56de\u7b54\u3092\u7cbe\u67fb\u3057\u3001\u7d50\u679c\u3092\u3054\u9023\u7d61\u3044\u305f\u3057\u307e\u3059\u306e\u3067\u3001\u4eca\u5f8c\u3068\u3082\u3088\u308d\u3057\u304f\u304a\u9858\u3044\u3044\u305f\u3057\u307e\u3059\u3002"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 61,
+        "quota_remaining": 1,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "711cadcf-5c78-4fa8-b3d0-47d5debd8bf8",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 55,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 51,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 76,
+        "communicationScore": 74,
+        "technicalScore": 79,
+        "confidenceScore": 72,
+        "suggestions_count": 3,
+        "examples_count": 2,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 299,
+        "bytes": 214792,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 53,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    },
+    {
+      "label": "boss_battle_en",
+      "difficulty": "BOSS_BATTLE",
+      "language": "english",
+      "answers": [
+        {
+          "index": 0,
+          "status": 200,
+          "latency_ms": 4155,
+          "finished": null,
+          "next_question": "Thanks for that overview. I'd like to drill into the database migration plan you owned\u2014what specific strategies did you use to ensure data consistency and minimize downtime during the cutover?",
+          "ai_unavailable": false
+        },
+        {
+          "index": 1,
+          "status": 200,
+          "latency_ms": 3413,
+          "finished": null,
+          "next_question": "I appreciate the detail on improving hotfix processes, but let's refocus on the database migration plan you mentioned earlier. Specifically, what techniques did you employ to maintain data integrity and reduce downtime d",
+          "ai_unavailable": false
+        },
+        {
+          "index": 2,
+          "status": 200,
+          "latency_ms": 2608,
+          "finished": null,
+          "next_question": "I notice you're describing a team decision-making process around API contracts, but I'm still focused on understanding the technical execution of your database migration\u2014specifically, the cutover phase. Can you walk me t",
+          "ai_unavailable": false
+        },
+        {
+          "index": 3,
+          "status": 200,
+          "latency_ms": 2566,
+          "finished": null,
+          "next_question": "I appreciate your willingness to share personal growth, but I'm still focused on understanding the technical execution of your database migration\u2014specifically the cutover phase. Can you describe the actual migration step",
+          "ai_unavailable": false
+        },
+        {
+          "index": 4,
+          "status": 200,
+          "latency_ms": 15284,
+          "finished": null,
+          "next_question": "Thank you for sharing your motivation for this role. Unfortunately, we weren't able to get into the technical depth I was hoping to explore regarding your database migration experience. I appreciate your time today\u2014we'll",
+          "ai_unavailable": false
+        }
+      ],
+      "questions": [
+        null,
+        "Thanks for that overview. I'd like to drill into the database migration plan you owned\u2014what specific strategies did you use to ensure data consistency and minimize downtime during the cutover?",
+        "I appreciate the detail on improving hotfix processes, but let's refocus on the database migration plan you mentioned earlier. Specifically, what techniques did you employ to maintain data integrity and reduce downtime d",
+        "I notice you're describing a team decision-making process around API contracts, but I'm still focused on understanding the technical execution of your database migration\u2014specifically, the cutover phase. Can you walk me t",
+        "I appreciate your willingness to share personal growth, but I'm still focused on understanding the technical execution of your database migration\u2014specifically the cutover phase. Can you describe the actual migration step",
+        "Thank you for sharing your motivation for this role. Unfortunately, we weren't able to get into the technical depth I was hoping to explore regarding your database migration experience. I appreciate your time today\u2014we'll"
+      ],
+      "ai_unavailable_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "start": {
+        "status": 200,
+        "latency_ms": 72,
+        "quota_remaining": 0,
+        "daily_limit": 3,
+        "error": null
+      },
+      "interview_id": "6744db46-786b-4124-88a2-2ea79238f65f",
+      "resume_in_progress": {
+        "status": 200,
+        "latency_ms": 52,
+        "transcript_messages": 5,
+        "current_question_index": 2
+      },
+      "analysis": {
+        "status": 200,
+        "latency_ms": 60,
+        "keys": [
+          "aiOverallFeedback",
+          "categoryAssessments",
+          "communicationScore",
+          "companyName",
+          "confidenceScore",
+          "difficulty",
+          "durationMinutes",
+          "improvedAnswerExamples",
+          "improvementSuggestions",
+          "interviewId",
+          "interviewType",
+          "japaneseScore",
+          "jobPosition",
+          "overallScore",
+          "radarData",
+          "starSuggestion",
+          "strongPoints",
+          "technicalScore",
+          "transcript",
+          "weakPoints"
+        ],
+        "overallScore": 58,
+        "communicationScore": 75,
+        "technicalScore": 20,
+        "confidenceScore": 70,
+        "suggestions_count": 3,
+        "examples_count": 1,
+        "evidence_categories": 0
+      },
+      "pdf": {
+        "status": 200,
+        "latency_ms": 296,
+        "bytes": 116349,
+        "content_type": "application/pdf",
+        "has_pdf_header": true
+      },
+      "resume": {
+        "status": 409,
+        "latency_ms": 40,
+        "transcript_messages": 0,
+        "question_count": 0
+      }
+    }
+  ],
+  "quota": {
+    "before": {
+      "dailyLimit": 3,
+      "used": 0,
+      "remainingSessions": 3,
+      "resetAt": "2026-12-01",
+      "unlimited": false
+    },
+    "after_three": {
+      "dailyLimit": 3,
+      "used": 3,
+      "remainingSessions": 0,
+      "resetAt": "2026-12-01",
+      "unlimited": false
+    }
+  },
+  "history": {
+    "list_status": 200,
+    "count": 3
+  },
+  "delete": {
+    "delete_status": 200,
+    "get_after_delete_status": 404,
+    "list_status_after_delete": 200,
+    "count_after_delete": 2
+  },
+  "fourth_start": {
+    "status": 429,
+    "body": {
+      "code": "QUOTA_EXCEEDED",
+      "detail": "You have reached today's interview limit. Please continue tomorrow."
+    },
+    "raw": "{\"code\":\"QUOTA_EXCEEDED\",\"detail\":\"You have reached today's interview limit. Please continue tomorrow.\"}"
+  }
+}

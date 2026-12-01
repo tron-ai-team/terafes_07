@@ -50,47 +50,47 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
   ja,
 }) => {
   return (
-    <div className="flex flex-col gap-4 bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm">
+    <div className="flex flex-col gap-4 bg-tron-surface border border-tron-line rounded-3xl p-4 sm:p-6 shadow-sm">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Left Title & Status */}
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <Link
               to="/career"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-blue-600 transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-tron-muted hover:text-tron-ink-accent transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Career Center</span>
+              <span>{ja ? 'キャリア' : 'Career'}</span>
             </Link>
             <span className="text-slate-300">/</span>
-            <span className="text-xs font-semibold text-slate-700">CV Builder V3</span>
+            <span className="text-xs font-semibold text-tron-ink">{ja ? '履歴書ビルダー' : 'CV Builder'}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-tron-ink tracking-tight font-display">
               {ja ? 'TRON AI 履歴書ビルダー' : 'TRON AI Japanese CV Builder'}
             </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
-              JIS規格・A4 2枚組
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-tron-selected text-tron-ink-accent border border-tron-line">
+              {ja ? 'JIS様式・A4 2枚' : 'JIS format · 2 A4 pages'}
             </span>
 
             {/* Save Status Badge */}
             {saveStatus === 'saving' ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 animate-pulse">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-tron-selected text-tron-ink-accent border border-tron-line animate-pulse">
                 <RefreshCw className="w-3 h-3 animate-spin" />
                 {ja ? '保存中…' : 'Saving…'}
               </span>
             ) : hasUnsavedChanges ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-tron-warning-bg text-tron-warning border border-amber-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                 {ja ? '未保存の変更あり' : 'Unsaved changes'}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-tron-success-bg text-tron-success border border-emerald-200">
+                <CheckCircle2 className="w-3.5 h-3.5 text-tron-success" />
                 {ja ? '保存済み' : 'Saved'}
                 {lastSavedAt && (
-                  <span className="text-[10px] text-emerald-600 font-normal">
+                  <span className="text-[10px] text-tron-success font-normal">
                     ({lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
                   </span>
                 )}
@@ -98,17 +98,17 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
             )}
 
             {saveStatus === 'conflict' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-tron-danger-bg text-tron-danger border border-red-300">
+                <AlertTriangle className="w-3.5 h-3.5 text-tron-danger" />
                 {ja ? '競合あり (409)' : 'Conflict (409)'}
               </span>
             )}
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-tron-muted mt-1">
             {ja
               ? '日本標準の履歴書作成 → プロフィール同期 → AI Magic Fill → リアルタイムA4プレビュー → PDF出力'
-              : 'Official JIS RIREKISHO_JA — Candidate Sync, Cloud AI Magic Fill, Real-time A4 Preview, Chromium PDF'}
+              : 'Build a résumé, preview the document, and export it as a PDF.'}
           </p>
         </div>
 
@@ -119,9 +119,9 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
             type="button"
             onClick={onOpenProfileSync}
             disabled={isBusy || !hasDraft}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-blue-300 transition shadow-sm disabled:opacity-40 disabled:pointer-events-none"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-tron-surface text-tron-ink border border-tron-line hover:bg-tron-well hover:border-blue-300 transition shadow-sm disabled:opacity-40 disabled:pointer-events-none"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
+            <RefreshCw className="w-3.5 h-3.5 text-tron-ink-accent" />
             <span>{ja ? 'プロフィール同期' : 'Profile Sync'}</span>
           </button>
 
@@ -161,15 +161,15 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
       </div>
 
       {/* View Switcher Tabs (Desktop & Mobile) */}
-      <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-        <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+      <div className="flex items-center justify-between pt-3 border-t border-tron-line">
+        <div className="flex items-center bg-tron-well p-1 rounded-2xl border border-tron-line">
           <button
             type="button"
             onClick={() => onTabChange('editor')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
               activeTab === 'editor'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-tron-surface text-tron-ink shadow-sm'
+                : 'text-tron-muted hover:text-tron-ink'
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -181,8 +181,8 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
             onClick={() => onTabChange('preview')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
               activeTab === 'preview'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-tron-surface text-tron-ink shadow-sm'
+                : 'text-tron-muted hover:text-tron-ink'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -195,8 +195,8 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
             onClick={() => onTabChange('split')}
             className={`hidden xl:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
               activeTab === 'split'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-tron-surface text-tron-ink-accent shadow-sm'
+                : 'text-tron-muted hover:text-tron-ink'
             }`}
           >
             <Columns className="w-3.5 h-3.5" />
@@ -204,7 +204,7 @@ export const CvBuilderHeader: React.FC<CvBuilderHeaderProps> = ({
           </button>
         </div>
 
-        <div className="text-[11px] text-slate-400 hidden md:block">
+        <div className="text-[11px] text-tron-muted hidden md:block">
           {ja ? 'ショートカット: Ctrl + S で保存' : 'Shortcut: Ctrl + S to Save'}
         </div>
       </div>

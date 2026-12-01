@@ -1,0 +1,253 @@
+:root {
+  color-scheme: light;
+  --tron-canvas: 231 239 247;
+  --tron-surface: 245 249 253;
+  --tron-raised: 252 254 255;
+  --tron-well: 225 236 246;
+  --tron-line: 181 200 219;
+  --tron-ink: 17 36 58;
+  --tron-muted: 66 87 113;
+  --tron-ink-accent: 0 74 163;
+  --tron-selected: 215 232 252;
+  --tron-focus: 0 97 190;
+  --tron-primary: 0 77 176;
+  --tron-success: 20 99 67;
+  --tron-warning: 126 72 8;
+  --tron-danger: 164 40 59;
+  --tron-success-bg: 222 244 234;
+  --tron-warning-bg: 251 237 206;
+  --tron-danger-bg: 253 229 233;
+  --tron-radius: 0.8rem;
+  --tron-shadow: 0 14px 40px rgb(23 49 76 / 0.18), 0 3px 10px rgb(23 49 76 / 0.1);
+  --tron-change: 150ms ease;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --tron-canvas: 12 23 39;
+  --tron-surface: 20 34 53;
+  --tron-raised: 26 43 65;
+  --tron-well: 16 29 47;
+  --tron-line: 64 86 112;
+  --tron-ink: 233 242 255;
+  --tron-muted: 171 190 213;
+  --tron-ink-accent: 117 192 255;
+  --tron-selected: 31 61 94;
+  --tron-focus: 102 201 255;
+  --tron-primary: 0 102 219;
+  --tron-success: 133 230 181;
+  --tron-warning: 255 207 132;
+  --tron-danger: 255 159 173;
+  --tron-success-bg: 22 59 53;
+  --tron-warning-bg: 61 46 29;
+  --tron-danger-bg: 68 37 52;
+  --tron-shadow: 0 16px 48px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.28);
+}
+
+body {
+  color: rgb(var(--tron-ink));
+  background: rgb(var(--tron-canvas));
+}
+
+:where(button, input, textarea, select, a):focus-visible {
+  outline: 2px solid rgb(var(--tron-focus));
+  outline-offset: 3px;
+}
+
+.tron-shell {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: var(--tron-viewport-height, 100dvh);
+  color: rgb(var(--tron-ink));
+  background: rgb(var(--tron-canvas));
+}
+
+.tron-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/assets/tron-bg.jpg') center / cover no-repeat;
+  opacity: 0.075;
+  pointer-events: none;
+}
+
+.dark .tron-shell::before { opacity: 0.06; }
+
+.tron-topbar, .tron-sidebar {
+  background: rgb(var(--tron-surface));
+}
+
+.tron-topbar {
+  flex-shrink: 0;
+  min-height: 3.75rem;
+  border-bottom: 1px solid rgb(var(--tron-line));
+  padding-top: env(safe-area-inset-top);
+}
+
+.tron-sidebar {
+  border-inline-end: 1px solid rgb(var(--tron-line));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tron-main {
+  padding-top: clamp(0.75rem, 2vw, 1.75rem);
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+}
+
+.tron-skip {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  transform: translateY(-200%);
+  color: rgb(var(--tron-ink));
+  background: rgb(var(--tron-raised));
+  padding: 0.75rem;
+}
+
+.tron-skip:focus { transform: translateY(0); }
+
+.tron-control, .tron-option, .tron-nav-link, .tron-primary {
+  min-height: 2.5rem;
+  border-radius: var(--tron-radius);
+  transition: background var(--tron-change), border-color var(--tron-change), color var(--tron-change);
+}
+
+.tron-control {
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgb(var(--tron-line));
+  background: rgb(var(--tron-raised));
+  color: rgb(var(--tron-ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tron-control:has(> svg:only-child) { min-width: 2.5rem; }
+.tron-control:disabled, .tron-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.tron-control:hover:not(:disabled), .tron-option:hover, .tron-nav-link:hover {
+  background: rgb(var(--tron-well));
+}
+
+.tron-option {
+  min-height: 2.75rem;
+  color: rgb(var(--tron-ink));
+  padding: 0.55rem 0.65rem;
+  text-align: start;
+}
+
+.tron-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+  color: rgb(var(--tron-ink));
+}
+
+.tron-nav-link:hover { text-decoration: none; }
+.tron-option[aria-selected='true'], .tron-nav-link[aria-current] {
+  background: rgb(var(--tron-selected));
+  color: rgb(var(--tron-ink-accent));
+}
+.tron-nav-link[aria-current] { font-weight: 650; box-shadow: inset 2px 0 rgb(var(--tron-focus)); }
+
+.tron-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  background: rgb(var(--tron-primary));
+  color: white;
+  font-weight: 650;
+}
+.tron-primary:hover:not(:disabled) { filter: brightness(1.12); }
+
+.tron-panel, .tron-popover, .tron-dialog {
+  border: 1px solid rgb(var(--tron-line));
+  border-radius: var(--tron-radius);
+  background: rgb(var(--tron-surface));
+  color: rgb(var(--tron-ink));
+}
+
+.tron-popover, .tron-dialog {
+  background: rgb(var(--tron-raised));
+  box-shadow: var(--tron-shadow);
+  overscroll-behavior: contain;
+}
+
+.tron-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.375rem;
+  max-width: calc(100vw - 1rem);
+  overflow: auto;
+}
+
+.tron-dialog {
+  max-width: min(40rem, calc(100vw - 1.5rem));
+  width: 100%;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow: auto;
+}
+
+.tron-dialog::backdrop { background: rgb(4 13 27 / 0.65); }
+
+.tron-drawer {
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(20rem, calc(100% - 2rem));
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+}
+
+.tron-drawer > div { height: 100%; }
+
+.dark .tron-liquid-glass, .dark .tron-liquid-card, .dark .tron-liquid-pill,
+.dark .tron-glass, .dark .tron-glass-card, .dark .tron-glass-panel {
+  background: rgb(var(--tron-surface) / 0.98);
+  border-color: rgb(var(--tron-line));
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.tron-landing-atmosphere {
+  opacity: 0.5;
+  mask-image: linear-gradient(transparent, #000 22%, #000 68%, transparent);
+}
+
+.dark .tron-landing-atmosphere { opacity: 0.22; }
+
+.landing-copy {
+  border-radius: var(--tron-radius);
+  background: rgb(var(--tron-canvas) / 0.88);
+}
+
+@media (min-width: 1024px) {
+  .landing-copy { background: linear-gradient(90deg, rgb(var(--tron-canvas) / 0.98) 67%, rgb(var(--tron-canvas) / 0.83)); }
+}
+
+.tron-dialog .rounded-2xl.border.shadow-2xl {
+  border: 0;
+  box-shadow: none;
+}
+
+@media (pointer: coarse) {
+  .tron-control, .tron-nav-link, .tron-primary { min-height: 2.75rem; }
+}

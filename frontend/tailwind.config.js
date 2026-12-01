@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,6 +9,21 @@ export default {
     extend: {
       colors: {
         tron: {
+          canvas: 'rgb(var(--tron-canvas) / <alpha-value>)',
+          surface: 'rgb(var(--tron-surface) / <alpha-value>)',
+          raised: 'rgb(var(--tron-raised) / <alpha-value>)',
+          well: 'rgb(var(--tron-well) / <alpha-value>)',
+          line: 'rgb(var(--tron-line) / <alpha-value>)',
+          ink: 'rgb(var(--tron-ink) / <alpha-value>)',
+          'ink-accent': 'rgb(var(--tron-ink-accent) / <alpha-value>)',
+          selected: 'rgb(var(--tron-selected) / <alpha-value>)',
+          focus: 'rgb(var(--tron-focus) / <alpha-value>)',
+          success: 'rgb(var(--tron-success) / <alpha-value>)',
+          warning: 'rgb(var(--tron-warning) / <alpha-value>)',
+          danger: 'rgb(var(--tron-danger) / <alpha-value>)',
+          'success-bg': 'rgb(var(--tron-success-bg) / <alpha-value>)',
+          'warning-bg': 'rgb(var(--tron-warning-bg) / <alpha-value>)',
+          'danger-bg': 'rgb(var(--tron-danger-bg) / <alpha-value>)',
           primary: "#0066FF",
           electric: "#008CFF",
           cyan: "#00DFFF",
@@ -20,13 +36,13 @@ export default {
           borderLight: "rgba(226, 238, 248, 0.9)",
           borderGlow: "rgba(0, 223, 255, 0.45)",
           bgWhite: "#F8FCFF",
-          muted: "#64748B",
+          muted: 'rgb(var(--tron-muted) / <alpha-value>)',
         },
       },
       fontFamily: {
-        sans: ['"Inter"', '"Noto Sans JP"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', '"Noto Sans Myanmar"', 'sans-serif'],
-        display: ['"Outfit"', '"Noto Sans JP"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', '"Noto Sans Myanmar"', 'sans-serif'],
-        heading: ['"Outfit"', '"Noto Sans JP"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', '"Noto Sans Myanmar"', 'sans-serif'],
+        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+        display: ['"Outfit"', '"Noto Sans JP"', 'sans-serif'],
+        heading: ['"Outfit"', '"Noto Sans JP"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       backgroundImage: {

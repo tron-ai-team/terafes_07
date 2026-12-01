@@ -24,7 +24,11 @@ public class UsagePolicyService {
     private static final String PRINCIPAL_USER = "USER";
     private static final String PRINCIPAL_GUEST = "GUEST";
 
-    public record QuotaSnapshot(int limit, int used, int remaining, String resetAt, boolean unlimited) {
+    public record QuotaSnapshot(int limit, int used, int remaining, String resetAt, boolean unlimited,
+                                String resetsAt, String timezone) {
+        public QuotaSnapshot(int limit, int used, int remaining, String resetAt, boolean unlimited) {
+            this(limit, used, remaining, resetAt, unlimited, "", "");
+        }
     }
 
     private final AiUsagePolicyRepository policies;
@@ -59,13 +63,15 @@ public class UsagePolicyService {
 
     @Transactional(readOnly = true)
     public LocalDate today(AiUsagePolicyEntity policy) {
-        ZoneId zone;
+        return LocalDate.now(quotaZone(policy));
+    }
+
+    private ZoneId quotaZone(AiUsagePolicyEntity policy) {
         try {
-            zone = ZoneId.of(policy.getQuotaTimezone());
+            return ZoneId.of(policy.getQuotaTimezone());
         } catch (RuntimeException ex) {
-            zone = ZoneId.of("Asia/Tokyo");
+            return ZoneId.of("Asia/Tokyo");
         }
-        return LocalDate.now(zone);
     }
 
     // ------------------------------------------------------------------ guests
@@ -149,12 +155,14 @@ public class UsagePolicyService {
     public QuotaSnapshot interviewSnapshot(Long userId) {
         AiUsagePolicyEntity policy = policy();
         int limit = Math.max(1, policy.getInterviewDailyLimit());
-        LocalDate day = today(policy);
+        ZoneId zone = quotaZone(policy);
+        LocalDate day = LocalDate.now(zone);
         int used = ledger.findByPrincipalTypeAndPrincipalIdAndFeatureAndUsageDay(
                         PRINCIPAL_USER, String.valueOf(userId), FEATURE_INTERVIEW, day)
                 .map(AiUsageLedgerEntity::getUsed)
                 .orElse(0);
-        return new QuotaSnapshot(limit, used, Math.max(0, limit - used), day.toString(), false);
+        return new QuotaSnapshot(limit, used, Math.max(0, limit - used), day.toString(), false,
+                day.plusDays(1).atStartOfDay(zone).toOffsetDateTime().toString(), zone.getId());
     }
 
     /** Admin reset of one feature's counter for today. */

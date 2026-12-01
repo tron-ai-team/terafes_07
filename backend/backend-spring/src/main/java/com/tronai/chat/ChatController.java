@@ -36,6 +36,14 @@ public class ChatController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/usage")
+    @Operation(summary = "Read the signed-in user's daily chat allowance")
+    public ResponseEntity<Map<String, Boolean>> getUsage() {
+        SecurityUtils.getRequiredUserId();
+        // Registered chat has burst limits but does not consume the daily usage ledger.
+        return ResponseEntity.ok(Map.of("unlimited", true));
+    }
+
     @GetMapping("/sessions")
     @Operation(summary = "List chat sessions", description = "Retrieves all chat sessions belonging to the authenticated user")
     public ResponseEntity<List<ChatSessionSummaryDto>> getSessions() {

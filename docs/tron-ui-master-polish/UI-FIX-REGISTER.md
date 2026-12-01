@@ -1,0 +1,12 @@
+# UI fix register
+
+| Issue | Change |
+| --- | --- |
+| Legacy and duplicate AI selectors | Shared Quick, Balanced and Deep picker. The selected preference applies to the next chat or voice session. Existing active sessions preserve their pool. |
+| Busy app surfaces | Added theme tokens and reduced decorative glass effects in the shared shell, routed pages, and forms. |
+| Chat filler and history | Removed sample content, starter suggestions and static token claims. Conversations now load saved messages from the existing detail endpoint. |
+| Interview promotion | Replaced cards and the embedded composer with start, resume, recent sessions, and daily allowance. CV Builder has its own navigation link. |
+| Account JLPT label | Replaced the sidebar label with authoritative interview allowance and added an account usage view. JLPT stays in candidate profile fields. |
+| Stale settings | Added persistent appearance, default voice mode, and account-synced language and AI preferences using the existing settings API. |
+| Narrow layout and focus | Added viewport-aware popovers, shared dialogs, a responsive drawer, and a mobile profile section control. |
+| Copy and information | Updated Help, Interview history, results, About and auth copy for current product behaviour. Locales are restricted to English and Japanese at the UI entry points. |

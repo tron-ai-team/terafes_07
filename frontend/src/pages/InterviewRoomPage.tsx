@@ -1,6 +1,9 @@
+import { interviewDifficultyLabel, interviewTypeLabel } from '../utils/interviewLabels';
+import { Modal } from '../components/common/Modal';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { useUsage } from '../components/usage/Usage';
 import { TronLogo } from '../components/common/TronLogo';
 import { HUDCircle } from '../components/common/HUDCircle';
 import { GlassCard } from '../components/common/GlassCard';
@@ -55,6 +58,7 @@ export const InterviewRoomPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const resumeId = searchParams.get('interviewId') || searchParams.get('id');
+  const { refreshUsage } = useUsage();
   const { interviewConfig, setInterviewConfig, setLastAnalysis, addToast, uiLanguage } = useApp();
 
   const [remainingSessions, setRemainingSessions] = useState<number | null>(null);
@@ -707,6 +711,7 @@ export const InterviewRoomPage: React.FC = () => {
         }
 
         const session = await tronApi.startInterview(interviewConfig);
+        refreshUsage('interview');
         if (!isMountedRef.current) return;
 
         const resolvedLang = normalizeVoiceLanguage(
@@ -1544,10 +1549,10 @@ export const InterviewRoomPage: React.FC = () => {
       <div className="flex-1 flex items-center justify-center py-10 px-4">
         <GlassCard className="max-w-md w-full p-8 text-center space-y-4">
           <TronLogo size="lg" />
-          <h1 className="text-xl font-extrabold text-slate-900 font-display">
+          <h1 className="text-xl font-extrabold text-tron-ink font-display">
             {uiLanguage === 'ja' ? '面接を開始できませんでした' : 'Could not start interview'}
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-tron-muted">
             {statusMessage ||
               (uiLanguage === 'ja'
                 ? 'TRON AIに接続できません。設定に戻ってやり直してください。'
@@ -1557,7 +1562,7 @@ export const InterviewRoomPage: React.FC = () => {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100"
+              className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-tron-ink-accent bg-tron-selected border border-tron-line hover:bg-tron-selected"
             >
               {uiLanguage === 'ja' ? '再試行' : 'Retry'}
             </button>
@@ -1571,7 +1576,7 @@ export const InterviewRoomPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/career/interview')}
-              className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-slate-700 bg-white border border-[#E2EEF8]"
+              className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-tron-ink bg-tron-surface border border-tron-line"
             >
               {uiLanguage === 'ja' ? 'ダッシュボードへ' : 'Interview Dashboard'}
             </button>
@@ -1587,29 +1592,29 @@ export const InterviewRoomPage: React.FC = () => {
       <GlassCard className="px-3 sm:px-5 py-2.5 sm:py-3 mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         {/* Company & Role */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-tron-line text-tron-ink-accent flex items-center justify-center font-bold text-xs shrink-0">
             AI
           </div>
           <div className="min-w-0">
-            <div className="font-bold text-xs sm:text-sm text-slate-800 flex flex-wrap items-center gap-1.5">
+            <div className="font-bold text-xs sm:text-sm text-tron-ink flex flex-wrap items-center gap-1.5">
               <span className="truncate max-w-[160px] sm:max-w-none">{interviewConfig.companyName}</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100/70 text-blue-700">
-                {interviewConfig.type.toUpperCase()}
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tron-selected text-tron-ink-accent">
+                {interviewTypeLabel(interviewConfig.type, uiLanguage === 'ja')}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase">
-                {(interviewConfig.difficulty || 'PROFESSIONAL').toString().replace('_', ' ')}
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tron-selected text-tron-ink-accent uppercase">
+                {interviewDifficultyLabel(interviewConfig.difficulty, uiLanguage === 'ja')}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tron-well text-tron-ink uppercase">
                 {isJaSession ? 'JA' : 'EN'}
               </span>
             </div>
-            <div className="text-xs text-slate-500 mt-0.5 truncate">{interviewConfig.jobPosition}</div>
+            <div className="text-xs text-tron-muted mt-0.5 truncate">{interviewConfig.jobPosition}</div>
           </div>
         </div>
 
         {/* Auto / Manual Mode Toggle */}
         {voiceAnswersEnabled && (
-          <div className="flex items-center p-1 rounded-full bg-slate-100/80 border border-[#E2EEF8] shadow-2xs">
+          <div className="flex items-center p-1 rounded-full bg-tron-well border border-tron-line shadow-2xs">
             <button
               type="button"
               data-testid="interview-mode-auto"
@@ -1617,7 +1622,7 @@ export const InterviewRoomPage: React.FC = () => {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all min-h-[34px] ${
                 interviewMode === 'auto'
                   ? 'bg-gradient-to-r from-[#00DFFF] to-[#008CFF] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  : 'text-tron-muted hover:text-tron-ink'
               }`}
             >
               <Radio className="w-3 h-3" />
@@ -1630,7 +1635,7 @@ export const InterviewRoomPage: React.FC = () => {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all min-h-[34px] ${
                 interviewMode === 'manual'
                   ? 'bg-gradient-to-r from-[#00DFFF] to-[#008CFF] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  : 'text-tron-muted hover:text-tron-ink'
               }`}
             >
               <Hand className="w-3 h-3" />
@@ -1641,27 +1646,27 @@ export const InterviewRoomPage: React.FC = () => {
 
         {/* Question Counter, Timer, AI Badge */}
         <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-semibold">
-          <div className="flex items-center gap-1 text-slate-600">
-            <span className="text-slate-400">Q:</span>
-            <span className="text-blue-600 font-extrabold text-sm">{currentQIndex + 1}</span>
-            <span className="text-slate-400">/ {questions.length || 5}</span>
+          <div className="flex items-center gap-1 text-tron-muted">
+            <span className="text-tron-muted">Q:</span>
+            <span className="text-tron-ink-accent font-extrabold text-sm">{currentQIndex + 1}</span>
+            <span className="text-tron-muted">/ {questions.length || 5}</span>
           </div>
 
-          <div className="flex items-center gap-1 text-slate-600">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span className="font-mono text-slate-700">{formatTimer(elapsedSeconds)}</span>
+          <div className="flex items-center gap-1 text-tron-muted">
+            <Clock className="w-3.5 h-3.5 text-tron-muted" />
+            <span className="font-mono text-tron-ink">{formatTimer(elapsedSeconds)}</span>
           </div>
 
           {remainingSessions !== null && (
-            <div className="flex items-center gap-1 text-slate-600">
-              <span className="text-slate-400">{isJaSession ? '残り' : 'Left'}:</span>
-              <span className="font-bold text-blue-600">{remainingSessions}</span>
+            <div className="flex items-center gap-1 text-tron-muted">
+              <span className="text-tron-muted">{isJaSession ? '残り' : 'Left'}:</span>
+              <span className="font-bold text-tron-ink-accent">{remainingSessions}</span>
             </div>
           )}
 
           {!voiceAnswersEnabled && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold uppercase">
-              Text mode
+            <span className="px-2 py-0.5 rounded-full bg-tron-well text-tron-muted text-[10px] font-bold uppercase">
+              {uiLanguage === 'ja' ? 'テキストモード' : 'Text mode'}
             </span>
           )}
 
@@ -1677,7 +1682,10 @@ export const InterviewRoomPage: React.FC = () => {
                   : 'bg-emerald-400'
               }`}
             />
-            <span className="capitalize font-bold text-slate-700">AI: {aiState}</span>
+            <span className="capitalize font-bold text-tron-ink" role="status">
+              {uiLanguage === 'ja' ? ({ idle: '待機中', listening: '聞き取り中', thinking: '回答を生成中',
+                speaking: '読み上げ中', error: 'エラー' }[aiState] ?? aiState) : 'AI · ' + aiState}
+            </span>
           </div>
         </div>
 
@@ -1688,7 +1696,7 @@ export const InterviewRoomPage: React.FC = () => {
             data-testid="interview-replay-btn"
             onClick={() => void handleReplayQuestionAudio()}
             disabled={!activeQuestionText || isSubmitting || isPaused}
-            className="p-2 rounded-xl bg-white border border-[#E2EEF8] text-slate-600 hover:text-blue-600 disabled:opacity-40 transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
+            className="p-2 rounded-xl bg-tron-surface border border-tron-line text-tron-muted hover:text-tron-ink-accent disabled:opacity-40 transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
             title={isJaSession ? '質問をもう一度聞く' : 'Replay question audio'}
           >
             <RotateCcw className="w-4 h-4" />
@@ -1698,27 +1706,27 @@ export const InterviewRoomPage: React.FC = () => {
             type="button"
             data-testid="interview-mute-btn"
             onClick={handleToggleMute}
-            className="p-2 rounded-xl bg-white border border-[#E2EEF8] text-slate-600 hover:text-blue-600 transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
+            className="p-2 rounded-xl bg-tron-surface border border-tron-line text-tron-muted hover:text-tron-ink-accent transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
             title={audioMuted ? 'Unmute voice' : 'Mute voice'}
           >
-            {audioMuted ? <VolumeX className="w-4 h-4 text-amber-600" /> : <Volume2 className="w-4 h-4" />}
+            {audioMuted ? <VolumeX className="w-4 h-4 text-tron-warning" /> : <Volume2 className="w-4 h-4" />}
           </button>
 
           <button
             type="button"
             data-testid="interview-pause-btn"
             onClick={() => void handleTogglePause()}
-            className="p-2 rounded-xl bg-white border border-[#E2EEF8] text-slate-600 hover:text-blue-600 transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
+            className="p-2 rounded-xl bg-tron-surface border border-tron-line text-tron-muted hover:text-tron-ink-accent transition-colors shadow-2xs min-w-[38px] min-h-[38px] flex items-center justify-center"
             title={isPaused ? 'Resume' : 'Pause'}
           >
-            {isPaused ? <Play className="w-4 h-4 text-blue-600" /> : <Pause className="w-4 h-4" />}
+            {isPaused ? <Play className="w-4 h-4 text-tron-ink-accent" /> : <Pause className="w-4 h-4" />}
           </button>
 
           <button
             type="button"
             data-testid="interview-end-btn"
             onClick={() => setShowExitModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs min-h-[38px]"
+            className="px-3 py-1.5 rounded-xl bg-tron-danger-bg border border-red-200 text-tron-danger hover:bg-tron-danger-bg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs min-h-[38px]"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>{isJaSession ? '終了' : 'End'}</span>
@@ -1741,12 +1749,12 @@ export const InterviewRoomPage: React.FC = () => {
 
         <p
           data-testid="interview-status-message"
-          className="mt-2 text-xs font-semibold font-mono tracking-wider text-slate-500 uppercase flex items-center gap-2 text-center px-2"
+          className="mt-2 text-xs font-semibold font-mono tracking-wider text-tron-muted uppercase flex items-center gap-2 text-center px-2"
         >
           <span>●</span>
           <span>{statusMessage}</span>
           {usingBrowserFallback && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+            <span className="px-1.5 py-0.5 rounded bg-tron-warning-bg text-tron-warning text-[10px] font-bold">
               {isJaSession ? 'ブラウザ音声' : 'Browser TTS'}
             </span>
           )}
@@ -1769,15 +1777,15 @@ export const InterviewRoomPage: React.FC = () => {
         )}
 
         {interviewMode === 'auto' && isRecording && (
-          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold border bg-white/90 border-[#D6E6F7] text-slate-600 shadow-2xs">
+          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold border bg-tron-surface border-tron-line text-tron-muted shadow-2xs">
             {isSpeechDetected ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-emerald-700 font-bold">
+                <span className="text-tron-success font-bold">
                   {isJaSession ? '発話を検出中' : 'Answer Detected'}
                 </span>
                 {silenceCountdown !== null && (
-                  <span className="text-amber-600 font-mono text-[10px]">
+                  <span className="text-tron-warning font-mono text-[10px]">
                     ({silenceCountdown}s)
                   </span>
                 )}
@@ -1797,8 +1805,8 @@ export const InterviewRoomPage: React.FC = () => {
 
         {/* Autoplay blocked recovery prompt */}
         {isAutoplayBlocked && (
-          <div className="mt-2.5 mb-1 w-full max-w-md mx-auto p-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-blue-200 shadow-md text-center space-y-2">
-            <p className="text-xs font-semibold text-slate-700">
+          <div className="mt-2.5 mb-1 w-full max-w-md mx-auto p-3.5 rounded-2xl bg-tron-surface border border-tron-line shadow-md text-center space-y-2">
+            <p className="text-xs font-semibold text-tron-ink">
               {isJaSession
                 ? '質問の音声再生を許可するには下のボタンを押してください。'
                 : 'Tap below to play the interviewer audio.'}
@@ -1817,7 +1825,7 @@ export const InterviewRoomPage: React.FC = () => {
                 type="button"
                 data-testid="interview-skip-audio-btn"
                 onClick={handleSkipBlockedAudio}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-tron-well text-tron-ink font-bold text-xs hover:bg-tron-well min-h-[40px]"
               >
                 <SkipForward className="w-3.5 h-3.5" />
                 <span>{isJaSession ? 'スキップして回答' : 'Skip & Answer'}</span>
@@ -1830,10 +1838,10 @@ export const InterviewRoomPage: React.FC = () => {
         {micError && (
           <div
             data-testid="interview-mic-error-banner"
-            className="mt-2 w-full max-w-xl p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between gap-2"
+            className="mt-2 w-full max-w-xl p-2.5 rounded-xl bg-tron-danger-bg border border-red-200 text-tron-danger text-xs flex items-center justify-between gap-2"
           >
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-tron-danger shrink-0" />
               <span>{micError.message}</span>
             </div>
             <button
@@ -1848,13 +1856,13 @@ export const InterviewRoomPage: React.FC = () => {
 
         {/* Current Question Panel */}
         <div className="w-full max-w-3xl mt-3">
-          <GlassCard className="p-4 sm:p-5 md:p-6 text-center border-blue-200/80 shadow-md shadow-blue-500/5 relative overflow-hidden">
+          <GlassCard className="p-4 sm:p-5 md:p-6 text-center border-tron-line shadow-md shadow-blue-500/5 relative overflow-hidden">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-700">
+                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-tron-selected text-tron-ink-accent">
                   {isJaSession ? currentQ.categoryJa || '面接質問' : currentQ.category || 'Interview Question'}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">
+                <span className="text-[11px] text-tron-muted font-medium">
                   Q{currentQIndex + 1}
                 </span>
               </div>
@@ -1863,7 +1871,7 @@ export const InterviewRoomPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowEnglishTranslation((prev) => !prev)}
-                  className="flex items-center gap-1 text-[11px] text-blue-600 hover:text-blue-800 font-semibold bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 transition-colors"
+                  className="flex items-center gap-1 text-[11px] text-tron-ink-accent hover:text-tron-ink-accent font-semibold bg-tron-selected px-2.5 py-1 rounded-lg border border-tron-line transition-colors"
                 >
                   <Languages className="w-3.5 h-3.5" />
                   <span>{showEnglishTranslation ? '日本語のみ' : 'English Translation'}</span>
@@ -1873,13 +1881,13 @@ export const InterviewRoomPage: React.FC = () => {
 
             <h2
               data-testid="interview-active-question"
-              className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 leading-relaxed font-display"
+              className="text-lg sm:text-xl md:text-2xl font-bold text-tron-ink leading-relaxed font-display"
             >
               {isJaSession ? `「${displayQuestion}」` : displayQuestion}
             </h2>
 
             {isJaSession && showEnglishTranslation && currentQ.textEn && (
-              <p className="text-sm text-slate-500 mt-3 pt-3 border-t border-slate-100 italic">
+              <p className="text-sm text-tron-muted mt-3 pt-3 border-t border-tron-line italic">
                 "{currentQ.textEn}"
               </p>
             )}
@@ -1889,7 +1897,7 @@ export const InterviewRoomPage: React.FC = () => {
 
       {/* Bottom Controls Area */}
       <div className="w-full max-w-3xl mx-auto mt-3 space-y-3">
-        <div className="p-2.5 sm:p-3 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#D6E6F7] shadow-md flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div className="p-2.5 sm:p-3 rounded-2xl bg-tron-surface border border-tron-line shadow-md flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           {voiceAnswersEnabled && (
             <button
               type="button"
@@ -1964,7 +1972,7 @@ export const InterviewRoomPage: React.FC = () => {
                 ? 'マイクで録音するか、日本語で回答を入力してください... (Enterで送信)'
                 : 'Record with mic or type your answer in English... (press Enter to submit)'
             }
-            className="flex-1 bg-transparent border border-slate-200 sm:border-none rounded-xl px-3 py-2.5 text-xs md:text-sm text-slate-800 placeholder:text-slate-400 outline-none min-h-[44px]"
+            className="flex-1 bg-transparent border border-tron-line sm:border-none rounded-xl px-3 py-2.5 text-xs md:text-sm text-tron-ink placeholder:text-tron-muted outline-none min-h-[44px]"
           />
 
           <button
@@ -1986,11 +1994,11 @@ export const InterviewRoomPage: React.FC = () => {
         </div>
 
         {/* Collapsible Transcript Viewer */}
-        <div className="rounded-2xl bg-white/80 border border-[#E2EEF8] shadow-xs overflow-hidden">
+        <div className="rounded-2xl bg-tron-surface border border-tron-line shadow-xs overflow-hidden">
           <button
             type="button"
             onClick={() => setShowTranscriptPanel((prev) => !prev)}
-            className="w-full px-4 py-2 text-xs font-bold text-slate-600 flex items-center justify-between hover:bg-slate-50/80 transition-colors"
+            className="w-full px-4 py-2 text-xs font-bold text-tron-muted flex items-center justify-between hover:bg-tron-well transition-colors"
           >
             <span>
               {isJaSession
@@ -2001,7 +2009,7 @@ export const InterviewRoomPage: React.FC = () => {
           </button>
 
           {showTranscriptPanel && (
-            <div className="p-3 max-h-36 overflow-y-auto space-y-2 text-xs border-t border-[#E2EEF8]">
+            <div className="p-3 max-h-36 overflow-y-auto space-y-2 text-xs border-t border-tron-line">
               {transcript.map((msg) => (
                 <div
                   key={msg.id}
@@ -2010,17 +2018,17 @@ export const InterviewRoomPage: React.FC = () => {
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                       msg.sender === 'user'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'bg-tron-selected text-tron-ink-accent'
+                        : 'bg-tron-well text-tron-ink'
                     }`}
                   >
-                    {msg.sender === 'user' ? 'YOU' : 'AI'}
+                    {msg.sender === 'user' ? (uiLanguage === 'ja' ? 'あなた' : 'You') : 'AI'}
                   </span>
                   <p
                     className={`p-2 rounded-xl max-w-[80%] ${
                       msg.sender === 'user'
-                        ? 'bg-blue-50 text-slate-800'
-                        : 'bg-white border border-slate-100 text-slate-800'
+                        ? 'bg-tron-selected text-tron-ink'
+                        : 'bg-tron-surface border border-tron-line text-tron-ink'
                     }`}
                   >
                     {msg.text}
@@ -2035,21 +2043,22 @@ export const InterviewRoomPage: React.FC = () => {
 
       {/* Exit Early Confirmation Modal */}
       {showExitModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 text-center space-y-4">
-            <h3 className="font-extrabold text-base text-slate-900 font-display">
+        <Modal label={isJaSession ? '面接を終了しますか？' : 'End interview session?'}
+          onClose={() => setShowExitModal(false)}>
+          <div className="bg-tron-surface rounded-3xl p-6 w-full text-center space-y-4">
+            <h3 className="font-extrabold text-base text-tron-ink font-display">
               {isJaSession ? '面接を終了しますか？' : 'End Interview Session?'}
             </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-tron-muted leading-relaxed">
               {isJaSession
                 ? 'これまでの回答に基づいてAI評価とフィードバックを生成します。'
                 : 'Your evaluation and feedback will be generated based on answers submitted so far.'}
             </p>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setShowExitModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors min-h-[40px]"
+                className="px-4 py-2 rounded-xl bg-tron-well hover:bg-tron-well text-tron-ink text-xs font-bold transition-colors min-h-[40px]"
               >
                 {isJaSession ? '面接を続ける' : 'Continue Interview'}
               </button>
@@ -2062,7 +2071,7 @@ export const InterviewRoomPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

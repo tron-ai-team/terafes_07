@@ -55,7 +55,7 @@ interface VoiceCaptionItem {
 }
 
 export const VoiceModePage: React.FC = () => {
-  const { uiLanguage, selectedLanguage, addToast, aiProfiles, selectedAiPool } = useApp();
+  const { uiLanguage, selectedLanguage, addToast, selectedAiPool, setSelectedAiPool, standaloneVoiceMode } = useApp();
 
   // Official Voice Mode supports English (en) and Japanese (ja) only
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLang>(() =>
@@ -66,7 +66,7 @@ export const VoiceModePage: React.FC = () => {
   );
   const [hasStartedSession, setHasStartedSession] = useState(false);
 
-  const [voiceMode, setVoiceMode] = useState<VoiceInteractionMode>('auto');
+  const [voiceMode, setVoiceMode] = useState<VoiceInteractionMode>(standaloneVoiceMode);
   const [voiceStage, setVoiceStage] = useState<VoiceStage>('idle');
   const [isActive, setIsActive] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -659,7 +659,7 @@ export const VoiceModePage: React.FC = () => {
         }
 
         const replyLang = normalizeVoiceLanguage(response.language || lang);
-        setProcessingStatus(formatProcessingStatus(response, replyLang));
+        setProcessingStatus((replyLang === 'ja' ? '回答を生成しています…' : 'TRON AI is responding…'));
         const speakLabel = formatSpeakingStatus(response, replyLang);
 
         if (response.transcript) {
@@ -1059,19 +1059,21 @@ export const VoiceModePage: React.FC = () => {
       : 'idle';
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between items-center max-w-4xl mx-auto w-full min-h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none py-3 sm:py-4 px-2 sm:px-4 text-center overflow-x-hidden">
+    <div className="relative flex-1 flex flex-col justify-between items-center max-w-4xl mx-auto w-full min-h-[min(38rem,calc(100dvh-7rem))] gap-4 py-1 sm:py-3 text-center">
+      <h1 className="font-display text-3xl font-semibold tracking-tight">{uiLanguage === 'ja' ? '音声チャット' : 'Voice chat'}</h1>
       {/* Top Bar: Mode Toggle + Language Selector (EN / JA) + Status Pill */}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
         {/* Auto / Manual Segmented Toggle */}
-        <div className="flex items-center p-1 rounded-full bg-white/90 border border-[#E2EEF8] shadow-2xs">
+        <div className="flex items-center p-1 rounded-full bg-tron-surface border border-tron-line shadow-2xs">
           <button
             type="button"
             data-testid="voice-mode-auto"
+            aria-pressed={voiceMode === 'auto'}
             onClick={() => handleModeSwitch('auto')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all min-h-[36px] ${
               voiceMode === 'auto'
-                ? 'bg-gradient-to-r from-[#00DFFF] to-[#008CFF] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-tron-selected text-tron-ink-accent'
+                : 'text-tron-muted hover:text-tron-ink'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -1080,11 +1082,12 @@ export const VoiceModePage: React.FC = () => {
           <button
             type="button"
             data-testid="voice-mode-manual"
+            aria-pressed={voiceMode === 'manual'}
             onClick={() => handleModeSwitch('manual')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all min-h-[36px] ${
               voiceMode === 'manual'
-                ? 'bg-gradient-to-r from-[#00DFFF] to-[#008CFF] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-tron-selected text-tron-ink-accent'
+                : 'text-tron-muted hover:text-tron-ink'
             }`}
           >
             <Hand className="w-3.5 h-3.5" />
@@ -1094,7 +1097,7 @@ export const VoiceModePage: React.FC = () => {
 
         {/* Bilingual EN / JA Language Toggle (locked once session starts) */}
         <div
-          className="flex items-center p-1 rounded-full bg-white/90 border border-[#E2EEF8] shadow-2xs"
+          className="flex items-center p-1 rounded-full bg-tron-surface border border-tron-line shadow-2xs"
           title={
             hasStartedSession
               ? voiceLanguage === 'ja'
@@ -1103,18 +1106,19 @@ export const VoiceModePage: React.FC = () => {
               : undefined
           }
         >
-          <Globe2 className="w-3.5 h-3.5 text-slate-400 ml-2 mr-1" />
+          <Globe2 className="w-3.5 h-3.5 text-tron-muted ml-2 mr-1" />
           {(['en', 'ja'] as const).map((lang) => (
             <button
               key={lang}
               type="button"
               data-testid={`voice-lang-${lang}`}
+              aria-pressed={voiceLanguage === lang}
               disabled={hasStartedSession || isActive}
               onClick={() => setVoiceLanguage(lang)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all min-h-[34px] ${
                 voiceLanguage === lang
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 disabled:opacity-40'
+                  ? 'bg-tron-selected text-tron-ink-accent'
+                  : 'text-tron-muted hover:text-tron-ink disabled:opacity-40'
               }`}
             >
               {lang === 'en' ? 'English' : '日本語'}
@@ -1123,7 +1127,7 @@ export const VoiceModePage: React.FC = () => {
         </div>
 
         {/* Live Audio Stream Status Indicator */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-[#E2EEF8] text-xs font-semibold text-slate-600 shadow-2xs">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-tron-surface border border-tron-line text-xs font-semibold text-tron-muted shadow-2xs">
           <span
             className={`w-2 h-2 rounded-full ${
               isActive && (voiceStage === 'listening' || voiceStage === 'calibrating')
@@ -1141,8 +1145,8 @@ export const VoiceModePage: React.FC = () => {
                   : 'Calibrating'
                 : voiceMode === 'auto'
                 ? voiceLanguage === 'ja'
-                  ? '自動VAD稼働中'
-                  : 'Auto VAD Active'
+                  ? '自動モード'
+                  : 'Auto mode active'
                 : voiceLanguage === 'ja'
                 ? '手動セッション中'
                 : 'Manual Session'
@@ -1168,7 +1172,8 @@ export const VoiceModePage: React.FC = () => {
 
         <h2
           data-testid="voice-status-heading"
-          className="mt-4 text-lg sm:text-xl md:text-2xl font-black font-display tracking-tight text-slate-900 px-2"
+          aria-live="polite"
+          className="mt-4 text-lg sm:text-xl md:text-2xl font-black font-display tracking-tight text-tron-ink px-2"
         >
           {getStatusText()}
         </h2>
@@ -1194,22 +1199,22 @@ export const VoiceModePage: React.FC = () => {
 
         {/* VAD Status Pill in Auto Mode */}
         {isActive && voiceMode === 'auto' && (voiceStage === 'calibrating' || voiceStage === 'listening') && (
-          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all bg-white/90 border-[#D6E6F7] text-slate-600">
+          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all bg-tron-surface border-tron-line text-tron-muted">
             {voiceStage === 'calibrating' ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-amber-700 font-bold">
+                <span className="text-tron-warning font-bold">
                   {voiceLanguage === 'ja' ? 'マイク調整中...' : 'Calibrating microphone...'}
                 </span>
               </>
             ) : isSpeechDetected ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-emerald-700 font-bold">
+                <span className="text-tron-success font-bold">
                   {voiceLanguage === 'ja' ? '音声検出中' : 'Speech Detected'}
                 </span>
                 {silenceCountdown !== null && (
-                  <span className="text-amber-600 font-mono text-[10px]">
+                  <span className="text-tron-warning font-mono text-[10px]">
                     ({silenceCountdown}s)
                   </span>
                 )}
@@ -1227,7 +1232,7 @@ export const VoiceModePage: React.FC = () => {
 
         {/* Autoplay blocked recovery banner */}
         {isAutoplayBlocked && (
-          <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-center gap-2 max-w-md">
+          <div className="mt-3 p-3 rounded-2xl bg-tron-warning-bg border border-amber-200 flex flex-wrap items-center justify-center gap-2 max-w-md">
             <button
               type="button"
               data-testid="voice-play-blocked-btn"
@@ -1241,7 +1246,7 @@ export const VoiceModePage: React.FC = () => {
               type="button"
               data-testid="voice-skip-audio-btn"
               onClick={() => void handleStopSpeaking()}
-              className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 font-bold text-xs flex items-center gap-1.5 min-h-[40px]"
+              className="px-3.5 py-2 rounded-xl bg-tron-surface border border-amber-300 text-tron-warning font-bold text-xs flex items-center gap-1.5 min-h-[40px]"
             >
               <SkipForward className="w-3.5 h-3.5" />
               <span>{voiceLanguage === 'ja' ? 'スキップして続ける' : 'Skip & Continue'}</span>
@@ -1253,10 +1258,11 @@ export const VoiceModePage: React.FC = () => {
         {micError && (
           <div
             data-testid="voice-mic-error-banner"
-            className="mt-3 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs max-w-lg w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-left"
+            role="alert"
+            className="mt-3 p-3 rounded-2xl bg-tron-danger-bg border border-red-200 text-tron-danger text-xs max-w-lg w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-left"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-tron-danger shrink-0 mt-0.5" />
               <span>{micError.message}</span>
             </div>
             <button
@@ -1275,22 +1281,24 @@ export const VoiceModePage: React.FC = () => {
         {showCaptions && (
           <div
             data-testid="voice-captions"
-            className="p-3.5 sm:p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-[#E2EEF8] shadow-sm max-h-36 overflow-y-auto text-xs text-left space-y-2"
+            role="log"
+            aria-label={voiceLanguage === 'ja' ? '会話の文字起こし' : 'Voice transcript'}
+            className="p-3.5 sm:p-4 rounded-2xl bg-tron-surface border border-tron-line shadow-sm max-h-36 overflow-y-auto text-xs text-left space-y-2"
           >
             {captions.slice(-6).map((c) => (
               <div key={c.id} className="flex gap-2 items-start">
                 <span
                   className={`font-bold uppercase text-[10px] shrink-0 mt-0.5 ${
                     c.speaker === 'ai'
-                      ? 'text-blue-600'
+                      ? 'text-tron-ink-accent'
                       : c.speaker === 'user'
-                      ? 'text-emerald-600'
-                      : 'text-amber-600'
+                      ? 'text-tron-success'
+                      : 'text-tron-warning'
                   }`}
                 >
-                  {c.speaker === 'ai' ? 'TRON AI:' : c.speaker === 'user' ? 'YOU:' : 'NOTICE:'}
+                  {c.speaker === 'ai' ? 'TRON AI:' : c.speaker === 'user' ? (voiceLanguage === 'ja' ? 'あなた' : 'You') : (voiceLanguage === 'ja' ? 'お知らせ' : 'Notice')}
                 </span>
-                <span className="text-slate-700 leading-relaxed">{c.text}</span>
+                <span className="min-w-0 text-sm leading-relaxed text-tron-ink [overflow-wrap:anywhere]">{c.text}</span>
               </div>
             ))}
           </div>
@@ -1308,7 +1316,7 @@ export const VoiceModePage: React.FC = () => {
                   ? 'テキストで質問を入力...'
                   : 'Type your message instead of using microphone...'
               }
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#D6E6F7] text-xs text-slate-800 outline-none focus:border-blue-500 min-h-[44px]"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-tron-surface border border-tron-line text-xs text-tron-ink outline-none focus:border-blue-500 min-h-[44px]"
             />
             <button
               type="submit"
@@ -1333,7 +1341,6 @@ export const VoiceModePage: React.FC = () => {
                 selectedProfile={selectedProfile}
                 onChange={() => {}}
                 locked={true}
-                availableProfiles={aiProfiles}
                 placement="top"
                 className="shrink-0"
               />
@@ -1346,7 +1353,7 @@ export const VoiceModePage: React.FC = () => {
                 className={`p-3 rounded-full border transition-all min-w-[44px] min-h-[44px] flex items-center justify-center ${
                   isMuted
                     ? 'bg-amber-500 text-white border-amber-600 shadow-md'
-                    : 'bg-white text-slate-700 border-[#E2EEF8] hover:bg-slate-50'
+                    : 'bg-tron-surface text-tron-ink border-tron-line hover:bg-tron-well'
                 }`}
                 title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
               >
@@ -1388,8 +1395,8 @@ export const VoiceModePage: React.FC = () => {
               )}
 
               {(voiceStage === 'thinking' || voiceStage === 'transcribing') && (
-                <div className="px-5 py-3 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs flex items-center gap-2 min-h-[44px]">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                <div className="px-5 py-3 rounded-full bg-tron-selected border border-tron-line text-tron-ink-accent font-bold text-xs flex items-center gap-2 min-h-[44px]">
+                  <Loader2 className="w-4 h-4 animate-spin text-tron-ink-accent" />
                   <span>
                     {voiceStage === 'transcribing'
                       ? voiceLanguage === 'ja'
@@ -1407,9 +1414,9 @@ export const VoiceModePage: React.FC = () => {
                   type="button"
                   data-testid="voice-stop-speaking-btn"
                   onClick={() => void handleStopSpeaking()}
-                  className="px-5 py-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center gap-2 min-h-[44px] hover:bg-emerald-100"
+                  className="px-5 py-3 rounded-full bg-tron-success-bg border border-emerald-200 text-tron-success font-bold text-xs flex items-center gap-2 min-h-[44px] hover:bg-tron-success-bg"
                 >
-                  <Volume2 className="w-4 h-4 text-emerald-600 animate-pulse" />
+                  <Volume2 className="w-4 h-4 text-tron-success animate-pulse" />
                   <span>{voiceLanguage === 'ja' ? '停止して続ける' : 'Stop Speaking'}</span>
                 </button>
               )}
@@ -1420,7 +1427,7 @@ export const VoiceModePage: React.FC = () => {
                   type="button"
                   data-testid="voice-replay-btn"
                   onClick={() => void handleReplayLastResponse()}
-                  className="p-3 rounded-full border bg-white text-slate-700 border-[#E2EEF8] hover:bg-slate-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  className="p-3 rounded-full border bg-tron-surface text-tron-ink border-tron-line hover:bg-tron-well min-w-[44px] min-h-[44px] flex items-center justify-center"
                   title={voiceLanguage === 'ja' ? '直前の応答を再生' : 'Replay last AI response'}
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -1444,8 +1451,8 @@ export const VoiceModePage: React.FC = () => {
                 onClick={() => setShowCaptions((prev) => !prev)}
                 className={`p-3 rounded-full border transition-all min-w-[44px] min-h-[44px] flex items-center justify-center ${
                   showCaptions
-                    ? 'bg-blue-50 text-blue-600 border-blue-200'
-                    : 'bg-white text-slate-400 border-[#E2EEF8]'
+                    ? 'bg-tron-selected text-tron-ink-accent border-tron-line'
+                    : 'bg-tron-surface text-tron-muted border-tron-line'
                 }`}
                 title="Toggle Captions"
               >
@@ -1458,8 +1465,8 @@ export const VoiceModePage: React.FC = () => {
                 onClick={() => setShowTextFallback((prev) => !prev)}
                 className={`p-3 rounded-full border transition-all min-w-[44px] min-h-[44px] flex items-center justify-center ${
                   showTextFallback
-                    ? 'bg-blue-50 text-blue-600 border-blue-200'
-                    : 'bg-white text-slate-500 border-[#E2EEF8]'
+                    ? 'bg-tron-selected text-tron-ink-accent border-tron-line'
+                    : 'bg-tron-surface text-tron-muted border-tron-line'
                 }`}
                 title={voiceLanguage === 'ja' ? 'テキスト入力切替' : 'Toggle text fallback'}
               >
@@ -1480,10 +1487,10 @@ export const VoiceModePage: React.FC = () => {
                     );
                     return;
                   }
+                  setSelectedAiPool(p);
                   setSelectedProfile(p);
                 }}
                 locked={hasStartedSession || isActive}
-                availableProfiles={aiProfiles}
                 placement="top"
                 compact
               />
@@ -1491,7 +1498,7 @@ export const VoiceModePage: React.FC = () => {
                 type="button"
                 data-testid="voice-start-btn"
                 onClick={() => void startVoiceSession()}
-                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#00DFFF] via-[#008CFF] to-[#0066FF] text-white font-extrabold text-sm md:text-base shadow-xl shadow-blue-500/30 hover:brightness-105 active:scale-95 transition-all flex items-center gap-2.5 min-h-[48px]"
+                className="tron-primary px-5 py-3 text-sm sm:text-base"
               >
                 <Mic className="w-5 h-5" />
                 <span>
@@ -1512,35 +1519,11 @@ export const VoiceModePage: React.FC = () => {
   );
 };
 
-function formatProcessingStatus(
-  response: {
-    engineModel?: string;
-    provider?: string;
-    aiProfile?: string;
-  },
-  lang: VoiceLang
-): string {
-  const engine = (response.engineModel || '').trim();
-  if (engine) {
-    return lang === 'ja' ? `TRON AI が処理中（${engine}）...` : `TRON AI is thinking with ${engine}...`;
-  }
-  const profile = (response.aiProfile || '').trim();
-  if (profile) {
-    return lang === 'ja' ? `TRON AI が処理中（${profile}）...` : `TRON AI is thinking (${profile})...`;
-  }
-  return lang === 'ja' ? 'TRON AI が考えています...' : 'TRON AI is thinking...';
-}
-
 function formatSpeakingStatus(
   response: { ttsProvider?: string; browserSpeechFallback?: boolean },
   lang: VoiceLang
 ): string {
   const tts = (response.ttsProvider || '').trim().toLowerCase();
-  if (tts === 'gemini-algenib') {
-    return lang === 'ja'
-      ? 'TRON AI が音声で話しています...'
-      : 'TRON AI is speaking...';
-  }
   if (tts === 'browser' || response.browserSpeechFallback) {
     return lang === 'ja'
       ? 'ブラウザ音声で話しています（フォールバック）...'

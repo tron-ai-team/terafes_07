@@ -26,13 +26,13 @@ export const NeonButton: React.FC<NeonButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/40 hover:brightness-105 active:scale-[0.98]',
+      'bg-[rgb(var(--tron-primary))] text-white hover:brightness-110 active:scale-[0.98]',
     secondary:
-      'bg-white/90 text-slate-700 border border-[#E2EEF8] shadow-sm hover:bg-white hover:border-[#008CFF]/30 hover:text-blue-600 active:scale-[0.98]',
+      'bg-tron-surface text-tron-ink border border-tron-line shadow-sm hover:bg-tron-surface hover:border-[#008CFF]/30 hover:text-tron-ink-accent active:scale-[0.98]',
     ghost:
-      'bg-transparent text-slate-600 hover:bg-blue-50/60 hover:text-blue-600 active:scale-[0.98]',
+      'bg-transparent text-tron-muted hover:bg-tron-selected hover:text-tron-ink-accent active:scale-[0.98]',
     danger:
-      'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 active:scale-[0.98]',
+      'bg-tron-danger-bg text-tron-danger border border-red-200 hover:bg-tron-danger-bg active:scale-[0.98]',
   };
 
   return (

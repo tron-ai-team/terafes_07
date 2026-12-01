@@ -31,17 +31,17 @@ export const NotFoundPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-[#F8FCFF]">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-tron-canvas">
       <GlassCard className="max-w-lg w-full p-8 text-center space-y-6">
         <div className="flex justify-center">
           <TronLogo size="lg" />
         </div>
         <div className="space-y-2">
-          <p className="text-xs font-mono font-bold text-blue-600 tracking-wider">404</p>
-          <h1 className="text-2xl font-extrabold text-slate-900 font-display tracking-tight">
+          <p className="text-xs font-mono font-bold text-tron-ink-accent tracking-wider">404</p>
+          <h1 className="text-2xl font-extrabold text-tron-ink font-display tracking-tight">
             {ja ? 'お探しのページが見つかりません' : 'This page could not be found'}
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-tron-muted">
             {ja
               ? 'URLをご確認いただくか、下記の主要機能からお選びください。'
               : 'Check the URL, or continue with one of TRON AI’s core features.'}
@@ -52,9 +52,9 @@ export const NotFoundPage: React.FC = () => {
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#E2EEF8] bg-white/80 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-tron-line bg-tron-surface text-xs font-semibold text-tron-ink hover:border-blue-300 hover:text-tron-ink-accent transition-colors"
             >
-              <span className="text-blue-500">{item.icon}</span>
+              <span className="text-tron-ink-accent">{item.icon}</span>
               {item.label}
             </Link>
           ))}

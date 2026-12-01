@@ -45,6 +45,8 @@ export interface ChatSession {
   modelId?: string;
   modelDisplayName?: string;
   locked?: boolean;
+  persisted?: boolean;
+  historyLoaded?: boolean;
 }
 
 export interface ChatSendRequest {
@@ -58,6 +60,7 @@ export interface ChatSendRequest {
 export interface ChatSendResult {
   status: ChatStatus;
   label: string;
+  httpStatus?: number;
   detail: string;
   language?: string;
   truncated?: boolean;

@@ -11,7 +11,7 @@ interface PopoverProps {
   panelClassName?: string;
   align?: 'left' | 'right';
   placement?: 'auto' | 'top' | 'bottom';
-  buttonLabel?: string;
+  buttonLabel?: string | null;
 }
 
 export function Popover({
@@ -89,7 +89,7 @@ export function Popover({
   return (
     <div className={className}>
       <button ref={triggerRef} id={id} type="button" popoverTarget={panelId}
-        aria-label={buttonLabel} aria-haspopup={role} aria-expanded={open} aria-controls={panelId}
+        aria-label={buttonLabel ?? undefined} aria-haspopup={role} aria-expanded={open} aria-controls={panelId}
         className={triggerClassName}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

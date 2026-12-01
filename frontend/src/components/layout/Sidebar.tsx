@@ -108,10 +108,11 @@ export function Sidebar({ collapsed = false, onCollapse, onClose }: {
       <nav aria-label={ja ? 'サポート' : 'Support'} className="space-y-0.5 border-t border-tron-line p-2.5">{support.map(routeLink)}</nav>
       <div className="shrink-0 border-t border-tron-line p-2.5">
         {user ? (
-          <Popover label={ja ? 'アカウントメニュー' : 'Account menu'} buttonLabel={`${ja ? 'アカウントメニュー' : 'Account menu'} · ${user.name}${collapsed ? '' : ' · ' + usageLabel}`}
+          <Popover label={ja ? 'アカウントメニュー' : 'Account menu'} buttonLabel={null}
             className="w-full" triggerClassName={`tron-nav-link w-full text-left ${collapsed ? 'justify-center' : ''}`}
             panelClassName="w-72" placement="top" align="left"
             trigger={<>
+              <span className="sr-only">{ja ? 'アカウントメニュー' : 'Account menu'} · {collapsed ? user.name : ''}</span>
               <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-tron-selected font-semibold text-tron-ink-accent">
                 {user.name.charAt(0).toUpperCase()}
               </span>

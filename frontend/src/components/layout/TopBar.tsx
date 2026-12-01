@@ -37,9 +37,9 @@ export function TopBar({ onToggleMobileSidebar, mobileOpen }: {
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <GlobalAiModeSelector id="tron-global-ai-mode-selector-button" compact />
         <Popover label={langLabel} role="listbox" panelClassName="w-44" placement="bottom"
-          buttonLabel={`${langLabel} · ${selectedLanguage === 'ja' ? '日本語 (JA)' : 'English (EN)'}`}
+          buttonLabel={null}
           triggerClassName="tron-control inline-flex gap-1.5 px-2"
-          trigger={<><Globe className="h-4 w-4" aria-hidden="true" />
+          trigger={<><span className="sr-only">{langLabel} · </span><Globe className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{selectedLanguage === 'ja' ? '日本語' : 'English'}</span>
             <span className="sm:hidden">{selectedLanguage === 'ja' ? 'JA' : 'EN'}</span>
             <ChevronDown className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" /></>}>

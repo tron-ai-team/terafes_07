@@ -1,3 +1,4 @@
+import { useApp } from '../../context/AppContext';
 import React, { useState } from 'react';
 import { Copy, Check, Terminal, Code2, AlertTriangle, Search, ExternalLink } from 'lucide-react';
 import { SearchStatus } from '../../types/chat';
@@ -23,6 +24,12 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   finishReason,
   search,
 }) => {
+  const { uiLocale } = useApp();
+  const ja = uiLocale === 'ja';
+  const searchResultCount = search?.status === 'ok' ? search.results?.length ?? 0 : 0;
+  const searchUnavailable = search?.mode !== 'off' &&
+    (search?.status === 'unavailable' || search?.status === 'error' || search?.status === 'timeout');
+
   // Parse message into text blocks and fenced code blocks
   const parseBlocks = (text: string): ParsedBlock[] => {
     const blocks: ParsedBlock[] = [];
@@ -60,7 +67,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   const blocks = parseBlocks(content);
 
   return (
-    <div className="space-y-3 leading-relaxed text-slate-800">
+    <div className="space-y-3 leading-relaxed text-tron-ink">
       {blocks.map((block, idx) => {
         if (block.type === 'code') {
           return (
@@ -74,37 +81,20 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         return <RichTextParagraph key={idx} text={block.content} />;
       })}
 
-      {/* Truncation warning banner if token cap was hit */}
       {(truncated || finishReason === 'length') && (
-        <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-300 text-amber-900 text-xs flex items-center gap-2 font-medium">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>
-            <strong>Response truncated:</strong> The model reached its maximum token output limit (1,536 tokens). Type{' '}
-            <code className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded font-mono font-bold">continue</code> to generate the rest of the code.
-          </span>
-        </div>
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-tron-warning-bg p-3 text-sm text-tron-warning">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {ja ? '回答が途中で終わりました。続きを依頼できます。' : 'The reply ended early. Ask TRON AI to continue.'}
+        </p>
       )}
 
-      {/* Web search status indicator if search was performed or unavailable */}
-      {search && search.mode !== 'off' && (
-        <div className="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Search className="w-3 h-3 text-slate-400" />
-            <span>Search ({search.mode}):</span>
-            {search.status === 'unavailable' ? (
-              <span className="text-amber-600 font-medium">Provider unavailable (no API configured)</span>
-            ) : search.status === 'ok' && search.results && search.results.length > 0 ? (
-              <span className="text-emerald-600 font-medium">{search.results.length} results referenced</span>
-            ) : (
-              <span className="text-slate-400">Skipped (general reasoning query)</span>
-            )}
-          </div>
-          {search.query && (
-            <span className="italic truncate max-w-[200px]" title={search.query}>
-              "{search.query}"
-            </span>
-          )}
-        </div>
+      {(searchResultCount > 0 || searchUnavailable) && (
+        <p className="mt-2 flex items-center gap-2 border-t border-tron-line pt-2 text-sm text-tron-muted">
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {searchUnavailable
+            ? (ja ? 'ウェブ検索は現在利用できません。' : 'Web search is temporarily unavailable.')
+            : (ja ? '検索結果 ' + searchResultCount + ' 件を参照' : searchResultCount + (searchResultCount === 1 ? ' source referenced' : ' sources referenced'))}
+        </p>
       )}
     </div>
   );
@@ -116,6 +106,8 @@ interface CodeBlockCardProps {
 }
 
 const CodeBlockCard: React.FC<CodeBlockCardProps> = ({ language, code }) => {
+  const { uiLocale } = useApp();
+  const ja = uiLocale === 'ja';
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -143,25 +135,26 @@ const CodeBlockCard: React.FC<CodeBlockCardProps> = ({ language, code }) => {
           <span className="font-mono font-bold uppercase tracking-wider text-slate-300">
             {language}
           </span>
-          <span className="text-[10px] text-slate-500 font-mono">
-            {lineCount} {lineCount === 1 ? 'line' : 'lines'}
+          <span className="text-[10px] text-slate-400 font-mono">
+            {ja ? lineCount + ' 行' : lineCount + (lineCount === 1 ? ' line' : ' lines')}
           </span>
         </div>
 
         <button
           onClick={handleCopy}
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 hover:text-white text-slate-300 transition-colors text-[11px] font-semibold"
-          title="Copy full code"
+          type="button"
+          aria-label={copied ? (ja ? 'コピーしました' : 'Code copied') : (ja ? 'コードをコピー' : 'Copy code')}
         >
           {copied ? (
             <>
               <Check className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400">Copied!</span>
+              <span className="text-emerald-400">{ja ? 'コピー済み' : 'Copied'}</span>
             </>
           ) : (
             <>
               <Copy className="w-3.5 h-3.5 text-slate-400" />
-              <span>Copy Code</span>
+              <span>{ja ? 'コードをコピー' : 'Copy code'}</span>
             </>
           )}
         </button>
@@ -189,7 +182,7 @@ function highlightCode(code: string, _language: string): React.ReactNode[] {
 
     return (
       <div key={lineIdx} className="table-row">
-        <span className="table-cell pr-4 select-none text-slate-600 text-right text-[11px] w-8">
+        <span className="table-cell pr-4 select-none text-slate-400 text-right text-[11px] w-8">
           {lineIdx + 1}
         </span>
         <span className="table-cell whitespace-pre">{tokens}</span>
@@ -205,7 +198,7 @@ function tokenizeLine(line: string): React.ReactNode[] {
   // Check for whole line comment
   const trimmed = line.trim();
   if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
-    return [<span key={0} className="text-slate-500 italic">{line}</span>];
+    return [<span key={0} className="text-slate-400 italic">{line}</span>];
   }
 
   // Tokenize words, strings, symbols
@@ -284,14 +277,14 @@ function formatInlineElements(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={nodes.length}
-          className="px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200/60 font-mono text-[11px] text-blue-700 font-semibold"
+          className="px-1.5 py-0.5 rounded-md bg-tron-selected border border-tron-line font-mono text-[11px] text-tron-ink-accent font-semibold"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       nodes.push(
-        <strong key={nodes.length} className="font-bold text-slate-900">
+        <strong key={nodes.length} className="font-bold text-tron-ink">
           {token.slice(2, -2)}
         </strong>
       );

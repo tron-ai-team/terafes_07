@@ -541,6 +541,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     expect(seen.voiceTurns[0].sessionId).toBe(seen.voiceTurns[1].sessionId);
     expect(seen.voiceTurns[0].filename).toBe('mic.mp4');
     expect(seen.voiceTurns[0].aiProfile).toBe('BALANCED');
+    expect(seen.voiceTurns[0].sessionId).toMatch(/^voice-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 
     // Replay reuses cached URL without firing another TTS/voice turn
     await page.getByTestId('voice-replay-btn').click();

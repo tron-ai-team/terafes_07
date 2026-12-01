@@ -75,7 +75,8 @@ async function mockApplication(page: Page, options: { guest?: boolean; language?
         const reply = 'Reply fixture\n\n```text\n' + longLine + '\n```';
         messages.push({ id: messages.length + 1, role: 'user', content: body.messages.at(-1).content, createdAt: date },
           { id: messages.length + 2, role: 'assistant', content: reply, createdAt: date });
-        return route.fulfill({ json: { reply, aiProfile: body.aiProfile, language: 'en' } });
+        return route.fulfill({ json: { reply, aiProfile: body.aiProfile, language: 'en',
+          search: { mode: 'auto', status: 'skipped', performed: false, detail: 'general reasoning query' } } });
       }
       default:
         return route.fulfill({ json: [] });
@@ -122,7 +123,10 @@ test('AI picker uses the current theme and keyboard, follows global preferences 
   await expect(page.getByRole('button', { name: /AI experience · Deep/ })).toHaveCount(2);
   await page.getByRole('textbox', { name: 'Message' }).fill('Test a new conversation');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(page.getByText('Reply fixture', { exact: false }).first()).toBeVisible();
+  const reply = page.getByText('Reply fixture', { exact: true });
+  await expect(reply).toBeVisible();
+  await expect(reply).toHaveCSS('color', 'rgb(233, 242, 255)');
+  await expect(page.getByText(/general reasoning query|skipped/i)).toHaveCount(0);
   await expect.poll(() => fixture.sentPools).toEqual(['DEEP']);
   await global.click();
   await picker.getByRole('option', { name: /Quick/ }).click();

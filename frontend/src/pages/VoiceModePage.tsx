@@ -1,3 +1,4 @@
+import { createConversationId } from '../utils/conversationId';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { TronLogo } from '../components/common/TronLogo';
@@ -112,7 +113,7 @@ export const VoiceModePage: React.FC = () => {
   if (!playerRef.current) {
     playerRef.current = new TronAudioPlayer();
   }
-  const sessionIdRef = useRef<string>('voice-' + Date.now());
+  const sessionIdRef = useRef<string>('');
   const sessionGenerationRef = useRef<number>(0);
   const turnAbortControllerRef = useRef<AbortController | null>(null);
 
@@ -736,7 +737,7 @@ export const VoiceModePage: React.FC = () => {
     playerRef.current?.stop({ clearReplay: true });
 
     sessionGenerationRef.current += 1;
-    sessionIdRef.current = 'voice-' + Date.now();
+    sessionIdRef.current = createConversationId('voice');
     setHasStartedSession(true);
     setIsActive(true);
     isActiveRef.current = true;
@@ -865,7 +866,7 @@ export const VoiceModePage: React.FC = () => {
 
     if (!isActiveRef.current) {
       sessionGenerationRef.current += 1;
-      sessionIdRef.current = 'voice-text-' + Date.now();
+      sessionIdRef.current = createConversationId('voice-text');
       setHasStartedSession(true);
       setIsActive(true);
       isActiveRef.current = true;

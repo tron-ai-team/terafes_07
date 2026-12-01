@@ -11,7 +11,7 @@ public class TtsProperties {
     private int speakerId = 13;
     private int timeoutSeconds = 30;
     private int audioTtlSeconds = 600;
-    private int maxStoredClips = 20;
+    private int maxStoredClips = 200;
 
     public String getBaseUrl() {
         return baseUrl;

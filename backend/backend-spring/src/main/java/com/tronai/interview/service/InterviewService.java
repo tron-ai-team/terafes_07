@@ -525,6 +525,39 @@ public class InterviewService {
         return sessionManager.getSession(interviewId);
     }
 
+    /**
+     * Validates ownership and current turn index BEFORE calling Speech-to-Text
+     * so unauthorized, nonexistent, finished, or stale requests cannot consume STT quota.
+     */
+    @Transactional(readOnly = true)
+    public InterviewSession validateVoiceTurnAccess(String interviewId, Integer clientQuestionIndex) {
+        InterviewSessionEntity sessionEntity = interviewSessionRepository.findById(interviewId)
+                .orElseThrow(() -> new InterviewException(HttpStatus.NOT_FOUND, "Interview session was not found"));
+
+        Optional<UserPrincipal> optUser = SecurityUtils.getCurrentUser();
+        if (optUser.isPresent()
+                && sessionEntity.getUser() != null
+                && !sessionEntity.getUser().getId().equals(optUser.get().getId())) {
+            throw new InterviewException(HttpStatus.NOT_FOUND, "Interview session was not found");
+        }
+
+        InterviewSession session = sessionManager.getSession(interviewId);
+        session.getLock().lock();
+        try {
+            if (session.isFinished() || sessionEntity.isFinished()) {
+                throw new InterviewException(HttpStatus.CONFLICT, "This interview has already ended");
+            }
+            if (clientQuestionIndex != null && clientQuestionIndex != session.getCurrentQuestionIndex()) {
+                log.warn("Pre-STT stale index rejected for session [{}]. Client sent {}, Server current is {}",
+                        interviewId, clientQuestionIndex, session.getCurrentQuestionIndex());
+                throw new InterviewException(HttpStatus.CONFLICT, "This interview turn was already submitted");
+            }
+            return session;
+        } finally {
+            session.getLock().unlock();
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<InterviewSummaryDto> listUserInterviews(Long userId) {
         List<InterviewSessionEntity> sessions = interviewSessionRepository.findByUserIdOrderByStartedAtDesc(userId);

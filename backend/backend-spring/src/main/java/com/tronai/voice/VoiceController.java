@@ -22,6 +22,7 @@ import java.io.IOException;
 @Tag(name = "Voice", description = "Voice turn, speech synthesis, and audio playback endpoints")
 public class VoiceController {
 
+    private static final int MAX_AUDIO_UPLOAD_BYTES = 10 * 1024 * 1024;
     private final VoiceService voiceService;
     private final AudioStoreService audioStoreService;
 
@@ -52,6 +53,12 @@ public class VoiceController {
             bytes = file.getBytes();
         } catch (IOException ex) {
             throw new VoiceException(HttpStatus.BAD_REQUEST, "Failed to read audio file", ex);
+        }
+        if (bytes.length == 0) {
+            throw new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty");
+        }
+        if (bytes.length > MAX_AUDIO_UPLOAD_BYTES) {
+            throw new VoiceException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio exceeds the 10MB upload limit");
         }
 
         String filename = file.getOriginalFilename();

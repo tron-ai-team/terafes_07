@@ -10,6 +10,7 @@ import {
 
 import { LEGACY_API_URL, CORE_API_URL } from '../config/api';
 import { apiFetch, parseErrorDetail } from './httpClient';
+import { getAudioExtensionForMimeType } from '../utils/audioRecorder';
 
 export const BACKEND_BASE_URL = CORE_API_URL;
 export { LEGACY_API_URL, CORE_API_URL };
@@ -52,11 +53,52 @@ export interface V1InterviewVoiceAnswerResponse {
   isFinished: boolean;
   audio_url: string;
   audioContentType: string;
+  speechSupported?: boolean;
+  speechDetail?: string;
+  browserSpeechFallback?: boolean;
+  ttsProvider?: string;
   latency_ms: {
     stt: number;
     llm: number;
     tts: number;
     total: number;
+  };
+}
+
+export interface V1InterviewTranscribeResponse {
+  interviewId: string;
+  transcript: string;
+  language: string;
+  latency_ms: {
+    stt: number;
+    llm: number;
+    tts: number;
+    total: number;
+  };
+}
+
+function createTimedAbortSignal(timeoutMs: number, externalSignal?: AbortSignal): {
+  signal: AbortSignal;
+  cleanup: () => void;
+} {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error('Request timed out')), timeoutMs);
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    },
   };
 }
 
@@ -134,8 +176,7 @@ export const tronApi = {
     interviewId: string,
     questionIndex: number,
     _totalQuestions: number,
-    answerText: string,
-    _audioBlob?: Blob
+    answerText: string
   ): Promise<InterviewAnswerSubmissionResult> {
     const res = await apiFetch(`/api/v1/interviews/${interviewId}/answers`, {
       method: 'POST',
@@ -218,6 +259,7 @@ export const tronApi = {
   async resumeInterview(interviewId: string): Promise<{
     id: string;
     config?: InterviewConfig;
+    language?: string;
     transcript?: TranscriptMessage[];
     currentQuestionIndex?: number;
     questionCount?: number;
@@ -242,33 +284,81 @@ export const tronApi = {
   },
 
   /**
+   * Transcribe interview candidate speech ONLY (no standalone chat/TTS, no turn advance).
+   * POST /api/v1/interviews/{interview_id}/voice-transcribe
+   */
+  async transcribeInterviewVoice(
+    interviewId: string,
+    audioBlob: Blob,
+    questionIndex?: number,
+    externalSignal?: AbortSignal
+  ): Promise<V1InterviewTranscribeResponse> {
+    const formData = new FormData();
+    const ext = getAudioExtensionForMimeType(audioBlob.type);
+    formData.append('file', audioBlob, `answer.${ext}`);
+    if (typeof questionIndex === 'number') {
+      formData.append('question_index', questionIndex.toString());
+    }
+
+    const { signal, cleanup } = createTimedAbortSignal(45_000, externalSignal);
+    try {
+      const res = await apiFetch(`/api/v1/interviews/${interviewId}/voice-transcribe`, {
+        method: 'POST',
+        body: formData,
+        signal,
+      });
+
+      if (!res.ok) {
+        const detail = await parseErrorDetail(res);
+        const error: Error & { status?: number } = new Error(
+          detail || `Interview transcription failed with status ${res.status}`
+        );
+        error.status = res.status;
+        throw error;
+      }
+
+      return await res.json();
+    } finally {
+      cleanup();
+    }
+  },
+
+  /**
    * Submit interview voice answer audio to dedicated backend route
    * POST /api/v1/interviews/{interview_id}/voice-answer
    */
   async submitInterviewVoiceAnswer(
     interviewId: string,
     audioBlob: Blob,
-    questionIndex: number
+    questionIndex: number,
+    externalSignal?: AbortSignal
   ): Promise<V1InterviewVoiceAnswerResponse> {
     const formData = new FormData();
-    const isWebm = audioBlob.type.includes('webm');
-    const filename = isWebm ? 'answer.webm' : 'answer.wav';
-    formData.append('file', audioBlob, filename);
+    const ext = getAudioExtensionForMimeType(audioBlob.type);
+    formData.append('file', audioBlob, `answer.${ext}`);
     formData.append('question_index', questionIndex.toString());
 
-    const res = await apiFetch(`/api/v1/interviews/${interviewId}/voice-answer`, {
-      method: 'POST',
-      body: formData,
-    });
+    const { signal, cleanup } = createTimedAbortSignal(65_000, externalSignal);
+    try {
+      const res = await apiFetch(`/api/v1/interviews/${interviewId}/voice-answer`, {
+        method: 'POST',
+        body: formData,
+        signal,
+      });
 
-    if (!res.ok) {
-      const detail = await parseErrorDetail(res);
-      const error: any = new Error(detail || `Interview voice answer failed with status ${res.status}`);
-      error.status = res.status;
-      throw error;
+      if (!res.ok) {
+        const detail = await parseErrorDetail(res);
+        const error: Error & { status?: number } = new Error(
+          detail || `Interview voice answer failed with status ${res.status}`
+        );
+        error.status = res.status;
+        throw error;
+      }
+
+      return await res.json();
+    } finally {
+      cleanup();
     }
-
-    return await res.json();
   },
 
   /**
@@ -278,12 +368,12 @@ export const tronApi = {
     audioBlob: Blob,
     sessionId?: string,
     language?: string,
-    aiProfile?: string
+    aiProfile?: string,
+    externalSignal?: AbortSignal
   ): Promise<V1VoiceTurnResponse> {
     const formData = new FormData();
-    const isWebm = audioBlob.type.includes('webm');
-    const filename = isWebm ? 'mic.webm' : 'mic.wav';
-    formData.append('file', audioBlob, filename);
+    const ext = getAudioExtensionForMimeType(audioBlob.type);
+    formData.append('file', audioBlob, `mic.${ext}`);
     if (sessionId) {
       formData.append('session_id', sessionId);
     }
@@ -294,40 +384,62 @@ export const tronApi = {
       formData.append('aiProfile', aiProfile);
     }
 
-    const res = await apiFetch('/api/v1/voice/turn', {
-      method: 'POST',
-      body: formData,
-    });
+    const { signal, cleanup } = createTimedAbortSignal(65_000, externalSignal);
+    try {
+      const res = await apiFetch('/api/v1/voice/turn', {
+        method: 'POST',
+        body: formData,
+        signal,
+      });
 
-    if (!res.ok) {
-      const detail = await parseErrorDetail(res);
-      throw new Error(detail || `Voice processing failed with status ${res.status}`);
+      if (!res.ok) {
+        const detail = await parseErrorDetail(res);
+        const error: Error & { status?: number } = new Error(
+          detail || `Voice processing failed with status ${res.status}`
+        );
+        error.status = res.status;
+        throw error;
+      }
+
+      return await res.json();
+    } finally {
+      cleanup();
     }
-
-    return await res.json();
   },
 
   /**
    * Synthesize speech via shared SpeechSynthesisRouter (Gemini Algenib primary).
    * POST /demo/voice/speak — same router as interview voice-answer TTS.
    */
-  async synthesizeSpeech(text: string, language?: string): Promise<string> {
-    const cleanText = text.trim().slice(0, 399);
+  async synthesizeSpeech(
+    text: string,
+    language?: string,
+    externalSignal?: AbortSignal
+  ): Promise<string> {
+    const cleanText = text.replace(/\s+/g, ' ').trim().slice(0, 1150);
     const body: { text: string; language?: string } = { text: cleanText };
     if (language && language.trim()) {
       body.language = language.trim();
     }
-    const res = await apiFetch('/demo/voice/speak', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
 
-    if (!res.ok) {
-      throw new Error(`TTS synthesis failed with status ${res.status}`);
+    const { signal, cleanup } = createTimedAbortSignal(45_000, externalSignal);
+    try {
+      const res = await apiFetch('/demo/voice/speak', {
+        method: 'POST',
+        body: JSON.stringify(body),
+        signal,
+      });
+
+      if (!res.ok) {
+        const detail = await parseErrorDetail(res);
+        throw new Error(detail || `TTS synthesis failed with status ${res.status}`);
+      }
+
+      const blob = await res.blob();
+      return URL.createObjectURL(blob);
+    } finally {
+      cleanup();
     }
-
-    const blob = await res.blob();
-    return URL.createObjectURL(blob);
   },
 
   /**

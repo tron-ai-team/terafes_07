@@ -18,6 +18,7 @@ public class InterviewConfigDto {
     private String type; // "general" | "technical" | "hr" | "behavioral"
     private String difficulty; // "beginner" | "intermediate" | "advanced"
     private String mode; // "manual" | "auto"
+    private String answerMode; // "voice" | "text"
     private Integer questionCount;
     private String cvFileName;
     private String cvFileData;
@@ -110,6 +111,14 @@ public class InterviewConfigDto {
 
     public void setMode(String mode) {
         this.mode = mode;
+    }
+
+    public String getAnswerMode() {
+        return answerMode;
+    }
+
+    public void setAnswerMode(String answerMode) {
+        this.answerMode = answerMode;
     }
 
     public Integer getQuestionCount() {

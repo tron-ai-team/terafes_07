@@ -30,6 +30,16 @@ public class GeminiTtsProperties {
 
     private String model = "gemini-3.8-flash-lite-tts";
 
+    /**
+     * Ordered Algenib TTS fallback models if the primary model hits per-day or per-minute quotas.
+     * Supports both Interactions SSE ({@code gemini-3.8-*}) and {@code :generateContent}
+     * ({@code gemini-3.1-flash-tts-preview}, {@code gemini-2.5-flash-preview-tts}).
+     */
+    private java.util.List<String> fallbackModels = java.util.List.of(
+            "gemini-3.8-flash-tts",
+            "gemini-3.1-flash-tts-preview",
+            "gemini-2.5-flash-preview-tts");
+
     /** Approved voice preset for both English and Japanese. */
     private String voice = "Algenib";
 
@@ -45,10 +55,14 @@ public class GeminiTtsProperties {
     private int maxInputChars = 1200;
 
     /**
-     * After a Gemini TTS failure, skip Gemini for this many seconds and use fallbacks
-     * to avoid hammering a failing endpoint.
+     * After a transient Gemini TTS failure on a model, skip that model for this many seconds.
      */
     private int failureCooldownSeconds = 30;
+
+    /**
+     * After a daily quota exhaustion (429 RPD) or unsupported-model error, skip that model longer.
+     */
+    private int dailyQuotaCooldownSeconds = 600;
 
     public boolean isEnabled() {
         return enabled;
@@ -80,6 +94,14 @@ public class GeminiTtsProperties {
 
     public void setModel(String model) {
         this.model = model;
+    }
+
+    public java.util.List<String> getFallbackModels() {
+        return fallbackModels;
+    }
+
+    public void setFallbackModels(java.util.List<String> fallbackModels) {
+        this.fallbackModels = fallbackModels == null ? java.util.List.of() : java.util.List.copyOf(fallbackModels);
     }
 
     public String getVoice() {
@@ -136,5 +158,13 @@ public class GeminiTtsProperties {
 
     public void setFailureCooldownSeconds(int failureCooldownSeconds) {
         this.failureCooldownSeconds = failureCooldownSeconds;
+    }
+
+    public int getDailyQuotaCooldownSeconds() {
+        return dailyQuotaCooldownSeconds;
+    }
+
+    public void setDailyQuotaCooldownSeconds(int dailyQuotaCooldownSeconds) {
+        this.dailyQuotaCooldownSeconds = dailyQuotaCooldownSeconds;
     }
 }

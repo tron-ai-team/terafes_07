@@ -68,4 +68,29 @@ class GroqWhisperSpeechToTextProviderTest {
                 provider.transcribe("a.wav", "audio/wav", new byte[]{1, 2}, "ja", AiProfile.FAST));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.getStatus());
     }
+
+    @Test
+    @DisplayName("Resolves browser-appropriate filename and MIME across Chrome WebM, Safari MP4, OGG, and WAV")
+    void resolvesBrowserFormatsConsistently() {
+        var safari = GroqWhisperSpeechToTextProvider.resolveAudioPart("mic.mp4", "audio/mp4;codecs=mp4a.40.2");
+        assertEquals("mic.mp4", safari.filename());
+        assertEquals("audio/mp4", safari.mediaType().toString());
+
+        var chrome = GroqWhisperSpeechToTextProvider.resolveAudioPart("blob", "audio/webm;codecs=opus");
+        assertEquals("audio.webm", chrome.filename());
+        assertEquals("audio/webm", chrome.mediaType().toString());
+
+        var ogg = GroqWhisperSpeechToTextProvider.resolveAudioPart("answer.ogg", "audio/ogg;codecs=opus");
+        assertEquals("answer.ogg", ogg.filename());
+        assertEquals("audio/ogg", ogg.mediaType().toString());
+    }
+
+    @Test
+    @DisplayName("Normalizes EN/JA hints without defaulting blank language to Japanese")
+    void normalizesLanguageHintsWithoutForcingJapanese() {
+        assertEquals("en", GroqWhisperSpeechToTextProvider.normalizeLanguage("english"));
+        assertEquals("ja", GroqWhisperSpeechToTextProvider.normalizeLanguage("japanese"));
+        assertNull(GroqWhisperSpeechToTextProvider.normalizeLanguage(null));
+        assertNull(GroqWhisperSpeechToTextProvider.normalizeLanguage("   "));
+    }
 }

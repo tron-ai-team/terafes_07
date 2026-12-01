@@ -8,6 +8,8 @@ import com.tronai.voice.VoiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -18,7 +20,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.util.Locale;
 
 /**
  * Local Speech-to-Text via the standalone faster-whisper worker (:8091).
@@ -65,8 +69,35 @@ public class RemoteWhisperSpeechToTextProvider {
             throw new VoiceException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio exceeds the 4MB limit");
         }
 
-        String safeFilename = (filename != null && !filename.isBlank()) ? filename : "audio.wav";
-        String safeLanguage = (language != null && !language.isBlank()) ? language : "ja";
+        String baseMime = contentType == null ? "" : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+        String rawName = (filename != null && !filename.isBlank()) ? filename.trim() : "";
+        int dot = rawName.lastIndexOf('.');
+        String ext = dot >= 0 ? rawName.substring(dot).toLowerCase(Locale.ROOT) : "";
+
+        String safeFilename;
+        MediaType partMediaType;
+        if (baseMime.contains("mp4") || baseMime.contains("m4a") || baseMime.contains("aac")
+                || ".mp4".equals(ext) || ".m4a".equals(ext)) {
+            safeFilename = (".mp4".equals(ext) || ".m4a".equals(ext)) ? rawName : "audio.mp4";
+            partMediaType = MediaType.parseMediaType("audio/mp4");
+        } else if (baseMime.contains("webm") || ".webm".equals(ext)) {
+            safeFilename = ".webm".equals(ext) ? rawName : "audio.webm";
+            partMediaType = MediaType.parseMediaType("audio/webm");
+        } else if (baseMime.contains("ogg") || ".ogg".equals(ext)) {
+            safeFilename = ".ogg".equals(ext) ? rawName : "audio.ogg";
+            partMediaType = MediaType.parseMediaType("audio/ogg");
+        } else if (baseMime.contains("flac") || ".flac".equals(ext)) {
+            safeFilename = ".flac".equals(ext) ? rawName : "audio.flac";
+            partMediaType = MediaType.parseMediaType("audio/flac");
+        } else if (baseMime.contains("mpeg") || baseMime.contains("mp3") || ".mp3".equals(ext)) {
+            safeFilename = ".mp3".equals(ext) ? rawName : "audio.mp3";
+            partMediaType = MediaType.parseMediaType("audio/mpeg");
+        } else {
+            safeFilename = ".wav".equals(ext) ? rawName : "audio.wav";
+            partMediaType = MediaType.parseMediaType("audio/wav");
+        }
+
+        String safeLanguage = normalizeLanguage(language);
         String profileName = (profile != null ? profile : AiProfile.FAST).name();
 
         ByteArrayResource resource = new ByteArrayResource(data) {
@@ -76,9 +107,15 @@ public class RemoteWhisperSpeechToTextProvider {
             }
         };
 
+        HttpHeaders partHeaders = new HttpHeaders();
+        partHeaders.setContentType(partMediaType);
+        HttpEntity<ByteArrayResource> fileEntity = new HttpEntity<>(resource, partHeaders);
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", resource);
-        body.add("language", safeLanguage);
+        body.add("file", fileEntity);
+        if (safeLanguage != null) {
+            body.add("language", safeLanguage);
+        }
         body.add("profile", profileName);
 
         try {
@@ -111,6 +148,9 @@ public class RemoteWhisperSpeechToTextProvider {
 
         } catch (ResourceAccessException ex) {
             log.error("STT worker connection or timeout error: {}", ex.getMessage());
+            if (ex.getCause() instanceof SocketTimeoutException) {
+                throw new VoiceException(HttpStatus.GATEWAY_TIMEOUT, "STT service timed out", ex);
+            }
             throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE, "STT service is unavailable", ex);
 
         } catch (VoiceException ex) {
@@ -120,6 +160,18 @@ public class RemoteWhisperSpeechToTextProvider {
             log.error("STT provider unexpected error: {}", ex.getMessage(), ex);
             throw new VoiceException(HttpStatus.INTERNAL_SERVER_ERROR, "Speech transcription failed", ex);
         }
+    }
+
+    private static String normalizeLanguage(String language) {
+        if (language == null || language.isBlank()) {
+            return null;
+        }
+        String clean = language.trim().toLowerCase(Locale.ROOT);
+        return switch (clean) {
+            case "jp", "ja", "japanese" -> "ja";
+            case "en", "english" -> "en";
+            default -> clean.length() > 2 ? clean.substring(0, 2) : clean;
+        };
     }
 
     public boolean isAvailable() {

@@ -8,6 +8,8 @@ import com.tronai.voice.VoiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -18,7 +20,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.util.Locale;
 
 /**
  * Cloud Speech-to-Text via Groq Whisper ({@code /openai/v1/audio/transcriptions}).
@@ -76,7 +80,7 @@ public class GroqWhisperSpeechToTextProvider {
             throw new VoiceException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio exceeds the 25MB Groq STT limit");
         }
 
-        String safeFilename = (filename != null && !filename.isBlank()) ? filename : "audio.wav";
+        ResolvedPart audioPart = resolveAudioPart(filename, contentType);
         String safeLanguage = normalizeLanguage(language);
         String model = sttProperties.getGroqModel();
         if (!hasText(model)) {
@@ -86,12 +90,16 @@ public class GroqWhisperSpeechToTextProvider {
         ByteArrayResource resource = new ByteArrayResource(data) {
             @Override
             public String getFilename() {
-                return safeFilename;
+                return audioPart.filename();
             }
         };
 
+        HttpHeaders partHeaders = new HttpHeaders();
+        partHeaders.setContentType(audioPart.mediaType());
+        HttpEntity<ByteArrayResource> fileEntity = new HttpEntity<>(resource, partHeaders);
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", resource);
+        body.add("file", fileEntity);
         body.add("model", model);
         body.add("response_format", "verbose_json");
         if (hasText(safeLanguage)) {
@@ -121,9 +129,9 @@ public class GroqWhisperSpeechToTextProvider {
             }
 
             double duration = root.path("duration").asDouble(0.0);
-            String detected = root.path("language").asText(safeLanguage);
+            String detected = root.path("language").asText(safeLanguage != null ? safeLanguage : "");
             if (!hasText(detected)) {
-                detected = safeLanguage;
+                detected = safeLanguage != null ? safeLanguage : "";
             }
             return new SttTranscriptionResult(text, duration, detected);
 
@@ -131,14 +139,27 @@ public class GroqWhisperSpeechToTextProvider {
             throw ex;
         } catch (RestClientResponseException ex) {
             String detail = extractDetail(ex.getResponseBodyAsString(), "Speech transcription failed");
-            HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
-            if (status == null) {
+            int rawCode = ex.getStatusCode().value();
+            HttpStatus status;
+            if (rawCode == 401 || rawCode == 403) {
+                // Never pass upstream provider auth failure as HTTP 401 (would trigger client session logout).
                 status = HttpStatus.SERVICE_UNAVAILABLE;
+                detail = "Cloud STT provider authentication or permission failed";
+            } else if (rawCode == 429) {
+                status = HttpStatus.TOO_MANY_REQUESTS;
+            } else {
+                status = HttpStatus.resolve(rawCode);
+                if (status == null) {
+                    status = HttpStatus.SERVICE_UNAVAILABLE;
+                }
             }
-            log.warn("Groq Whisper HTTP {}: {}", status.value(), detail);
+            log.warn("Groq Whisper HTTP {}: {}", rawCode, detail);
             throw new VoiceException(status, detail, ex);
         } catch (ResourceAccessException ex) {
             log.error("Groq Whisper connection or timeout: {}", ex.getMessage());
+            if (ex.getCause() instanceof SocketTimeoutException) {
+                throw new VoiceException(HttpStatus.GATEWAY_TIMEOUT, "STT service timed out", ex);
+            }
             throw new VoiceException(HttpStatus.SERVICE_UNAVAILABLE, "STT service is unavailable", ex);
         } catch (Exception ex) {
             log.error("Groq Whisper unexpected error: {}", ex.getMessage(), ex);
@@ -146,15 +167,49 @@ public class GroqWhisperSpeechToTextProvider {
         }
     }
 
-    private static String normalizeLanguage(String language) {
-        if (language == null || language.isBlank()) {
-            return "ja";
+    static ResolvedPart resolveAudioPart(String filename, String contentType) {
+        String baseMime = contentType == null ? "" : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+        String cleanName = filename == null ? "" : filename.trim();
+        int dot = cleanName.lastIndexOf('.');
+        String ext = dot >= 0 ? cleanName.substring(dot).toLowerCase(Locale.ROOT) : "";
+
+        if (baseMime.contains("mp4") || baseMime.contains("m4a") || baseMime.contains("aac")
+                || ".mp4".equals(ext) || ".m4a".equals(ext)) {
+            String resolvedName = (".m4a".equals(ext) || ".mp4".equals(ext)) ? cleanName : "audio.mp4";
+            MediaType mt = ".m4a".equals(ext) ? MediaType.parseMediaType("audio/mp4") : MediaType.parseMediaType("audio/mp4");
+            return new ResolvedPart(resolvedName, mt);
         }
-        String code = language.trim().toLowerCase();
+        if (baseMime.contains("webm") || ".webm".equals(ext)) {
+            return new ResolvedPart(cleanName.endsWith(".webm") ? cleanName : "audio.webm",
+                    MediaType.parseMediaType("audio/webm"));
+        }
+        if (baseMime.contains("ogg") || ".ogg".equals(ext)) {
+            return new ResolvedPart(cleanName.endsWith(".ogg") ? cleanName : "audio.ogg",
+                    MediaType.parseMediaType("audio/ogg"));
+        }
+        if (baseMime.contains("flac") || ".flac".equals(ext)) {
+            return new ResolvedPart(cleanName.endsWith(".flac") ? cleanName : "audio.flac",
+                    MediaType.parseMediaType("audio/flac"));
+        }
+        if (baseMime.contains("mpeg") || baseMime.contains("mp3") || ".mp3".equals(ext)) {
+            return new ResolvedPart(cleanName.endsWith(".mp3") ? cleanName : "audio.mp3",
+                    MediaType.parseMediaType("audio/mpeg"));
+        }
+        return new ResolvedPart(cleanName.endsWith(".wav") ? cleanName : "audio.wav",
+                MediaType.parseMediaType("audio/wav"));
+    }
+
+    record ResolvedPart(String filename, MediaType mediaType) {}
+
+    static String normalizeLanguage(String language) {
+        if (language == null || language.isBlank()) {
+            return null;
+        }
+        String code = language.trim().toLowerCase(Locale.ROOT);
         // Whisper expects ISO-639-1; map common aliases.
         return switch (code) {
-            case "jp", "japanese" -> "ja";
-            case "english" -> "en";
+            case "jp", "ja", "japanese" -> "ja";
+            case "en", "english" -> "en";
             default -> code.length() > 2 ? code.substring(0, 2) : code;
         };
     }

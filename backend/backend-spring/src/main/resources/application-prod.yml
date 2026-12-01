@@ -69,9 +69,10 @@ tts:
     base-url: ${MULTILINGUAL_TTS_BASE_URL:}
     timeout-seconds: ${MULTILINGUAL_TTS_TIMEOUT_SECONDS:30}
   gemini:
-    enabled: ${TTS_GEMINI_ENABLED:false}
-    api-key: ${GEMINI_API_KEY:${GEMINI_API_KEY_1:}}
+    enabled: ${TTS_GEMINI_ENABLED:true}
+    api-key: ${GEMINI_API_KEY:${GEMINI_API_KEY_1:${GEMINI_API_KEY_2:${GEMINI_API_KEY_3:${GEMINI_API_KEY_4:}}}}}
     model: ${TTS_GEMINI_MODEL:gemini-3.8-flash-lite-tts}
+    fallback-models: ${TTS_GEMINI_FALLBACK_MODELS:gemini-3.8-flash-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts}
     voice: ${TTS_GEMINI_VOICE:Algenib}
     style: "${TTS_GEMINI_STYLE:Low, resonant pitch; calm cinematic AI with subtle synthetic resonance, crisp diction and natural conversational pacing.}"
     sample-rate: ${TTS_GEMINI_SAMPLE_RATE:24000}
@@ -79,6 +80,7 @@ tts:
     timeout-seconds: ${TTS_GEMINI_TIMEOUT_SECONDS:45}
     max-input-chars: ${TTS_GEMINI_MAX_INPUT_CHARS:1200}
     failure-cooldown-seconds: ${TTS_GEMINI_FAILURE_COOLDOWN_SECONDS:30}
+    daily-quota-cooldown-seconds: ${TTS_GEMINI_DAILY_QUOTA_COOLDOWN_SECONDS:600}
   elevenlabs:
     enabled: ${TTS_ELEVENLABS_ENABLED:false}
     api-key: ${ELEVENLABS_API_KEY:}
@@ -88,7 +90,7 @@ tts:
     timeout-seconds: ${TTS_ELEVENLABS_TIMEOUT_SECONDS:45}
     max-input-chars: ${TTS_ELEVENLABS_MAX_INPUT_CHARS:1200}
   groq:
-    enabled: ${TTS_GROQ_ENABLED:true}
+    enabled: ${TTS_GROQ_ENABLED:false}
     model-english: ${TTS_GROQ_MODEL_ENGLISH:canopylabs/orpheus-v1-english}
     voice-english: ${TTS_GROQ_VOICE_ENGLISH:troy}
     timeout-seconds: ${TTS_GROQ_TIMEOUT_SECONDS:30}
@@ -102,6 +104,7 @@ voicevox:
   base-url: ${VOICEVOX_BASE_URL:}
   speaker-id: ${VOICEVOX_SPEAKER_ID:13}
   timeout-seconds: ${VOICEVOX_TIMEOUT_SECONDS:30}
+  max-stored-clips: ${VOICEVOX_MAX_STORED_CLIPS:200}
 
 minio:
   endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}

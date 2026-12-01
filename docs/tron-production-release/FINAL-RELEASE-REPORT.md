@@ -2,9 +2,10 @@
 
 **Mission:** TRON-PRODUCTION-RELEASE-04
 **Branch:** `feature/tron-next-upgrade`
-**Commit:** `465457d8ce73d14e9524ac5a71aa52785c71d599`
+**Code commit:** `465457d8ce73d14e9524ac5a71aa52785c71d599`
+**Branch head:** `c1b06a03` (merge commit superseding the parallel `main` lineage)
 **Pushed:** yes — `origin/feature/tron-next-upgrade`
-**PR:** not created (GitHub CLI is not authenticated on this machine — see §4)
+**PR:** not created (the supplied token has `pull_requests=read` only — see §4)
 **Deployment:** **NOT DEPLOYED**
 **Status:** `CODE COMPLETE AND VERIFIED — RELEASE BLOCKED ON OWNER INPUT`
 
@@ -96,17 +97,30 @@ Both remain on the previously deployed revision. **No production change happened
 
 ## 4. Exact blockers
 
-### B1 — GitHub CLI is not authenticated
+### B1 — GitHub token lacks Pull requests write
 
-`gh auth status` returns *"You are not logged into any GitHub hosts."* Git push works
-through the Windows credential manager, but PR creation, merging through branch
-protection and workflow dispatch all require `gh` authentication.
+The CLI is authenticated as `tt25304025-dev`, and the repository grants `admin` to that
+account. Two fine-grained tokens were supplied; both can read PRs (`pull_requests=read`)
+but creating a PR returns:
 
-Required from the owner, in a terminal on this machine:
-
-```bash
-gh auth login
+```text
+GraphQL: Resource not accessible by personal access token (createPullRequest)
 ```
+
+The same 403 appears on `POST /repos/.../pulls`, and Actions variables are unreadable.
+The token needs, for repository `tron-ai-team/terafes_07`:
+
+- **Pull requests: Read and write**
+- **Contents: Read and write**
+- **Actions: Read and write**
+- **Workflows: Read and write**
+- **Variables: Read** (to confirm `TRON_BACKEND_CD_ENABLED`)
+
+Alternatively create the PR in the browser at
+`https://github.com/tron-ai-team/terafes_07/pull/new/feature/tron-next-upgrade` and
+report its number.
+
+> The token was pasted into the chat by the owner. Rotate it once the release is done.
 
 ### B2 — `origin/main` was force-updated to a parallel lineage
 

@@ -48,9 +48,12 @@ exit /b 1
 set "PATH=%JAVA_HOME%\bin;%PATH%"
 echo [OK] Using Java runtime: %JAVA_EXE%
 
-:: 2. Launch TRON Desktop Agent
-echo [INFO] Starting TRON Desktop Agent...
+:: 2. Launch TRON Desktop Agent (GUI)
+:: SingleInstanceManager refuses a second process for the same identity
+:: (GUI and HeadlessMain share the same mutex — do not also start headless).
+echo [INFO] Starting TRON Desktop Agent (GUI)...
 echo (If an instance is already open, it will be brought to the front.)
+echo (Do not start HeadlessMain alongside this process — same device identity.)
 echo.
 
 if exist "mvnw.cmd" (

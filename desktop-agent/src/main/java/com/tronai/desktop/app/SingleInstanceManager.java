@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.channels.FileChannel;
@@ -19,17 +20,30 @@ import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Reliable single-instance detection and window restoration across processes.
- * Holds an OS file lock on instance.lock and communicates with secondary launches via loopback socket.
+ * Cross-process single-instance guard shared by DesktopAgentApp (GUI) and HeadlessMain.
+ *
+ * <p>Primary mutex: exclusive loopback {@link ServerSocket} bind on a port derived from the
+ * identity directory. This cannot be bypassed by deleting {@code instance.lock} on Windows
+ * (a common failure mode that previously allowed GUI + Headless to both connect WSS).
+ *
+ * <p>Secondary mutex: OS file lock on {@code instance.lock} in the identity directory.
+ * Signaling of a second launch uses the existing SHOW socket protocol / show.request file.
  */
 public final class SingleInstanceManager implements AutoCloseable {
 
+    /** Base port for identity-scoped mutex; + hash offset keeps test temp dirs isolated. */
+    public static final int BASE_MUTEX_PORT = 47821;
+
+    private final Path baseDir;
     private final Path lockFile;
     private final Path portFile;
     private final Path requestFile;
+    private final int mutexPort;
+
+    private ServerSocket mutexSocket;
     private FileChannel channel;
     private FileLock lock;
-    private ServerSocket serverSocket;
+    private ServerSocket signalServerSocket;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile Runnable onShowRequested;
 
@@ -39,15 +53,28 @@ public final class SingleInstanceManager implements AutoCloseable {
 
     public SingleInstanceManager(Path baseDir) {
         Path base = baseDir != null ? baseDir : resolveBaseDir();
+        this.baseDir = base;
         this.lockFile = base.resolve("instance.lock");
         this.portFile = base.resolve("instance.port");
         this.requestFile = base.resolve("show.request");
+        this.mutexPort = mutexPortFor(base);
     }
 
     private static Path resolveBaseDir() {
         Path identity = CredentialStore.defaultFile();
         Path base = identity.getParent();
         return base == null ? Path.of(".") : base;
+    }
+
+    /** Stable loopback port for this identity directory (GUI and Headless must agree). */
+    public static int mutexPortFor(Path baseDir) {
+        Path abs = baseDir == null ? Path.of(".") : baseDir.toAbsolutePath().normalize();
+        int offset = Math.floorMod(abs.toString().toLowerCase().hashCode(), 1000);
+        return BASE_MUTEX_PORT + offset;
+    }
+
+    public int mutexPort() {
+        return mutexPort;
     }
 
     public Path requestFile() {
@@ -58,25 +85,50 @@ public final class SingleInstanceManager implements AutoCloseable {
         return lockFile;
     }
 
+    public Path baseDir() {
+        return baseDir;
+    }
+
     /**
-     * Tries to acquire the primary instance lock.
-     * If another instance holds the lock, notifies that instance to restore its window
-     * and returns false so the caller can cleanly exit.
+     * Tries to become the sole Desktop Agent for this identity.
+     * Returns false when another process already holds the mutex (signals it to restore UI).
      */
     public boolean acquireOrSignal() {
         try {
             Files.createDirectories(lockFile.getParent());
-            channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-            lock = channel.tryLock();
-            if (lock == null) {
-                channel.close();
+
+            // 1) Exclusive loopback port — cannot be defeated by deleting instance.lock.
+            mutexSocket = new ServerSocket();
+            mutexSocket.setReuseAddress(false);
+            try {
+                mutexSocket.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), mutexPort));
+            } catch (Exception bindFail) {
+                closeQuietly(mutexSocket);
+                mutexSocket = null;
                 signalRunningInstance();
                 return false;
             }
-            startServer();
+
+            // 2) File lock — belt-and-suspenders; if it fails after port bind, still treat as owner
+            //    only when file lock is free. If file lock is held by a zombie name, port bind already
+            //    proved uniqueness for this identity path.
+            channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            lock = channel.tryLock();
+            if (lock == null) {
+                // Another JVM holds the file lock (should also hold the port). Yield.
+                closeQuietly(channel);
+                channel = null;
+                closeQuietly(mutexSocket);
+                mutexSocket = null;
+                signalRunningInstance();
+                return false;
+            }
+
+            startSignalServer();
             running.set(true);
             return true;
         } catch (Exception e) {
+            close();
             signalRunningInstance();
             return false;
         }
@@ -90,6 +142,17 @@ public final class SingleInstanceManager implements AutoCloseable {
         Runnable callback = onShowRequested;
         if (callback != null) {
             callback.run();
+        }
+    }
+
+    /** True when the identity mutex port is already bound (another agent is alive). */
+    public static boolean isMutexHeld(Path baseDir) {
+        int port = mutexPortFor(baseDir);
+        try (Socket probe = new Socket()) {
+            probe.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 400);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -123,26 +186,26 @@ public final class SingleInstanceManager implements AutoCloseable {
         }
     }
 
-    private void startServer() {
+    private void startSignalServer() {
         try {
-            serverSocket = new ServerSocket(0, 10, InetAddress.getLoopbackAddress());
-            int port = serverSocket.getLocalPort();
+            signalServerSocket = new ServerSocket(0, 10, InetAddress.getLoopbackAddress());
+            int port = signalServerSocket.getLocalPort();
             Files.writeString(portFile, Integer.toString(port), StandardCharsets.UTF_8);
             Thread listener = new Thread(this::listenLoop, "tron-instance-listener");
             listener.setDaemon(true);
             listener.start();
         } catch (Exception ignored) {
-            // Socket bind failed, file lock still holds
+            // Signal socket optional; mutex port + file lock still hold
         }
     }
 
     private void listenLoop() {
-        while (!serverSocket.isClosed()) {
+        while (signalServerSocket != null && !signalServerSocket.isClosed()) {
             try {
-                Socket client = serverSocket.accept();
+                Socket client = signalServerSocket.accept();
                 handleClient(client);
             } catch (Exception e) {
-                if (serverSocket.isClosed()) {
+                if (signalServerSocket == null || signalServerSocket.isClosed()) {
                     break;
                 }
             }
@@ -168,26 +231,46 @@ public final class SingleInstanceManager implements AutoCloseable {
     @Override
     public void close() {
         running.set(false);
-        try {
-            if (serverSocket != null && !serverSocket.isClosed()) {
-                serverSocket.close();
-            }
-        } catch (Exception ignored) {}
+        closeQuietly(signalServerSocket);
+        signalServerSocket = null;
         try {
             Files.deleteIfExists(portFile);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         try {
             Files.deleteIfExists(requestFile);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         try {
             if (lock != null && lock.isValid()) {
                 lock.release();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
+        lock = null;
+        closeQuietly(channel);
+        channel = null;
+        closeQuietly(mutexSocket);
+        mutexSocket = null;
+    }
+
+    private static void closeQuietly(ServerSocket socket) {
+        if (socket == null) {
+            return;
+        }
         try {
-            if (channel != null && channel.isOpen()) {
-                channel.close();
-            }
-        } catch (Exception ignored) {}
+            socket.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void closeQuietly(FileChannel ch) {
+        if (ch == null) {
+            return;
+        }
+        try {
+            ch.close();
+        } catch (Exception ignored) {
+        }
     }
 }

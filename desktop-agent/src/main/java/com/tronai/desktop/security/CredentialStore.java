@@ -59,22 +59,38 @@ public final class CredentialStore {
                     }
                 }
             } catch (Exception e) {
-                // Recover safely from corrupt/incomplete identity file
-                try {
-                    Path backup = file
-                            .resolveSibling(file.getFileName().toString() + ".corrupt." + System.currentTimeMillis());
-                    Files.copy(file, backup);
-                } catch (Exception ignored) {
+                // Prefer restoring the paired backup over minting a brand-new device UUID.
+                if (restoreFromBackup()) {
+                    dirty = false;
+                } else {
+                    try {
+                        Path backup = file
+                                .resolveSibling(file.getFileName().toString() + ".corrupt." + System.currentTimeMillis());
+                        Files.copy(file, backup);
+                    } catch (Exception ignored) {
+                    }
+                    values = new LinkedHashMap<>();
+                    dirty = true;
                 }
-                values = new LinkedHashMap<>();
-                dirty = true;
             }
+        } else if (restoreFromBackup()) {
+            // Production identity vanished (tests/tools) — recover paired backup.
+            dirty = true; // rewrite primary file from restored values
         }
+        boolean protect = isIdentityProtected();
         if (blank(values.get("deviceUuid"))) {
+            if (protect) {
+                throw new IllegalStateException(
+                        "Protected identity file is missing deviceUuid. Restore from identity.json.bak manually.");
+            }
             values.put("deviceUuid", UUID.randomUUID().toString());
             dirty = true;
         }
         if (blank(values.get("privateKeyPkcs8Base64")) || blank(values.get("publicKeyPem"))) {
+            if (protect && !blank(values.get("credential"))) {
+                throw new IllegalStateException(
+                        "Protected paired identity is missing keys. Restore from identity.json.bak — refusing to regenerate.");
+            }
             KeyPairGenerator generator = KeyPairGenerator.getInstance("Ed25519");
             KeyPair pair = generator.generateKeyPair();
             values.put("publicKeyPem", pem("PUBLIC KEY", pair.getPublic().getEncoded()));
@@ -103,8 +119,14 @@ public final class CredentialStore {
     /**
      * Replaces this installation's device UUID and key pair.
      * Core URL and allowed workspace are kept. This does not run on startup.
+     * Blocked when {@code TRON_IDENTITY_PROTECT=1} or {@code identity.lock} exists.
      */
     public void resetLocalIdentity() throws Exception {
+        if (isIdentityProtected()) {
+            throw new IllegalStateException(
+                    "Identity reset blocked (TRON_IDENTITY_PROTECT or identity.lock). "
+                            + "Unset protection only for intentional re-pairing.");
+        }
         values.remove("credential");
         values.remove("approvalKey");
         values.remove("deviceId");
@@ -119,8 +141,50 @@ public final class CredentialStore {
     public void save() throws Exception {
         Files.createDirectories(file.getParent());
         byte[] json = MAPPER.writerWithDefaultPrettyPrinter().writeValueAsBytes(values);
+        // Keep a paired backup so Maven/tools cannot silently orphan the golden device.
+        Path bak = file.resolveSibling(file.getFileName().toString() + ".bak");
+        if (Files.exists(file) && !blank(values.get("credential")) && !blank(values.get("deviceUuid"))) {
+            try {
+                Files.copy(file, bak, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Exception ignored) {
+            }
+        }
         Files.write(file, json);
+        if (!blank(values.get("credential")) && !blank(values.get("deviceUuid"))) {
+            try {
+                Files.write(bak, json);
+            } catch (Exception ignored) {
+            }
+        }
         restrictPermissions();
+    }
+
+    private boolean restoreFromBackup() {
+        Path bak = file.resolveSibling(file.getFileName().toString() + ".bak");
+        if (!Files.isRegularFile(bak)) {
+            return false;
+        }
+        try {
+            byte[] raw = Files.readAllBytes(bak);
+            @SuppressWarnings("unchecked")
+            Map<String, String> loaded = MAPPER.readValue(raw, Map.class);
+            if (loaded == null || blank(loaded.get("deviceUuid"))) {
+                return false;
+            }
+            values = new LinkedHashMap<>(loaded);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isIdentityProtected() {
+        String env = System.getenv("TRON_IDENTITY_PROTECT");
+        if (env != null && ("1".equals(env.trim()) || "true".equalsIgnoreCase(env.trim()))) {
+            return true;
+        }
+        Path lock = file.resolveSibling("identity.lock");
+        return Files.isRegularFile(lock);
     }
 
     public String deviceUuid() {

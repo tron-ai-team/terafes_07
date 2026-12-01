@@ -157,8 +157,9 @@ public final class AgentRuntime {
         }
         browser.setProfileDirectory(browserProfile(store.deviceUuid()));
 
+        // Non-daemon: HeadlessMain must keep the JVM alive for long native OpenCode runs.
         Thread lifecycleThread = new Thread(this::lifecycleLoop, "tron-agent-lifecycle");
-        lifecycleThread.setDaemon(true);
+        lifecycleThread.setDaemon(false);
         lifecycleThread.start();
     }
 
@@ -471,8 +472,15 @@ public final class AgentRuntime {
                     connected = false;
                     coreOnline = false;
                     String message = e.getMessage() == null ? "Connection failed" : e.getMessage();
-                    ui.status("Offline", "TRON Core: Offline");
-                    if (message.toLowerCase().contains("401") || message.toLowerCase().contains("revoked")) {
+                    Throwable root = e;
+                    while (root.getCause() != null && root.getCause() != root) {
+                        root = root.getCause();
+                    }
+                    String rootMsg = root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage();
+                    ui.status("Offline", "TRON Core: Offline (" + message + ")");
+                    ui.logEvent("Desktop WSS connect failed: " + message + " root=" + rootMsg);
+                    if (message.toLowerCase().contains("401") || message.toLowerCase().contains("revoked")
+                            || rootMsg.toLowerCase().contains("401")) {
                         ui.status("Offline", "Device credential was rejected by TRON Core");
                         ui.logEvent("Device credential was rejected by TRON Core.");
                         sleepWithRetryLock(10);
@@ -844,8 +852,9 @@ public final class AgentRuntime {
                             (message.getAction() != null ? message.getAction().getTool() + " " + message.getAction().getOperation() : "Action");
                     activeTaskStep = stepDesc;
                     ui.taskUpdated(activeTask, activeTaskStatus, activeTaskGoal, activeTaskControlMode, activeTaskStep, waitingUser);
+                    // Non-daemon so long RUN_GOAL / OpenCode work is not killed if the main wait loop wobbles.
                     Thread worker = new Thread(() -> handleAction(message), "desktop-action");
-                    worker.setDaemon(true);
+                    worker.setDaemon(false);
                     worker.start();
                 }
                 case APPROVAL_REQUIRED -> handleApprovalPrompt(message);
@@ -1074,11 +1083,19 @@ public final class AgentRuntime {
         if (current == null || !messageReady(current)) {
             return;
         }
-        try {
-            message.setTimestamp(Instant.now().toString());
-            current.sendText(mapper.writeValueAsString(message), true).join();
-        } catch (Exception e) {
-            connected = false;
+        // Java WebSocket allows only one outstanding sendText; serialize heartbeats vs ACTION_RESULT.
+        synchronized (this) {
+            current = socket;
+            if (current == null || !messageReady(current)) {
+                return;
+            }
+            try {
+                message.setTimestamp(Instant.now().toString());
+                current.sendText(mapper.writeValueAsString(message), true).join();
+            } catch (Exception e) {
+                ui.logEvent("WebSocket send failed: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+                connected = false;
+            }
         }
     }
 

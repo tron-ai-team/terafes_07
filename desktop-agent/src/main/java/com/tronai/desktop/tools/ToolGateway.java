@@ -12,6 +12,7 @@ import com.tronai.desktop.policy.RiskLevel;
 import com.tronai.desktop.policy.WorkspaceGuard;
 import com.tronai.desktop.process.ProcessRegistry;
 import com.tronai.desktop.protocol.ProtocolMessage;
+import com.tronai.desktop.runtime.OpenClawLocalService;
 import com.tronai.desktop.runtime.OpenCodeLocalService;
 import com.tronai.desktop.terminal.OsProcessRunner;
 
@@ -32,6 +33,7 @@ public final class ToolGateway {
     private final ProcessRegistry registry;
     private final PlaywrightController browser;
     private final OpenCodeLocalService openCode;
+    private final OpenClawLocalService openClaw;
     private final BiConsumer<String, String> output;
 
     public ToolGateway(FileTools files, OsProcessRunner processes, ProcessRegistry registry,
@@ -41,6 +43,7 @@ public final class ToolGateway {
         this.registry = registry;
         this.browser = browser;
         this.openCode = new OpenCodeLocalService();
+        this.openClaw = new OpenClawLocalService();
         this.output = output;
     }
 
@@ -76,7 +79,20 @@ public final class ToolGateway {
                 case "TERMINAL", "GIT" -> runCommand(workspace, action, args);
                 case "PROCESS" -> process(workspace, message.getTaskId(), operation, action, args);
                 case "BROWSER" -> browser.execute(operation, args);
-                case "OPENCODE" -> openCode.execute(workspace, operation, args);
+                case "OPENCODE" -> {
+                    Path openCodeCwd = WorkspaceGuard.requireInside(workspace,
+                            action.getWorkingDirectory() == null || action.getWorkingDirectory().isBlank()
+                                    ? workspace : action.getWorkingDirectory(),
+                            "OpenCode working directory");
+                    yield openCode.execute(openCodeCwd.toString(), operation, args);
+                }
+                case "OPENCLAW" -> {
+                    Path clawCwd = WorkspaceGuard.requireInside(workspace,
+                            action.getWorkingDirectory() == null || action.getWorkingDirectory().isBlank()
+                                    ? workspace : action.getWorkingDirectory(),
+                            "OpenClaw working directory");
+                    yield openClaw.execute(clawCwd.toString(), operation, args);
+                }
                 default -> failure("Unknown tool");
             };
         } catch (WorkspaceGuard.WorkspaceViolation violation) {

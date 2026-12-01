@@ -1,0 +1,13 @@
+-- Reviewed contract, not an executable placeholder-password initializer.
+-- Use an authenticated administrator session. Never reuse another application's account.
+-- CREATE DATABASE tron_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- CREATE USER 'tronai_prod'@'localhost' IDENTIFIED BY <secure locally generated password>;
+-- GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES,
+--       CREATE VIEW, SHOW VIEW ON tron_ai.* TO 'tronai_prod'@'localhost';
+-- Create the SAME dedicated account/password/grants at host '127.0.0.1' for relay TCP.
+-- The localhost account is only for Unix-socket backup access.
+-- Explicit numeric loopback grants also work when skip_name_resolve is enabled.
+-- Never weaken the authentication plugin or add a broad remote account.
+-- Staging uses ONLY tron_ai_staging and tronai_staging@localhost.
+-- Confirm schema/account absence before creation; never reset an existing account or schema.
+-- Do not paste generated SQL/passwords into shell history. Apply with a restricted input file.

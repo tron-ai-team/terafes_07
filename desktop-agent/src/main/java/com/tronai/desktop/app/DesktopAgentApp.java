@@ -1845,12 +1845,15 @@ public class DesktopAgentApp extends Application {
     }
 
     public static void main(String[] args) {
+        // Acquire identity mutex BEFORE JavaFX/WSS startup. Shared with HeadlessMain.
         singleInstanceManager = new SingleInstanceManager();
         if (!singleInstanceManager.acquireOrSignal()) {
             System.out.println("[TRON Desktop Agent] Existing instance detected. Requested window restore.");
             System.exit(0);
             return;
         }
+        System.out.println("[TRON Desktop Agent] Identity mutex acquired port="
+                + singleInstanceManager.mutexPort());
         launch(args);
     }
 }

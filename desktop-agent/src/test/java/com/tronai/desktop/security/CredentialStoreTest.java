@@ -79,4 +79,32 @@ class CredentialStoreTest {
         assertThat(reloaded.deviceUuid()).isEqualTo(store.deviceUuid());
         assertThat(reloaded.isPaired()).isFalse();
     }
+
+    @Test
+    void pairedBackupRestoredWhenPrimaryDeleted(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("identity.json");
+        CredentialStore store = new CredentialStore(file);
+        store.loadOrCreate();
+        String uuid = store.deviceUuid();
+        store.putSecret("credential", "paired-cred");
+        store.putSecret("approvalKey", "paired-approval");
+        store.putSecret("deviceId", "42");
+        assertThat(Files.exists(tempDir.resolve("identity.json.bak"))).isTrue();
+
+        Files.deleteIfExists(file);
+        CredentialStore recovered = new CredentialStore(file);
+        recovered.loadOrCreate();
+        assertThat(recovered.deviceUuid()).isEqualTo(uuid);
+        assertThat(recovered.credential()).isEqualTo("paired-cred");
+        assertThat(recovered.isPaired()).isTrue();
+    }
+
+    @Test
+    void identityLockBlocksReset(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("identity.json");
+        CredentialStore store = new CredentialStore(file);
+        store.loadOrCreate();
+        Files.writeString(tempDir.resolve("identity.lock"), "locked");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, store::resetLocalIdentity);
+    }
 }

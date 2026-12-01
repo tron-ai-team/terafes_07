@@ -3,6 +3,7 @@ package com.tronai.desktop.app;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -26,6 +27,7 @@ class SingleInstanceManagerTest {
 
             boolean primaryAcquired = primary.acquireOrSignal();
             assertThat(primaryAcquired).isTrue();
+            assertThat(SingleInstanceManager.isMutexHeld(tempDir)).isTrue();
 
             // Secondary instance attempts to acquire on same directory
             try (SingleInstanceManager secondary = new SingleInstanceManager(tempDir)) {
@@ -43,6 +45,20 @@ class SingleInstanceManagerTest {
         try (SingleInstanceManager subsequent = new SingleInstanceManager(tempDir)) {
             boolean acquired = subsequent.acquireOrSignal();
             assertThat(acquired).isTrue();
+        }
+    }
+
+    @Test
+    void deletingLockFileDoesNotAllowSecondOwner(@TempDir Path tempDir) throws Exception {
+        try (SingleInstanceManager primary = new SingleInstanceManager(tempDir)) {
+            assertThat(primary.acquireOrSignal()).isTrue();
+            // Simulate the old Stage-A failure mode: delete instance.lock while primary is alive.
+            Files.deleteIfExists(tempDir.resolve("instance.lock"));
+            try (SingleInstanceManager secondary = new SingleInstanceManager(tempDir)) {
+                assertThat(secondary.acquireOrSignal())
+                        .as("port mutex must still block second agent after lock file delete")
+                        .isFalse();
+            }
         }
     }
 }

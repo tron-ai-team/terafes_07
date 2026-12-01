@@ -1,0 +1,16 @@
+# The old matched-frontend/relay production target is retired for the live host.
+name: Deploy production (legacy retired)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  retired:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block legacy production deployment
+        run: |
+          echo "::error::This workflow is retired for the live stack. Review deploy/BACKEND_PRODUCTION_CD.md."
+          exit 1

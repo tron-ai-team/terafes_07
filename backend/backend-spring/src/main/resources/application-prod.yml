@@ -1,0 +1,214 @@
+# Production profile. Every secret comes from the environment.
+# Start with: --spring.profiles.active=prod
+# In Docker, SERVER_ADDRESS=0.0.0.0 and Nginx on the host is the public entry.
+
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT:3306}/${DB_NAME:tron_ai}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: ${DB_POOL_MIN:1}
+      connection-timeout: 10000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_ENABLED:false}
+        missing-queues-fatal: false
+
+ollama:
+  # Optional in phase-1 core deploy; AI node / cloud keys integrate later.
+  # RTX Tailscale Serve: set OLLAMA_BASE_URL=https://<magicdns>, OLLAMA_CONNECT_IP,
+  # and OLLAMA_OVERRIDE_HOST=localhost:11434 (TLS verification remains enabled).
+  base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+  model: ${OLLAMA_MODEL:qwen3:8b}
+  timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:180}
+  connect-ip: ${OLLAMA_CONNECT_IP:}
+  tls-server-name: ${OLLAMA_TLS_SERVER_NAME:}
+  override-host: ${OLLAMA_OVERRIDE_HOST:}
+
+gtx:
+  ollama:
+    # Independent GTX Tailscale Serve endpoint (do not reuse OLLAMA_* RTX values).
+    base-url: ${GTX_OLLAMA_BASE_URL:http://127.0.0.1:11434}
+    model: ${GTX_OLLAMA_MODEL:qwen3:8b}
+    timeout-seconds: ${GTX_OLLAMA_TIMEOUT_SECONDS:180}
+    connect-ip: ${GTX_OLLAMA_CONNECT_IP:}
+    tls-server-name: ${GTX_OLLAMA_TLS_SERVER_NAME:}
+    override-host: ${GTX_OLLAMA_OVERRIDE_HOST:}
+
+stt:
+  # Empty until RTX AI node; cloud Groq Whisper is used when GROQ_API_KEY is set.
+  base-url: ${STT_BASE_URL:}
+  timeout-seconds: ${STT_TIMEOUT_SECONDS:30}
+  prefer-local: ${STT_PREFER_LOCAL:true}
+  groq-enabled: ${STT_GROQ_ENABLED:true}
+  groq-model: ${STT_GROQ_MODEL:whisper-large-v3-turbo}
+  groq-timeout-seconds: ${STT_GROQ_TIMEOUT_SECONDS:60}
+
+tts:
+  multilingual:
+    base-url: ${MULTILINGUAL_TTS_BASE_URL:}
+    timeout-seconds: ${MULTILINGUAL_TTS_TIMEOUT_SECONDS:30}
+  gemini:
+    enabled: ${TTS_GEMINI_ENABLED:false}
+    api-key: ${GEMINI_API_KEY:${GEMINI_API_KEY_1:}}
+    model: ${TTS_GEMINI_MODEL:gemini-3.8-flash-lite-tts}
+    voice: ${TTS_GEMINI_VOICE:Algenib}
+    style: "${TTS_GEMINI_STYLE:Low, resonant pitch; calm cinematic AI with subtle synthetic resonance, crisp diction and natural conversational pacing.}"
+    sample-rate: ${TTS_GEMINI_SAMPLE_RATE:24000}
+    stream: ${TTS_GEMINI_STREAM:true}
+    timeout-seconds: ${TTS_GEMINI_TIMEOUT_SECONDS:45}
+    max-input-chars: ${TTS_GEMINI_MAX_INPUT_CHARS:1200}
+    failure-cooldown-seconds: ${TTS_GEMINI_FAILURE_COOLDOWN_SECONDS:30}
+  elevenlabs:
+    enabled: ${TTS_ELEVENLABS_ENABLED:false}
+    api-key: ${ELEVENLABS_API_KEY:}
+    voice-id: ${TTS_ELEVENLABS_VOICE_ID:pNInz6obpgDQGcFmaJgB}
+    model-id: ${TTS_ELEVENLABS_MODEL_ID:eleven_multilingual_v2}
+    output-format: ${TTS_ELEVENLABS_OUTPUT_FORMAT:pcm_24000}
+    timeout-seconds: ${TTS_ELEVENLABS_TIMEOUT_SECONDS:45}
+    max-input-chars: ${TTS_ELEVENLABS_MAX_INPUT_CHARS:1200}
+  groq:
+    enabled: ${TTS_GROQ_ENABLED:true}
+    model-english: ${TTS_GROQ_MODEL_ENGLISH:canopylabs/orpheus-v1-english}
+    voice-english: ${TTS_GROQ_VOICE_ENGLISH:troy}
+    timeout-seconds: ${TTS_GROQ_TIMEOUT_SECONDS:30}
+    max-input-chars: ${TTS_GROQ_MAX_INPUT_CHARS:200}
+  robotic:
+    enabled: ${TTS_ROBOTIC_ENABLED:true}
+    resonance: ${TTS_ROBOTIC_RESONANCE:0.18}
+    metallic: ${TTS_ROBOTIC_METALLIC:0.08}
+
+voicevox:
+  base-url: ${VOICEVOX_BASE_URL:}
+  speaker-id: ${VOICEVOX_SPEAKER_ID:13}
+  timeout-seconds: ${VOICEVOX_TIMEOUT_SECONDS:30}
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+  access-key: ${MINIO_ACCESS_KEY:}
+  secret-key: ${MINIO_SECRET_KEY:}
+  bucket: ${MINIO_BUCKET:tron-ai-private}
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-minutes: ${JWT_ACCESS_MINUTES:15}
+  refresh-days: ${JWT_REFRESH_DAYS:7}
+
+cookie:
+  secure: ${COOKIE_SECURE:true}
+  same-site: ${COOKIE_SAME_SITE:Lax}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+frontend:
+  url: ${TRON_FRONTEND_URL}
+
+tron:
+  public-api-url: ${TRON_PUBLIC_API_URL}
+  rabbitmq:
+    # Phase-1 core stack does not run RabbitMQ. Enable later when a broker exists.
+    enabled: ${TRON_RABBITMQ_ENABLED:false}
+  storage:
+    local:
+      path: ${TRON_STORAGE_LOCAL_PATH:/var/lib/tron-ai/object-storage}
+  pdf:
+    engine: ${TRON_PDF_ENGINE:gotenberg}
+    allow-local-libre-office-fallback: ${TRON_PDF_ALLOW_LOCAL_LIBREOFFICE:false}
+    gotenberg:
+      base-url: ${GOTENBERG_URL:http://gotenberg:3000}
+      connect-timeout-ms: ${GOTENBERG_CONNECT_TIMEOUT_MS:5000}
+      read-timeout-ms: ${GOTENBERG_READ_TIMEOUT_MS:120000}
+      max-retries: ${GOTENBERG_MAX_RETRIES:1}
+  # ---------------------------------------------------------------------------
+  # SearXNG production activation (image-based; no /etc/tron-ai/tron-ai.env edit).
+  # Global application.yml keeps search OFF. This prod profile alone turns on
+  # private SearXNG for FAST/SMART grounding when SPRING_PROFILES_ACTIVE=prod.
+  #
+  # Explicit env overrides still win at Spring bind time (e.g.
+  # TRON_WEB_SEARCH_V1_ENABLED=false). Do not use ad-hoc production env edits
+  # as the emergency recovery path — they can break the protected release
+  # controller's rollback fingerprint. Prefer protected image rollback.
+  #
+  # Merging this change to main and deploying the resulting image via the
+  # protected release controller WILL enable web search in production.
+  # Paid search paths remain hard-off unless separately and explicitly enabled.
+  # ---------------------------------------------------------------------------
+  search:
+    web-search-v1-enabled: ${TRON_WEB_SEARCH_V1_ENABLED:true}
+    local-paid-fallback-enabled: ${TRON_SEARCH_LOCAL_PAID_FALLBACK_ENABLED:false}
+    searxng:
+      enabled: ${TRON_SEARCH_SEARXNG_ENABLED:true}
+      base-url: ${TRON_SEARCH_SEARXNG_BASE_URL:http://tron-searxng:8080}
+    serper:
+      enabled: ${TRON_SEARCH_SERPER_ENABLED:false}
+      daily-max-calls: ${TRON_SEARCH_SERPER_DAILY_MAX_CALLS:0}
+    groq-native:
+      browser-search-enabled: ${TRON_SEARCH_GROQ_BROWSER_ENABLED:false}
+    open-router-native:
+      web-search-tool-enabled: ${TRON_SEARCH_OPENROUTER_TOOL_ENABLED:false}
+
+oauth2:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:}
+
+cloud:
+  ai:
+    enabled: ${CLOUD_AI_ENABLED:false}
+    provider: ${CLOUD_AI_PROVIDER:}
+    api-key: ${CLOUD_AI_API_KEY:}
+    base-url: ${CLOUD_AI_BASE_URL:}
+    model-fast: ${CLOUD_AI_MODEL_FAST:}
+    model-quality: ${CLOUD_AI_MODEL_QUALITY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  health:
+    rabbit:
+      enabled: false
+    group:
+      liveness:
+        include: livenessState,db
+      readiness:
+        include: readinessState,db
+
+logging:
+  level:
+    root: INFO
+    com.tronai: INFO
+  file:
+    name: ${TRON_LOG_FILE:/var/log/tron-ai/application.log}
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 14

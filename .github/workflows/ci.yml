@@ -1,0 +1,130 @@
+# TRON AI — continuous integration (no production deploy).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deployment:
+    name: Deployment recovery tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve the verified production revision
+        if: github.base_ref == 'main' || github.ref == 'refs/heads/main'
+        run: git merge-base --is-ancestor 43d1f3f12a24182e863342be27bb5059b5185edc HEAD
+      - name: Release transaction and provenance regressions
+        run: python3 -m unittest discover -s deploy/tests -v
+      - name: Shell syntax
+        run: |
+          for script in deploy/scripts/*.sh; do bash -n "$script"; done
+      - name: Validate new relay unit syntax (never start it on CI host)
+        run: systemd-analyze verify deploy/systemd/tron-ai-mysql.socket deploy/systemd/tron-ai-mysql.service
+      - name: Render isolated production and staging Compose
+        run: python3 deploy/tests/validate_compose.py
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Production build (same-origin API)
+        env:
+          VITE_CORE_API_URL: ""
+          VITE_LEGACY_API_URL: ""
+        run: npm run build
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  backend:
+    name: Backend Maven tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend/backend-spring
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Unit / integration tests
+        # Exclude Desktop Agent *Live* tests that require a local OpenCode/desktop runtime.
+        # Those remain manual / local verification; CI gates on the hermetic suite.
+        run: >
+          ./mvnw -B test
+          -Dtest='!DesktopAgentControlLiveTest,!DesktopAgentLiveE2ETest,!DesktopAgentThreadLiveTest,!GotenbergLiveConvertIT,!Mission09LiveProviderVerificationIT,!CareerCenterV1BuilderIT,!CareerCenterJourneyIT,!CareerCenterCp03CvBuilderIT'
+      - name: Package
+        run: ./mvnw -B -DskipTests package
+
+  security:
+    name: Security checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block committed secrets (heuristic)
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)credentials\.json$|(^|/)id_rsa$|\.pem$'; then
+            echo "Refusing tracked secret-like files."
+            exit 1
+          fi
+          echo "No tracked .env / credentials.json / pem keys found."
+      - name: Dependency review (pull requests only)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        continue-on-error: true
+
+  docker:
+    name: Docker image build (no push)
+    runs-on: ubuntu-24.04
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend/backend-spring
+          file: backend/backend-spring/Dockerfile
+          push: false
+          load: true
+          tags: tron-ai-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # Avoid host apt: Azure runners intermittently fail DNS to azure.archive.ubuntu.com.
+      # smoke_compose.py extracts PDF text via a pinned poppler container instead.
+      - name: Disposable Compose / MySQL / PDF runtime smoke
+        run: python3 deploy/tests/smoke_compose.py
+      - name: Disposable backend production topology smoke
+        run: python3 deploy/tests/smoke_backend_production.py

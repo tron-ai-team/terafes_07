@@ -1,14 +1,20 @@
 import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const evidenceDir = join('..', 'docs', 'tron-core-polish-evidence', 'playwright');
+
+test.beforeAll(() => {
+  mkdirSync(evidenceDir, { recursive: true });
+});
+
 test.describe('Guest routing & auth honesty', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/api/v1/auth/refresh', (route) => route.fulfill({ status: 401, json: { detail: 'Sign in' } }));
-  });
   test('guest /chat shows sign-in required, not 404', async ({ page }, testInfo) => {
     await page.goto('/chat');
     await expect(page.getByRole('heading', { name: /sign in required|ログインが必要/i })).toBeVisible();
     await expect(page.getByText(/404|could not be found|見つかりません/i)).toHaveCount(0);
     await page.screenshot({
-      path: testInfo.outputPath('guest-chat.png'),
+      path: join(evidenceDir, `guest-chat-${testInfo.project.name}.png`),
       fullPage: true,
     });
   });
@@ -28,7 +34,7 @@ test.describe('Guest routing & auth honesty', () => {
     await expect(page.getByText(/404/)).toBeVisible();
     await expect(page.getByRole('heading', { name: /could not be found|見つかりません/i })).toBeVisible();
     await page.screenshot({
-      path: testInfo.outputPath('not-found.png'),
+      path: join(evidenceDir, `not-found-${testInfo.project.name}.png`),
       fullPage: true,
     });
   });
@@ -43,12 +49,12 @@ test.describe('Guest routing & auth honesty', () => {
 
   test('home preserves four core feature cards', async ({ page }, testInfo) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /AI Chat|AI チャット/ })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /AI Voice|AI 音声/ })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /^(Interview Practice|面接練習)$/ })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Create CV|履歴書作成/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI Chat' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI Voice' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Interview Practice' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Create CV' })).toBeVisible();
     await page.screenshot({
-      path: testInfo.outputPath('home.png'),
+      path: join(evidenceDir, `home-${testInfo.project.name}.png`),
       fullPage: false,
     });
   });

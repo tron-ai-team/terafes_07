@@ -5,9 +5,8 @@ export function AboutHero() {
   const { uiLocale } = useApp();
   const ja = uiLocale === 'ja';
   return (
-    <section className="tron-panel relative overflow-hidden p-5 sm:p-8 lg:p-10">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-tron-selected to-transparent" aria-hidden="true" />
-      <div className="relative max-w-2xl">
+    <section className="tron-panel p-5 sm:p-8 lg:p-10">
+      <div className="max-w-2xl">
         <TronLogo size="lg" className="mb-4" />
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-5xl">{ja ? 'TRON AI について' : 'About TRON AI'}</h1>
         <p className="mt-4 text-base leading-relaxed text-tron-muted sm:text-lg">

@@ -59,7 +59,9 @@ async function mockApplication(page: Page, options: { guest?: boolean; language?
         return route.fulfill({ json: { interviewId: interview.id, companyName: 'TRON AI', jobPosition: 'Software Engineer',
           overallScore: 80, japaneseScore: 78, technicalScore: 80, culturalScore: 81, durationMinutes: 4,
           aiOverallFeedback: 'Explain your decisions in more detail.', strengths: [], weaknesses: [], recommendations: [],
-          transcript: [], radarData: [] } });
+          transcript: [{ sender: 'ai', text: 'Tell me about your work.' }], radarData: [] } });
+      case '/api/v1/interviews/interview-1/report.pdf':
+        return route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.7\n%%EOF' });
       case '/api/v1/chat/usage':
         return route.fulfill({ json: { unlimited: true } });
       case '/api/v1/chat/sessions':
@@ -318,6 +320,27 @@ test('resumed interview exit dialog supports Escape and restores focus', async (
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'End interview session?' })).toBeHidden();
   await expect(end).toBeFocused();
+});
+
+test('interview results keep the PDF action and use a white keyboard-dismissable practice dialog', async ({ page }, testInfo) => {
+  await mockApplication(page);
+  await page.goto('/career/interview/feedback?interviewId=interview-1');
+  await expect(page.getByText('Explain your decisions in more detail.')).toBeVisible();
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF' }).click(),
+  ]);
+  expect(pdf.suggestedFilename()).toBe('interview-report-interview-1.pdf');
+  await page.getByRole('button', { name: /Interview transcript and question practice/ }).click();
+  const trigger = page.getByRole('button', { name: 'Retry Question' });
+  await trigger.click();
+  const modal = page.getByRole('dialog', { name: 'Practice this question' });
+  await expect(modal).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(modal.getByRole('button', { name: 'Practice in interview room' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('interview-practice-dialog.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test('supported routes and popup fit the requested viewport widths', async ({ page }, testInfo) => {

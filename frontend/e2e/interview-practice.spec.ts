@@ -8,6 +8,8 @@ import { test, expect, type Page } from '@playwright/test';
  */
 
 const PASSWORD = 'Temporary-Verify-2026!';
+test.use({ locale: 'en-US' });
+test.skip(!process.env.E2E_BASE_URL, 'Requires the proxy-enabled local frontend and live interview backend.');
 
 async function signUp(page: Page): Promise<string> {
   const email = `e2e+${Date.now()}${Math.floor(Math.random() * 1000)}@tron.local`;

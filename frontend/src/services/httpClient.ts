@@ -461,11 +461,6 @@ export const authApi = {
     return await res.json();
   },
 
-  async deleteChatSession(sessionId: string): Promise<void> {
-    const res = await apiFetch('/api/v1/chat/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' });
-    if (!res.ok) throw new ApiError(res.status, await parseErrorDetail(res));
-  },
-
   /**
    * Get user uploaded CVs
    */

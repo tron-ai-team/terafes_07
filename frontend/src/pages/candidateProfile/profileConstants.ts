@@ -134,97 +134,6 @@ export const PROJECT_TYPES = [
   'Other',
 ] as const;
 
-export const PROFILE_OPTION_JA: Record<string, string> = {
-  'Junior High School': '中学校',
-  'High School': '高校',
-  'Vocational / Specialized School': '専門学校',
-  University: '大学',
-  'Graduate School': '大学院',
-  'Language School': '語学学校',
-  Other: 'その他',
-  'Currently studying': '在学中',
-  Graduated: '卒業',
-  'Expected graduation': '卒業見込み',
-  Withdrawn: '中退',
-  'Programming Languages': 'プログラミング言語',
-  'Frameworks & Libraries': 'フレームワーク・ライブラリ',
-  Databases: 'データベース',
-  'Cloud & DevOps': 'クラウド・DevOps',
-  'Tools & Platforms': 'ツール・プラットフォーム',
-  'Soft Skills': '対人・コミュニケーションスキル',
-  Beginner: '初級',
-  Intermediate: '中級',
-  Advanced: '上級',
-  Expert: '専門レベル',
-  Native: '母語',
-  Business: 'ビジネスレベル',
-  Conversational: '日常会話',
-  Basic: '基礎',
-  Obtained: '取得済み',
-  Studying: '学習中',
-  'Exam scheduled': '受験予定',
-  Expired: '期限切れ',
-  'Frontend Engineer': 'フロントエンドエンジニア',
-  'Backend Engineer': 'バックエンドエンジニア',
-  'Full Stack Engineer': 'フルスタックエンジニア',
-  'Mobile Engineer': 'モバイルエンジニア',
-  'Infrastructure / SRE': 'インフラ・SRE',
-  'DevOps Engineer': 'DevOpsエンジニア',
-  'Data Engineer': 'データエンジニア',
-  'QA / Test Engineer': 'QA・テストエンジニア',
-  'Security Engineer': 'セキュリティエンジニア',
-  'Product Manager': 'プロダクトマネージャー',
-  'UI/UX Designer': 'UI/UXデザイナー',
-  'IT Support': 'ITサポート',
-  'リモート / Remote': 'リモート',
-  '全国 / Anywhere in Japan': '全国',
-  'アルバイト / Part-time': 'アルバイト',
-  Office: '出社',
-  Hybrid: 'ハイブリッド勤務',
-  Remote: 'リモート勤務',
-  Flexible: '柔軟に対応',
-  Male: '男性',
-  Female: '女性',
-  'Non-binary': 'ノンバイナリー',
-  'Prefer not to say': '回答しない',
-  Personal: '個人制作',
-  Academic: '学校・研究',
-  Internship: 'インターンシップ',
-  'Open Source': 'オープンソース',
-  Freelance: 'フリーランス',
-  'Team / Club': 'チーム・サークル',
-};
-
-export const PROFILE_OPTION_EN: Record<string, string> = {
-  '新卒': 'New graduate',
-  '既卒': 'Recent graduate',
-  '中途': 'Mid-career',
-  '正社員': 'Permanent employee',
-  '契約社員': 'Contract employee',
-  '派遣': 'Temporary agency work',
-  'インターン': 'Internship',
-  '専門学校卒': 'Vocational school graduate',
-  '大学卒': 'University graduate',
-  'アルバイト / Part-time': 'Part-time',
-  '東京都': 'Tokyo',
-  '神奈川県': 'Kanagawa',
-  '千葉県': 'Chiba',
-  '埼玉県': 'Saitama',
-  '大阪府': 'Osaka',
-  '京都府': 'Kyoto',
-  '兵庫県': 'Hyogo',
-  '愛知県': 'Aichi',
-  '福岡県': 'Fukuoka',
-  '北海道': 'Hokkaido',
-  'リモート / Remote': 'Remote',
-  '全国 / Anywhere in Japan': 'Anywhere in Japan',
-};
-
-export function profileOptionLabel(value: string, japanese: boolean): string {
-  const labels = japanese ? PROFILE_OPTION_JA : PROFILE_OPTION_EN;
-  return labels[value] ?? value;
-}
-
 export const CAREER_STORY_FIELDS: Array<{
   key: string;
   topLevel?: 'selfPr' | 'careerGoals' | 'motivation';
@@ -306,6 +215,6 @@ export const MISSING_FIELD_LABELS: Record<string, { en: string; ja: string }> = 
 };
 
 export const INPUT_CLASS =
-  'w-full rounded-xl border border-tron-line bg-tron-raised px-3 py-2 text-sm text-tron-ink focus:ring-2 focus:ring-tron-focus disabled:bg-tron-well';
+  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:bg-slate-50';
 
 export const TEXTAREA_CLASS = `${INPUT_CLASS} min-h-[96px]`;

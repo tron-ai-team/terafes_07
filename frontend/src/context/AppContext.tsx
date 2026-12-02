@@ -1,5 +1,4 @@
-import { createConversationId } from '../utils/conversationId';
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserProfile } from '../types/user';
 import { InterviewConfig, InterviewAnalysisResult } from '../types/interview';
 import { ChatMessage, ChatSession, SearchMode } from '../types/chat';
@@ -9,7 +8,9 @@ import {
   ULTRA_CREDITS_STORAGE_KEY,
   DEFAULT_ULTRA_CREDITS,
   ULTRA_CREDIT_COSTS,
+  AI_MODES,
   mapAiModeToBackendProfile,
+  shouldAutoMigrateAwayFromFast,
 } from '../config/aiModes';
 import {
   AI_POOL_STORAGE_KEY,
@@ -40,7 +41,6 @@ import {
   LEGACY_LANGUAGE_STORAGE_KEY,
 } from '../utils/languageResolver';
 import { getTranslation, TranslationSchema } from '../locales';
-import { useTheme, type Theme } from './useTheme';
 
 export type { SupportedLanguage, UILocale };
 
@@ -69,11 +69,6 @@ interface AppContextType {
 
   // Unified Language Experience
   t: TranslationSchema;
-  theme: Theme;
-  preferencesSyncFailed: boolean;
-  standaloneVoiceMode: 'auto' | 'manual';
-  setStandaloneVoiceMode: (mode: 'auto' | 'manual') => void;
-  setTheme: (theme: Theme) => void;
   selectedLanguage: SupportedLanguage;
   setSelectedLanguage: (lang: SupportedLanguage) => void;
   uiLocale: UILocale;
@@ -95,12 +90,9 @@ interface AppContextType {
   activeChatMessages: ChatMessage[];
   isChatSending: boolean;
   chatNotice: string | null;
-  isLoadingChat: boolean;
-  chatHistoryFailed: boolean;
-  retryChatHistory: () => void;
   createNewChat: () => string;
   selectChat: (sessionId: string) => void;
-  deleteChat: (sessionId: string) => Promise<void>;
+  deleteChat: (sessionId: string) => void;
   /** Returns true when an assistant reply was stored; false on validation/send failure. */
   sendChatMessage: (content: string) => Promise<boolean>;
 
@@ -139,21 +131,30 @@ const defaultInterviewConfig: InterviewConfig = {
   industry: 'IT / Webサービス',
   language: 'japanese',
   type: 'technical',
-  difficulty: 'PROFESSIONAL',
+  difficulty: 'intermediate',
   mode: 'manual',
   questionCount: 5,
   aiProfile: 'SMART',
 };
 
-function mapChatMessages(messages: any[]): ChatMessage[] {
-  return messages.map((message) => ({
-    id: 'msg-' + message.id,
-    role: message.role,
-    content: message.content,
-    language: message.language,
-    createdAt: message.createdAt || new Date().toISOString(),
-  }));
-}
+const initialSampleChatSession: ChatSession = {
+  id: 'session-default-1',
+  title: 'Welcome to TRON AI',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  aiProfile: 'SMART',
+  // Welcome tip only — not locked so users can pick FAST/SMART/CLOUD before first real send.
+  locked: false,
+  messages: [
+    {
+      id: 'msg-welcome-ai',
+      role: 'assistant',
+      content:
+        'Hello! I am TRON AI. Choose Quick, Balanced, or Deep, then send a message to start a real conversation. This welcome note is not a model reply.',
+      createdAt: new Date().toISOString(),
+    },
+  ],
+};
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -162,31 +163,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [accessToken, setAccessTokenState] = useState<string | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  const { theme, setTheme } = useTheme();
-  const [preferencesSyncFailed, setPreferencesSyncFailed] = useState(false);
-  const pendingPreferenceSave = useRef(Promise.resolve());
-  const preferenceOwner = useRef<UserProfile['id'] | undefined>(undefined);
-  const [standaloneVoiceMode, setVoiceMode] = useState<'auto' | 'manual'>(() => {
-    try { if (localStorage.getItem('tron_voice_mode') === 'manual') return 'manual'; } catch {}
-    return 'auto';
-  });
-  const setStandaloneVoiceMode = (mode: 'auto' | 'manual') => {
-    setVoiceMode(mode);
-    try { localStorage.setItem('tron_voice_mode', mode); } catch {}
-  };
-  const savePreferences = useCallback((change: { preferredLanguage?: string; preferredAiProfile?: string }) => {
-    const account = preferenceOwner.current;
-    if (account === undefined) return;
-    pendingPreferenceSave.current = pendingPreferenceSave.current.then(async () => {
-      if (preferenceOwner.current !== account) return;
-      try {
-        await authApi.updateSettings(change);
-        if (preferenceOwner.current === account) setPreferencesSyncFailed(false);
-      } catch {
-        if (preferenceOwner.current === account) setPreferencesSyncFailed(true);
-      }
-    });
-  }, []);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [selectedLanguage, setSelectedLanguageState] = useState<SupportedLanguage>(() => {
     try {
@@ -222,12 +198,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeMode, setActiveMode] = useState<AppMode>('chat');
 
   // Chat Mode State
-  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
-  const [activeChatId, setActiveChatId] = useState(() => createConversationId('session'));
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([initialSampleChatSession]);
+  const [activeChatId, setActiveChatId] = useState<string | null>('session-default-1');
   const [isChatSending, setIsChatSending] = useState(false);
   const [chatNotice, setChatNotice] = useState<string | null>(null);
-  const [historyRetry, setHistoryRetry] = useState(0);
-  const [failedHistoryId, setFailedHistoryId] = useState<string | null>(null);
 
   // Backend Health Status
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
@@ -295,10 +269,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPreferredAiProfileState(mappedProfile);
 
       if (user && accessToken) {
-        savePreferences({ preferredAiProfile: pool });
+        void authApi.updateSettings({ preferredAiProfile: pool }).catch(() => {});
       }
     },
-    [user, accessToken, savePreferences]
+    [user, accessToken]
   );
 
   const setSelectedAiPool = useCallback(
@@ -312,10 +286,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         localStorage.setItem(AI_MODE_STORAGE_KEY, poolToLegacyMode(normalized));
       } catch {}
       if (user && accessToken) {
-        savePreferences({ preferredAiProfile: normalized });
+        void authApi.updateSettings({ preferredAiProfile: normalized }).catch(() => {});
       }
     },
-    [user, accessToken, savePreferences]
+    [user, accessToken]
   );
 
   const setPreferredAiProfile = (profile: AiProfile) => {
@@ -325,7 +299,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSelectedAiModeState(poolToLegacyMode(pool) as AiMode);
 
     if (user && accessToken) {
-      savePreferences({ preferredAiProfile: profile });
+      void authApi.updateSettings({ preferredAiProfile: profile }).catch(() => {});
     }
   };
 
@@ -366,6 +340,128 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
+  /** Sync Ultra credits + Ultra availability from Spring gateway (never invent cloud models). */
+  const refreshAiGatewayState = useCallback(async () => {
+    try {
+      const modes = await apiClient.getAiModes();
+      if (typeof modes?.dailyUltraCredits === 'number') {
+        setUltraCreditsState((prev) => {
+          const next = {
+            ...prev,
+            total: modes.dailyUltraCredits,
+            remaining:
+              typeof prev.remaining === 'number'
+                ? Math.min(prev.remaining, modes.dailyUltraCredits)
+                : modes.dailyUltraCredits,
+          };
+          try {
+            localStorage.setItem(ULTRA_CREDITS_STORAGE_KEY, JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }
+      if (modes?.ultraAvailable === false || modes?.ultraEnabled === false) {
+        AI_MODES.ULTRA.available = false;
+        AI_MODES.ULTRA.status = 'Unavailable';
+        setSelectedAiModeState((current) => (current === 'ULTRA' ? 'SMART' : current));
+      } else if (modes?.ultraAvailable === true) {
+        AI_MODES.ULTRA.available = true;
+        AI_MODES.ULTRA.status = 'Available';
+        if (modes.ultraModelId) {
+          AI_MODES.ULTRA.model = modes.ultraModelId;
+        }
+        if (modes.ultraProvider) {
+          AI_MODES.ULTRA.provider = modes.ultraProvider;
+        }
+      }
+
+      // Sync genuine Fast / Smart / Cloud availability from gateway (no fake online status).
+      if (typeof modes?.fastAvailable === 'boolean') {
+        AI_MODES.FAST.available = modes.fastAvailable;
+        AI_MODES.FAST.status = modes.fastAvailable ? 'Available' : 'Unavailable';
+        if (!modes.fastAvailable) {
+          AI_MODES.FAST.reasonUnavailable =
+            modes?.gtxFastModeEnabled === true
+              ? 'GTX Ollama is offline or the configured Fast model is not available. Choose Smart or Cloud explicitly.'
+              : 'GTX Fast server is not configured yet.';
+          // Keep an actively selected FAST mode when GTX Fast Mode is enabled but offline.
+          // Only auto-migrate when Fast is not yet an enabled product mode.
+          if (shouldAutoMigrateAwayFromFast(modes?.gtxFastModeEnabled)) {
+            setSelectedAiModeState((current) => (current === 'FAST' ? 'SMART' : current));
+          }
+        } else {
+          delete AI_MODES.FAST.reasonUnavailable;
+        }
+      }
+      if (typeof modes?.smartAvailable === 'boolean') {
+        AI_MODES.SMART.available = modes.smartAvailable;
+        AI_MODES.SMART.status = modes.smartAvailable ? 'Available' : 'Unavailable';
+        if (!modes.smartAvailable) {
+          AI_MODES.SMART.reasonUnavailable =
+            'RTX Ollama is offline or Smart mode is not reachable.';
+        } else {
+          delete AI_MODES.SMART.reasonUnavailable;
+        }
+      }
+      if (typeof modes?.cloudAvailable === 'boolean') {
+        AI_MODES.CLOUD.available = modes.cloudAvailable;
+        AI_MODES.CLOUD.status = modes.cloudAvailable ? 'Available' : 'Unavailable';
+      }
+      if (modes?.smartModelId) {
+        AI_MODES.SMART.model = modes.smartModelId;
+      }
+      if (modes?.smartProvider) {
+        AI_MODES.SMART.provider =
+          modes.smartProvider === 'OLLAMA' ? 'RTX Ollama' : String(modes.smartProvider);
+      }
+      if (modes?.fastModelId) {
+        AI_MODES.FAST.model = modes.fastModelId;
+      }
+      if (modes?.fastProvider) {
+        AI_MODES.FAST.provider =
+          modes.fastProvider === 'OLLAMA_GTX' ? 'GTX Ollama' : String(modes.fastProvider);
+      }
+      if (modes?.gtxFastModeEnabled === true) {
+        AI_MODES.FAST.badgeText = 'GTX 1070';
+        AI_MODES.FAST.shortDesc = 'GTX-powered Qwen3 8B';
+        AI_MODES.FAST.description =
+          'Routes to the GTX Ollama server running Qwen3 8B. Returns a real offline error if GTX is unavailable — no RTX or paid cloud fallback.';
+      } else if (modes?.rtxSmartModeEnabled === true) {
+        AI_MODES.FAST.available = false;
+        AI_MODES.FAST.status = 'Unavailable';
+        AI_MODES.FAST.badgeText = 'GTX Soon';
+        AI_MODES.FAST.shortDesc = 'Future GTX Fast server';
+        AI_MODES.FAST.reasonUnavailable = 'GTX Fast server is not configured yet.';
+        // Feature not enabled — sensible initial migration off FAST is OK.
+        if (shouldAutoMigrateAwayFromFast(false)) {
+          setSelectedAiModeState((current) => (current === 'FAST' ? 'SMART' : current));
+        }
+      }
+    } catch {
+      // modes endpoint may be unauthenticated-ok; ignore soft failures
+    }
+
+    try {
+      const usage = await apiClient.getAiUsage();
+      if (usage && typeof usage.remaining === 'number' && typeof usage.dailyLimit === 'number') {
+        const next: UltraCreditsInfo = {
+          remaining: usage.remaining,
+          total: usage.dailyLimit,
+          resetTime: usage.utcDay
+            ? `Resets next UTC day (current ${usage.utcDay})`
+            : DEFAULT_ULTRA_CREDITS.resetTime,
+          requiredCreditsPerTask: ULTRA_CREDIT_COSTS.chat,
+        };
+        setUltraCreditsState(next);
+        try {
+          localStorage.setItem(ULTRA_CREDITS_STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+      }
+    } catch {
+      // usage requires auth — ignore when logged out
+    }
+  }, []);
+
   const setSelectedLanguage = useCallback(
     (lang: SupportedLanguage) => {
       setSelectedLanguageState(lang);
@@ -381,10 +477,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
 
       if (user && accessToken) {
-        savePreferences({ preferredLanguage: lang });
+        void authApi.updateSettings({ preferredLanguage: lang }).catch(() => {});
       }
     },
-    [user, accessToken, savePreferences]
+    [user, accessToken]
   );
 
   // Alias for backward compatibility
@@ -464,17 +560,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const settings = await authApi.getSettings();
       if (settings.preferredLanguage && isSupportedLanguage(settings.preferredLanguage)) {
-        const language = settings.preferredLanguage;
-        setSelectedLanguageState(language);
-        setInterviewConfig((previous) => ({ ...previous, language: resolveInterviewLanguage(language) }));
-        try { localStorage.setItem(LANGUAGE_STORAGE_KEY, language); } catch {}
+        setSelectedLanguageState(settings.preferredLanguage);
       }
       if (settings.preferredAiProfile) {
-        const pool = normalizeToPool(settings.preferredAiProfile);
-        setSelectedAiPoolState(pool);
-        setSelectedAiModeState(poolToLegacyMode(pool));
-        setPreferredAiProfileState(pool);
-        try { localStorage.setItem(AI_POOL_STORAGE_KEY, pool); } catch {}
+        const upper = settings.preferredAiProfile.toUpperCase();
+        if (['AUTO', 'FAST', 'SMART', 'CLOUD', 'ULTRA'].includes(upper)) {
+          setSelectedAiModeState(upper as AiMode);
+          setPreferredAiProfileState(mapAiModeToBackendProfile(upper as AiMode) as AiProfile);
+        } else if (upper === 'QUALITY') {
+          setSelectedAiModeState('SMART');
+          setPreferredAiProfileState('QUALITY');
+        } else if (upper === 'FAST') {
+          setSelectedAiModeState('FAST');
+          setPreferredAiProfileState('FAST');
+        }
       }
     } catch {
       // ignore
@@ -492,9 +591,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           modelId: rs.modelId,
           modelDisplayName: rs.modelDisplayName,
           locked: rs.locked !== undefined ? rs.locked : (Array.isArray(rs.messages) && rs.messages.length > 0),
-          persisted: true,
-          historyLoaded: Array.isArray(rs.messages),
-          messages: Array.isArray(rs.messages) ? mapChatMessages(rs.messages) : [],
+          messages: Array.isArray(rs.messages)
+            ? rs.messages.map((rm: any) => ({
+                id: `msg-${rm.id}`,
+                role: rm.role,
+                content: rm.content,
+                createdAt: rm.createdAt || new Date().toISOString(),
+              }))
+            : [],
         }));
         setChatSessions(mappedSessions);
         setActiveChatId(mappedSessions[0].id);
@@ -505,15 +609,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const clearClientAuthState = useCallback((options?: { toast?: string; redirectToLogin?: boolean }) => {
-    preferenceOwner.current = undefined;
-    setPreferencesSyncFailed(false);
     setUser(null);
     setAccessTokenState(null);
     setHttpAccessToken(null);
     setIsLoadingAuth(false);
-    setChatSessions([]);
-    setIsChatSending(false);
-    setActiveChatId(createConversationId('session'));
+    setChatSessions([initialSampleChatSession]);
+    setActiveChatId('session-default-1');
     if (options?.toast) {
       addToast(options.toast, 'warning');
     }
@@ -556,7 +657,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const applyAuthResponse = useCallback(
     async (
       authData: AuthResponse,
-      options?: { toast?: string; loadData?: boolean; refreshHealth?: boolean }
+      options?: { toast?: string; loadData?: boolean; refreshHealth?: boolean; gateway?: boolean }
     ) => {
       const profile: UserProfile = {
         id: authData.user.id,
@@ -568,7 +669,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authProviders: authData.user.authProviders || ['PASSWORD'],
         role: authData.user.role,
       };
-      preferenceOwner.current = profile.id;
       setUser(profile);
       setAccessTokenState(authData.accessToken);
       setHttpAccessToken(authData.accessToken, authData.expiresIn);
@@ -582,11 +682,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (options?.loadData !== false) {
         await loadUserData();
       }
+      if (options?.gateway) {
+        await refreshAiGatewayState();
+      }
       if (options?.refreshHealth !== false) {
         void checkBackendHealth();
       }
     },
-    [addToast, checkBackendHealth, loadUserData, markBackendConnected, scheduleTokenLifecycle]
+    [addToast, checkBackendHealth, loadUserData, markBackendConnected, refreshAiGatewayState, scheduleTokenLifecycle]
   );
 
   // Sync HTTP-layer session invalidation into React auth state (idle / expired refresh).
@@ -653,6 +756,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     void initAuth();
     void checkBackendHealth();
+    void loadAiProfiles();
+    void refreshAiGatewayState();
 
     return () => {
       isMounted = false;
@@ -669,7 +774,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         expiresIn: 900,
         user: userData,
       },
-      { loadData: true, refreshHealth: true }
+      { loadData: true, gateway: true, refreshHealth: true }
     );
   };
 
@@ -721,14 +826,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // ignore
     }
-    preferenceOwner.current = undefined;
-    setPreferencesSyncFailed(false);
     setUser(null);
     setAccessTokenState(null);
     setHttpAccessToken(null);
-    setChatSessions([]);
-    setIsChatSending(false);
-    setActiveChatId(createConversationId('session'));
+    setChatSessions([initialSampleChatSession]);
+    setActiveChatId('session-default-1');
     addToast('Logged out successfully', 'info');
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
       window.location.href = '/';
@@ -737,10 +839,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Chat Actions
   const createNewChat = () => {
-    const newId = createConversationId('session');
+    const newId = 'session-' + Date.now();
     const newSession: ChatSession = {
       id: newId,
-      title: uiLocale === 'ja' ? '新規チャット' : 'New Conversation',
+      title: 'New Conversation',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       aiProfile: selectedAiPool,
@@ -758,27 +860,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setChatNotice(null);
   };
 
-  const deleteChat = async (sessionId: string) => {
-    const owner = preferenceOwner.current;
-    try {
-      if (chatSessions.find((session) => session.id === sessionId)?.persisted) {
-        await authApi.deleteChatSession(sessionId);
+  const deleteChat = (sessionId: string) => {
+    setChatSessions((prev) => {
+      const filtered = prev.filter((s) => s.id !== sessionId);
+      if (activeChatId === sessionId) {
+        setActiveChatId(filtered[0]?.id || null);
       }
-      if (preferenceOwner.current !== owner) return;
-      setChatSessions((previous) => previous.filter((session) => session.id !== sessionId));
-      setActiveChatId((current) => current === sessionId ? createConversationId('session') : current);
-      setChatNotice(null);
-      addToast(uiLocale === 'ja' ? 'チャットを削除しました。' : 'Chat deleted.', 'success');
-    } catch {
-      addToast(uiLocale === 'ja' ? 'チャットを削除できませんでした。' : 'Could not delete chat.', 'error');
-    }
+      return filtered;
+    });
+    addToast('Conversation removed', 'info');
   };
 
   const updateSessionProfile = (sessionId: string, profile: AiProfile) => {
     setChatSessions((prev) =>
       prev.map((s) => {
         if (s.id === sessionId) {
-          if (s.locked) {
+          if (s.locked || (s.messages && s.messages.length > 0)) {
             addToast('AI profile is locked for this session. Start a new session to choose another profile.', 'warning');
             return s;
           }
@@ -789,40 +886,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const activeSession = chatSessions.find((session) => session.id === activeChatId);
-  const activeChatMessages = activeSession?.messages ?? [];
-  const historyId = activeSession?.persisted && !activeSession.historyLoaded ? activeSession.id : null;
-  const chatHistoryFailed = historyId !== null && historyId === failedHistoryId;
-  const isLoadingChat = historyId !== null && !chatHistoryFailed;
-
-  useEffect(() => {
-    if (!historyId) return;
-    let current = true;
-    setFailedHistoryId(null);
-    void authApi.getChatSession(historyId).then((detail) => {
-      if (!current) return;
-      if (!Array.isArray(detail.messages)) throw new Error('Missing chat history');
-      const messages = mapChatMessages(detail.messages);
-      setChatSessions((sessions) => sessions.map((session) =>
-        session.id === historyId ? { ...session, historyLoaded: true, messages } : session));
-    }).catch(() => { if (current) setFailedHistoryId(historyId); });
-    return () => { current = false; };
-  }, [historyId, historyRetry]);
+  const activeSession = chatSessions.find((s) => s.id === activeChatId) || chatSessions[0];
+  const activeChatMessages = activeSession?.messages || [];
 
   const sendChatMessage = async (content: string): Promise<boolean> => {
     const text = content.trim();
-    if (!text || isChatSending || historyId) return false;
-    const owner = preferenceOwner.current;
+    if (!text || isChatSending) return false;
+
     const userMsg: ChatMessage = {
-      id: createConversationId('usr'),
+      id: 'usr-' + Date.now(),
       role: 'user',
       content: text,
       createdAt: new Date().toISOString(),
     };
-    const targetSessionId = activeChatId;
-    const currentSession = activeSession;
-    const sessionProfile = currentSession?.locked ? normalizeToPool(currentSession.aiProfile) : selectedAiPool;
-    const previousLock = !!currentSession?.locked;
+
+    let targetSessionId = activeChatId;
+    if (!targetSessionId || !activeSession) {
+      targetSessionId = 'session-' + Date.now();
+    }
+
+    const currentSession = chatSessions.find((s) => s.id === targetSessionId) || activeSession;
+    const sessionProfile: AiProfile = currentSession?.aiProfile || selectedAiMode;
+
+    if (sessionProfile === 'ULTRA') {
+      if (ultraCredits.remaining <= 0) {
+        setUltraLimitModalOpen(true);
+        setChatNotice('Your Ultra credits are finished for today. Please switch to Smart mode.');
+        return false;
+      }
+      consumeUltraCredit(1);
+    }
 
     // Snapshot history for this session before optimistic append (avoids stale/wrong-thread mix).
     const priorMessages = currentSession?.messages || activeChatMessages;
@@ -835,7 +928,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           s.id === targetSessionId
             ? {
                 ...s,
-                title: s.messages.length === 0 ? text.slice(0, 32) : s.title,
+                title: s.title === 'New Conversation' || s.title === 'Welcome to TRON AI' ? text.slice(0, 32) : s.title,
                 messages: [...s.messages, userMsg],
                 aiProfile: sessionProfile,
                 locked: true,
@@ -859,7 +952,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsChatSending(true);
     setChatNotice(null);
 
-    const backendProfile = sessionProfile;
+    const backendProfile = mapAiModeToBackendProfile(sessionProfile as AiMode);
     try {
       const result = await requestAssistantReply({
         sessionId: targetSessionId!,
@@ -869,36 +962,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         aiProfile: backendProfile,
       });
 
-      if (preferenceOwner.current !== owner) return false;
       setIsChatSending(false);
 
       if (result.status === 'unavailable') {
-        const ja = uiLocale === 'ja';
-        if (result.httpStatus === 429) {
-          setChatNotice(ja ? '利用上限に達しました。利用状況を確認してから、もう一度お試しください。'
-            : 'You reached a usage limit. Check your usage and try again later.');
-        } else if (result.httpStatus === 401) {
-          setChatNotice(ja ? 'ログインの有効期限が切れました。もう一度ログインしてください。'
-            : 'Your session expired. Sign in again to continue.');
-        } else {
-          setChatNotice(ja ? '現在、回答を取得できません。もう一度お試しください。'
-            : 'TRON AI could not respond. Please try again.');
-        }
-        setChatSessions((sessions) => sessions.map((session) => session.id === targetSessionId
-          ? { ...session, locked: previousLock, messages: session.messages.filter((message) => message.id !== userMsg.id) }
-          : session));
+        setChatNotice(`${result.label}: ${result.detail}`);
+        // Keep the user message visible for context, but unlock so they can switch modes and retry.
+        setChatSessions((prev) =>
+          prev.map((s) =>
+            s.id === targetSessionId
+              ? {
+                  ...s,
+                  locked: s.messages.some((m) => m.role === 'assistant' && m.id !== 'msg-welcome-ai'),
+                  updatedAt: new Date().toISOString(),
+                }
+              : s
+          )
+        );
         return false;
       }
 
       if (result.detail) {
         const aiMsg: ChatMessage = {
-          id: createConversationId('ai'),
+          id: 'ai-' + Date.now(),
           role: 'assistant',
           content: result.detail,
-          language: result.language,
-          truncated: result.truncated,
-          finishReason: result.finishReason,
-          search: result.search,
           createdAt: new Date().toISOString(),
         };
 
@@ -908,9 +995,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               ? {
                   ...s,
                   messages: [...s.messages, aiMsg],
-                  aiProfile: sessionProfile,
-                  persisted: true,
-                  historyLoaded: true,
+                  aiProfile: result.aiProfile || sessionProfile,
                   modelDisplayName: undefined,
                   locked: true,
                   updatedAt: new Date().toISOString(),
@@ -921,15 +1006,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return true;
       }
 
-      throw new Error('Empty response');
+      setChatNotice('Empty response from TRON AI. Please try again.');
+      return false;
     } catch {
-      if (preferenceOwner.current !== owner) return false;
       setIsChatSending(false);
-      setChatNotice(uiLocale === 'ja' ? '回答を取得できませんでした。もう一度お試しください。'
-        : 'TRON AI could not respond. Please try again.');
-      setChatSessions((sessions) => sessions.map((session) => session.id === targetSessionId
-        ? { ...session, locked: previousLock, messages: session.messages.filter((message) => message.id !== userMsg.id) }
-        : session));
+      setChatNotice('TRON AI is temporarily unavailable. Please try again.');
       return false;
     }
   };
@@ -954,11 +1035,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedLanguage,
         setSelectedLanguage,
         uiLocale,
-        theme,
-        setTheme,
-        preferencesSyncFailed,
-        standaloneVoiceMode,
-        setStandaloneVoiceMode,
         aiLanguage,
         uiLanguage,
         setUiLanguage,
@@ -975,9 +1051,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         activeChatMessages,
         isChatSending,
         chatNotice,
-        isLoadingChat,
-        chatHistoryFailed,
-        retryChatHistory: () => setHistoryRetry((attempt) => attempt + 1),
         createNewChat,
         selectChat,
         deleteChat,

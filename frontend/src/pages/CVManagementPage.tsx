@@ -271,17 +271,17 @@ export const CVManagementPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-tron-selected text-tron-ink-accent">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
               CV STUDIO
             </span>
-            <span className="text-xs text-tron-muted">
+            <span className="text-xs text-slate-400">
               Upload • Analyze • STAR Optimization • PDF Export
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-tron-ink font-display tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 font-display tracking-tight">
             {uiLanguage === 'ja' ? 'CV・職務経歴書 AIスタジオ' : 'CV & Career Intelligence Studio'}
           </h1>
-          <p className="text-sm text-tron-muted mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {uiLanguage === 'ja'
               ? '履歴書を分析し、STAR形式での成果具体化、日本の採用基準に即した最適化と面接連携を実現します。'
               : 'Upload, analyze, optimize with STAR frameworks, export ATS-ready PDFs, and practice company interviews.'}
@@ -299,21 +299,21 @@ export const CVManagementPage: React.FC = () => {
       </div>
 
       {/* Banner for Japanese CV Builder V3 */}
-      <div className="rounded-2xl border border-tron-line bg-gradient-to-r from-tron-selected to-tron-selected p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+      <div className="rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
             <FileText className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-tron-ink">
+              <h3 className="text-sm font-bold text-slate-900">
                 {uiLanguage === 'ja' ? '日本標準 履歴書ビルダー (JIS規格・A4 2枚組)' : 'Japanese 履歴書 Builder (JIS Standard)'}
               </h3>
-              <span className="text-[10px] bg-tron-selected text-tron-ink-accent font-bold px-2 py-0.5 rounded-full">
+              <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
                 V3
               </span>
             </div>
-            <p className="text-xs text-tron-muted mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {uiLanguage === 'ja'
                 ? '候補者プロフィール連携、Cloud AI Magic Fill、A4リアルタイムプレビュー、PDFダウンロードに対応'
                 : 'Create canonical Japanese 履歴書 with Candidate Profile sync, AI Magic Fill, live preview & PDF download'}
@@ -350,8 +350,8 @@ export const CVManagementPage: React.FC = () => {
             className={`
               border-2 border-dashed rounded-3xl p-8 md:p-12 flex flex-col items-center justify-center cursor-pointer transition-all duration-300
               ${dragActive
-                ? 'border-[#008CFF] bg-tron-selected scale-[1.01]'
-                : 'border-tron-line bg-tron-selected hover:border-[#008CFF]/50 hover:bg-tron-selected'
+                ? 'border-[#008CFF] bg-blue-50/70 scale-[1.01]'
+                : 'border-blue-200/80 bg-blue-50/20 hover:border-[#008CFF]/50 hover:bg-blue-50/40'
               }
             `}
           >
@@ -359,18 +359,18 @@ export const CVManagementPage: React.FC = () => {
               <UploadCloud className="w-8 h-8" />
             </div>
 
-            <h3 className="text-lg font-bold text-tron-ink">
+            <h3 className="text-lg font-bold text-slate-800">
               {uiLanguage === 'ja'
                 ? 'PDFファイルをここにドラッグ＆ドロップ'
                 : 'Drag and drop your CV here'}
             </h3>
-            <p className="text-sm text-tron-muted mt-1 max-w-sm">
+            <p className="text-sm text-slate-500 mt-1 max-w-sm">
               {uiLanguage === 'ja'
                 ? 'またはクリックしてファイルを選択（最大10MBまでのPDF）'
                 : 'or click to browse from your device (PDF format up to 10MB)'}
             </p>
 
-            <div className="mt-6 flex items-center gap-4 text-xs font-semibold text-tron-muted">
+            <div className="mt-6 flex items-center gap-4 text-xs font-semibold text-slate-400">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
                 SSL 256-bit Encrypted
@@ -385,11 +385,11 @@ export const CVManagementPage: React.FC = () => {
           {/* Upload Progress Bar */}
           {uploading && (
             <div className="mt-6 space-y-2">
-              <div className="flex justify-between text-xs font-semibold text-tron-muted">
+              <div className="flex justify-between text-xs font-semibold text-slate-600">
                 <span>Analyzing and extracting CV metadata...</span>
                 <span>{progress}%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-tron-well overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-cyan-400 to-blue-600 rounded-full transition-all duration-300 shadow-sm"
                   style={{ width: `${progress}%` }}
@@ -399,7 +399,7 @@ export const CVManagementPage: React.FC = () => {
           )}
 
           {error && (
-            <div className="mt-4 p-3 rounded-2xl bg-tron-danger-bg border border-red-200 text-tron-danger text-xs flex items-center justify-center gap-2">
+            <div className="mt-4 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs flex items-center justify-center gap-2">
               <AlertCircle className="w-4 h-4" />
               <span>{error}</span>
             </div>
@@ -409,7 +409,7 @@ export const CVManagementPage: React.FC = () => {
         /* Parsed & Interactive Studio */
         <div className="space-y-6">
           {/* Studio Navigation Tabs */}
-          <div className="flex items-center justify-between border-b border-tron-line pb-3">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
               {[
                 { id: 'overview', label: uiLanguage === 'ja' ? '1. 解析サマリー & スキル' : '1. Analysis & Skills' },
@@ -422,7 +422,7 @@ export const CVManagementPage: React.FC = () => {
                   onClick={() => setActiveStep(tab.id as any)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeStep === tab.id
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-tron-surface text-tron-muted border border-tron-line hover:bg-tron-well'
+                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                     }`}
                 >
                   {tab.label}
@@ -433,15 +433,15 @@ export const CVManagementPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tron-surface border border-tron-line text-xs font-semibold text-tron-ink hover:bg-tron-well transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E2EEF8] text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-tron-ink-accent" />
+                <RefreshCw className="w-3.5 h-3.5 text-blue-500" />
                 <span>Replace</span>
               </button>
 
               <button
                 onClick={handleRemove}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tron-danger-bg border border-red-200 text-xs font-semibold text-tron-danger hover:bg-tron-danger-bg transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-100 transition-colors shadow-2xs"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Remove</span>
@@ -460,21 +460,21 @@ export const CVManagementPage: React.FC = () => {
           {/* TAB 1: OVERVIEW */}
           {activeStep === 'overview' && (
             <GlassCard className="p-6 md:p-8 space-y-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-tron-line gap-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-blue-50/80 gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-tron-success-bg border border-emerald-200 text-tron-success flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
                     <FileText className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-base text-tron-ink">
+                      <h3 className="font-bold text-base text-slate-900">
                         {file?.name || user?.cvFileName || 'Resume_SoftwareEngineer.pdf'}
                       </h3>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-tron-success-bg text-tron-success">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
                         PARSED
                       </span>
                     </div>
-                    <p className="text-xs text-tron-muted mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       {file
                         ? `${(file.size / 1024 / 1024).toFixed(2)} MB • Uploaded just now`
                         : '1.24 MB • Active CV Profile'}
@@ -484,8 +484,8 @@ export const CVManagementPage: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   <div className="text-right">
-                    <div className="text-[10px] uppercase font-bold text-tron-muted">Parse Status</div>
-                    <div className="text-sm font-bold text-tron-success font-display">
+                    <div className="text-[10px] uppercase font-bold text-slate-400">Parse Status</div>
+                    <div className="text-sm font-bold text-emerald-600 font-display">
                       {uiLanguage === 'ja' ? '実データ抽出済' : 'Real extract'}
                     </div>
                   </div>
@@ -494,38 +494,38 @@ export const CVManagementPage: React.FC = () => {
 
               {/* Extracted Profile Highlights */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-tron-selected border border-tron-line">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-tron-muted">
+                <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     {uiLanguage === 'ja' ? '実務経験' : 'Experience Level'}
                   </div>
-                  <div className="text-xl font-black text-tron-ink mt-1 font-display">
+                  <div className="text-xl font-black text-slate-800 mt-1 font-display">
                     {parsedData.experienceYears} Years
                   </div>
-                  <div className="text-xs text-tron-ink-accent font-medium mt-0.5">
+                  <div className="text-xs text-blue-600 font-medium mt-0.5">
                     Mid-level Software Engineering
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-tron-selected border border-cyan-100">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-tron-muted">
+                <div className="p-4 rounded-2xl bg-cyan-50/50 border border-cyan-100">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     {uiLanguage === 'ja' ? '専攻 / 学歴' : 'Education'}
                   </div>
-                  <div className="text-base font-bold text-tron-ink mt-1 truncate">
+                  <div className="text-base font-bold text-slate-800 mt-1 truncate">
                     {parsedData.education}
                   </div>
-                  <div className="text-xs text-tron-ink-accent font-medium mt-0.5">
+                  <div className="text-xs text-cyan-700 font-medium mt-0.5">
                     BSc / Vocational Diploma
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-tron-selected border border-indigo-100">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-tron-muted">
+                <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     {uiLanguage === 'ja' ? '語学・資格' : 'Certifications'}
                   </div>
-                  <div className="text-base font-bold text-tron-ink mt-1 truncate">
+                  <div className="text-base font-bold text-slate-800 mt-1 truncate">
                     JLPT N2 (Passed)
                   </div>
-                  <div className="text-xs text-tron-ink-accent font-medium mt-0.5">
+                  <div className="text-xs text-indigo-700 font-medium mt-0.5">
                     Java OCP 17 • IELTS 7.5
                   </div>
                 </div>
@@ -534,8 +534,8 @@ export const CVManagementPage: React.FC = () => {
               {/* Extracted Skills Badges */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Sparkles className="w-4 h-4 text-tron-ink-accent" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-tron-ink">
+                  <Sparkles className="w-4 h-4 text-blue-500" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     {uiLanguage === 'ja' ? '検出されたスキル・技術要素' : 'Extracted Technical Skills'}
                   </span>
                 </div>
@@ -543,7 +543,7 @@ export const CVManagementPage: React.FC = () => {
                   {parsedData.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-3 py-1 rounded-xl bg-tron-surface border border-tron-line text-xs font-semibold text-tron-ink-accent shadow-2xs"
+                      className="px-3 py-1 rounded-xl bg-white border border-blue-200 text-xs font-semibold text-blue-700 shadow-2xs"
                     >
                       {skill}
                     </span>
@@ -552,11 +552,11 @@ export const CVManagementPage: React.FC = () => {
               </div>
 
               {/* Action bar */}
-              <div className="pt-4 border-t border-tron-line flex items-center justify-between">
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setActiveStep('improvements')}
-                  className="text-xs text-tron-ink-accent hover:text-tron-ink-accent font-bold flex items-center gap-1"
+                  className="text-xs text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1"
                 >
                   <span>{uiLanguage === 'ja' ? '改善提案を確認する →' : 'Review Suggested Improvements →'}</span>
                 </button>
@@ -577,33 +577,33 @@ export const CVManagementPage: React.FC = () => {
           {activeStep === 'improvements' && (
             <GlassCard className="p-6 md:p-8 space-y-6">
               <div>
-                <h3 className="text-base font-bold text-tron-ink flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-tron-ink-accent" />
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-blue-500" />
                   {uiLanguage === 'ja' ? 'AIによるCV改善提案 (STAR形式 & 日本の採用基準)' : 'AI-Powered Improvements (STAR & Japanese ATS)'}
                 </h3>
-                <p className="text-xs text-tron-muted mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   曖昧な業務記述をSTARフレームワーク（状況・課題・行動・定量的成果）に基づき最適化します。
                 </p>
               </div>
 
               <div className="space-y-4">
                 {suggestions.map((item, idx) => (
-                  <div key={idx} className="p-4 rounded-2xl bg-tron-well border border-tron-line space-y-3">
+                  <div key={idx} className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-tron-ink">{item.title}</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-tron-success-bg text-tron-success">
+                      <span className="text-xs font-bold text-slate-800">{item.title}</span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                         {item.impact}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                      <div className="p-3 rounded-xl bg-tron-danger-bg border border-red-100 text-tron-ink">
-                        <div className="text-[10px] font-bold text-tron-danger mb-1">BEFORE (元の記述)</div>
+                      <div className="p-3 rounded-xl bg-red-50/40 border border-red-100 text-slate-700">
+                        <div className="text-[10px] font-bold text-red-600 mb-1">BEFORE (元の記述)</div>
                         <p>{item.before}</p>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-tron-success-bg border border-emerald-200 text-tron-success font-medium">
-                        <div className="text-[10px] font-bold text-tron-success mb-1 flex items-center gap-1">
+                      <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 text-emerald-950 font-medium">
+                        <div className="text-[10px] font-bold text-emerald-700 mb-1 flex items-center gap-1">
                           <Check className="w-3 h-3" />
                           <span>AFTER (AI最適化後)</span>
                         </div>
@@ -614,11 +614,11 @@ export const CVManagementPage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-tron-line flex items-center justify-between">
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setActiveStep('overview')}
-                  className="text-xs text-tron-muted hover:text-tron-ink font-semibold"
+                  className="text-xs text-slate-500 hover:text-slate-700 font-semibold"
                 >
                   ← Back to Overview
                 </button>
@@ -645,7 +645,7 @@ export const CVManagementPage: React.FC = () => {
                     onClick={() => setPreviewMode('revised')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${previewMode === 'revised'
                         ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'bg-tron-surface text-tron-muted border border-tron-line'
+                        : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                   >
                     ✨ AI Revised CV (Optimized)
@@ -655,7 +655,7 @@ export const CVManagementPage: React.FC = () => {
                     onClick={() => setPreviewMode('original')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${previewMode === 'original'
                         ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'bg-tron-surface text-tron-muted border border-tron-line'
+                        : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                   >
                     Original Extracted
@@ -682,31 +682,31 @@ export const CVManagementPage: React.FC = () => {
               </div>
 
               {/* Styled Resume Preview Card */}
-              <GlassCard className="p-8 md:p-10 space-y-6 bg-tron-surface border border-tron-line shadow-md">
+              <GlassCard className="p-8 md:p-10 space-y-6 bg-white border border-slate-200 shadow-md">
                 {/* CV Header */}
                 <div className="border-b-2 border-slate-800 pb-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h2 className="text-2xl font-extrabold text-tron-ink tracking-tight">
+                      <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                         {user?.displayName || 'THUSHAN BANDARA'}
                       </h2>
-                      <div className="text-sm font-bold text-tron-ink-accent mt-0.5">
+                      <div className="text-sm font-bold text-blue-600 mt-0.5">
                         Senior Backend & Distributed Systems Engineer
                       </div>
                     </div>
-                    <div className="text-right text-xs text-tron-muted space-y-0.5">
+                    <div className="text-right text-xs text-slate-500 space-y-0.5">
                       <div>Tokyo, Japan (Japan Work Eligible)</div>
-                      <div className="font-semibold text-tron-ink">JLPT N2 Certified • English Fluent</div>
+                      <div className="font-semibold text-slate-700">JLPT N2 Certified • English Fluent</div>
                     </div>
                   </div>
                 </div>
 
                 {/* 職務要約 (Executive Summary) */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-tron-ink border-b border-tron-line pb-1">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
                     {uiLanguage === 'ja' ? '職務要約 (Executive Summary)' : 'Professional Summary'}
                   </h3>
-                  <p className="text-xs text-tron-ink leading-relaxed">
+                  <p className="text-xs text-slate-700 leading-relaxed">
                     {previewMode === 'revised'
                       ? 'Java 17 / Spring Boot を用いた高並行トランザクション処理およびマイクロサービスアーキテクチャの設計・開発に3年間従事。Redis分散キャッシュやKafkaによる非同期メッセージングを導入し、システムの高可用性とレイテンシ削減を主導。STARフレームワークに基づいた成果創出と日本企業でのチーム開発経験を有します。'
                       : 'Backend software developer with experience building web APIs and database systems using Java and Spring.'}
@@ -715,47 +715,47 @@ export const CVManagementPage: React.FC = () => {
 
                 {/* 主要スキル (Core Competencies) */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-tron-ink border-b border-tron-line pb-1">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
                     {uiLanguage === 'ja' ? '主要技術スキル (Technical Competencies)' : 'Core Technical Stack'}
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="p-2 rounded-lg bg-tron-well border border-tron-line">
-                      <span className="font-bold text-tron-ink block text-[10px] text-tron-muted uppercase">Languages</span>
-                      <span className="text-tron-ink">Java 17/21, Go, SQL, TypeScript</span>
+                    <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                      <span className="font-bold text-slate-800 block text-[10px] text-slate-400 uppercase">Languages</span>
+                      <span className="text-slate-700">Java 17/21, Go, SQL, TypeScript</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-tron-well border border-tron-line">
-                      <span className="font-bold text-tron-ink block text-[10px] text-tron-muted uppercase">Frameworks</span>
-                      <span className="text-tron-ink">Spring Boot 3, JPA/Hibernate, gRPC</span>
+                    <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                      <span className="font-bold text-slate-800 block text-[10px] text-slate-400 uppercase">Frameworks</span>
+                      <span className="text-slate-700">Spring Boot 3, JPA/Hibernate, gRPC</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-tron-well border border-tron-line">
-                      <span className="font-bold text-tron-ink block text-[10px] text-tron-muted uppercase">Cloud & Infra</span>
-                      <span className="text-tron-ink">Docker, Kubernetes, AWS, Redis, Kafka</span>
+                    <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                      <span className="font-bold text-slate-800 block text-[10px] text-slate-400 uppercase">Cloud & Infra</span>
+                      <span className="text-slate-700">Docker, Kubernetes, AWS, Redis, Kafka</span>
                     </div>
                   </div>
                 </div>
 
                 {/* 職務経歴 (Work Experience) */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-tron-ink border-b border-tron-line pb-1">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
                     {uiLanguage === 'ja' ? '職務経歴 (Professional Experience)' : 'Work Experience'}
                   </h3>
 
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-bold text-tron-ink">
+                    <div className="flex justify-between text-xs font-bold text-slate-800">
                       <span>Backend Software Engineer — Enterprise Tech Solutions</span>
-                      <span className="text-tron-muted font-normal">2023.04 – Present</span>
+                      <span className="text-slate-500 font-normal">2023.04 – Present</span>
                     </div>
-                    <ul className="list-disc list-inside text-xs text-tron-ink space-y-1.5 pl-1 leading-relaxed">
+                    <ul className="list-disc list-inside text-xs text-slate-700 space-y-1.5 pl-1 leading-relaxed">
                       {previewMode === 'revised' ? (
                         <>
                           <li>
-                            <strong className="text-tron-ink">STAR成果:</strong> 金融系決済マイクロサービスのボトルネックを解消し、Redis分散ロックと非同期ワーカーの導入によってAPIレスポンス時間を35%短縮（320ms → 208ms）。
+                            <strong className="text-slate-900">STAR成果:</strong> 金融系決済マイクロサービスのボトルネックを解消し、Redis分散ロックと非同期ワーカーの導入によってAPIレスポンス時間を35%短縮（320ms → 208ms）。
                           </li>
                           <li>
-                            <strong className="text-tron-ink">高可用性設計:</strong> 秒間1万リクエスト規模の高トラフィックキャンペーンにおいて、DBコネクションプールの動的チューニングを行い、エラー率を0.001%未満に維持。
+                            <strong className="text-slate-900">高可用性設計:</strong> 秒間1万リクエスト規模の高トラフィックキャンペーンにおいて、DBコネクションプールの動的チューニングを行い、エラー率を0.001%未満に維持。
                           </li>
                           <li>
-                            <strong className="text-tron-ink">チーム開発:</strong> CI/CDパイプライン（GitHub Actions + Docker）の自動化を推進し、デプロイ時間を従来の45分から8分へ短縮。
+                            <strong className="text-slate-900">チーム開発:</strong> CI/CDパイプライン（GitHub Actions + Docker）の自動化を推進し、デプロイ時間を従来の45分から8分へ短縮。
                           </li>
                         </>
                       ) : (
@@ -771,17 +771,17 @@ export const CVManagementPage: React.FC = () => {
 
                 {/* 学歴・資格 (Education & Certifications) */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-tron-ink border-b border-tron-line pb-1">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
                     {uiLanguage === 'ja' ? '学歴・保有資格 (Education & Certifications)' : 'Education & Certifications'}
                   </h3>
-                  <div className="flex justify-between text-xs text-tron-ink">
+                  <div className="flex justify-between text-xs text-slate-700">
                     <div>
-                      <span className="font-bold text-tron-ink">{parsedData.education}</span>
-                      <div className="text-[11px] text-tron-muted">Bachelor of Science in Computer Science</div>
+                      <span className="font-bold text-slate-900">{parsedData.education}</span>
+                      <div className="text-[11px] text-slate-500">Bachelor of Science in Computer Science</div>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-tron-ink-accent">JLPT N2 (Passed)</span>
-                      <div className="text-[11px] text-tron-muted">Oracle Certified Java SE 17 Developer</div>
+                      <span className="font-bold text-blue-600">JLPT N2 (Passed)</span>
+                      <div className="text-[11px] text-slate-500">Oracle Certified Java SE 17 Developer</div>
                     </div>
                   </div>
                 </div>
@@ -796,21 +796,21 @@ export const CVManagementPage: React.FC = () => {
                 ].map((target, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-2xl bg-tron-surface border border-tron-line hover:border-blue-300 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
+                    className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] font-bold text-tron-muted mb-1">
+                      <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
                         <span>Target Match</span>
-                        <span className="text-tron-ink-accent font-extrabold">{target.match}</span>
+                        <span className="text-blue-600 font-extrabold">{target.match}</span>
                       </div>
-                      <div className="font-bold text-xs text-tron-ink truncate">{target.name}</div>
-                      <div className="text-[11px] text-tron-muted mt-0.5">{target.role}</div>
+                      <div className="font-bold text-xs text-slate-900 truncate">{target.name}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{target.role}</div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handlePracticeCompanyInterview(target.name)}
-                      className="mt-3 w-full py-1.5 rounded-xl bg-tron-selected hover:bg-tron-selected text-tron-ink-accent text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+                      className="mt-3 w-full py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
                     >
                       <span>Practice for this Role</span>
                       <ArrowRight className="w-3.5 h-3.5" />

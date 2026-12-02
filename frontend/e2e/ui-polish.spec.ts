@@ -94,7 +94,7 @@ test('AI picker uses the current theme and keyboard, follows global preferences 
   await global.press('ArrowDown');
   const picker = page.getByRole('listbox', { name: 'AI experience' });
   await expect(picker).toBeVisible();
-  await expect(picker).toHaveCSS('background-color', 'rgb(252, 254, 255)');
+  await expect(picker).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(picker.getByRole('option')).toHaveCount(3);
   await expect(picker.getByRole('option', { name: /Balanced/ })).toBeFocused();
   await page.keyboard.press('End');
@@ -116,6 +116,9 @@ test('AI picker uses the current theme and keyboard, follows global preferences 
   await expect(page.locator('html')).not.toHaveClass(/dark/);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'System', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveClass(/dark/);
 
   await page.goto('/chat');
   await expect(page.getByRole('heading', { name: 'TRON AI' })).toBeVisible();
@@ -136,6 +139,74 @@ test('AI picker uses the current theme and keyboard, follows global preferences 
   await expect(page.getByRole('log')).toContainText('Keep this conversation’s pool');
   await page.reload();
   await expect(page.getByRole('log')).toContainText('Test a new conversation');
+});
+
+test('white-first appearance renders before React and keeps first-visit chat surfaces white on a dark OS', async ({ page, context }, testInfo) => {
+  const white = 'rgb(255, 255, 255)';
+  await mockApplication(page);
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  const firstPaint = await context.newPage();
+  await firstPaint.emulateMedia({ colorScheme: 'dark' });
+  await firstPaint.route('**/*.js', (route) => route.abort());
+  await firstPaint.goto('/chat');
+  await expect(firstPaint.locator('html')).toHaveCSS('color-scheme', 'light');
+  await expect(firstPaint.locator('html')).toHaveCSS('background-color', white);
+  await firstPaint.close();
+
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/chat');
+  await expect(page.getByRole('heading', { name: 'TRON AI' })).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  for (const surface of ['html', 'body', '.tron-shell', 'main', '.tron-topbar', 'main form']) {
+    await expect(page.locator(surface), surface).toHaveCSS('background-color', white);
+  }
+  expect(await page.evaluate(() => localStorage.getItem('tron_theme_explicit'))).toBeNull();
+  await page.screenshot({ path: testInfo.outputPath('white-chat.png'), animations: 'disabled' });
+  await page.locator('#tron-global-ai-mode-selector-button').click();
+  await expect(page.getByRole('listbox', { name: 'AI experience' })).toHaveCSS('background-color', white);
+  await page.screenshot({ path: testInfo.outputPath('white-ai-picker.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('textbox', { name: 'Message' }).fill('Show a code sample');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  const answer = page.getByRole('article', { name: 'TRON AI' });
+  await expect(answer.getByText('Reply fixture')).toHaveCSS('color', 'rgb(15, 23, 42)');
+  await expect(answer.locator('div.bg-tron-raised')).toHaveCount(2);
+  for (const surface of await answer.locator('div.bg-tron-raised').all()) {
+    await expect(surface).toHaveCSS('background-color', white);
+  }
+  await expect(answer.getByRole('region', { name: 'Code block' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('white-chat-reply.png'), animations: 'disabled' });
+  expect(errors).toEqual([]);
+});
+
+test('old implicit appearance recovers to Light and an explicit System choice syncs across tabs', async ({ page, context }) => {
+  await mockApplication(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/settings');
+  await page.evaluate(() => localStorage.setItem('tron_theme', 'system'));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+
+  await page.evaluate(() => localStorage.setItem('tron_theme', 'dark'));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.evaluate(() => localStorage.setItem('tron_theme', 'light'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+
+  const other = await context.newPage();
+  await mockApplication(other);
+  await other.emulateMedia({ colorScheme: 'dark' });
+  await other.goto('/settings');
+  await expect(other.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'System', exact: true }).click();
+  await expect(other.getByRole('button', { name: 'System', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(other.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await other.emulateMedia({ colorScheme: 'light' });
+  await expect(other.locator('html')).toHaveCSS('color-scheme', 'light');
 });
 
 test('account usage, exhausted interview quota, resume and Japanese preferences', async ({ page }) => {

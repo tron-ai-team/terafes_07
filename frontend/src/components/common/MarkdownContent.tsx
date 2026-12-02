@@ -127,33 +127,33 @@ const CodeBlockCard: React.FC<CodeBlockCardProps> = ({ language, code }) => {
   const lineCount = code.split('\n').length;
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-[#0d131f] text-slate-100 shadow-xl overflow-hidden my-2.5">
+    <div className="my-2.5 overflow-hidden rounded-2xl border border-tron-line bg-tron-raised text-tron-ink">
       {/* Code Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#090d16] border-b border-slate-800 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-tron-line bg-tron-well px-3 py-2 text-xs">
         <div className="flex items-center gap-2">
-          <Terminal className="w-3.5 h-3.5 text-[#00DFFF]" />
-          <span className="font-mono font-bold uppercase tracking-wider text-slate-300">
+          <Terminal className="h-3.5 w-3.5 text-tron-ink-accent" aria-hidden="true" />
+          <span className="font-mono font-bold uppercase tracking-wider">
             {language}
           </span>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="font-mono text-tron-muted">
             {ja ? lineCount + ' 行' : lineCount + (lineCount === 1 ? ' line' : ' lines')}
           </span>
         </div>
 
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 hover:text-white text-slate-300 transition-colors text-[11px] font-semibold"
+          className="tron-control flex gap-1.5 text-xs"
           type="button"
           aria-label={copied ? (ja ? 'コピーしました' : 'Code copied') : (ja ? 'コードをコピー' : 'Copy code')}
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400">{ja ? 'コピー済み' : 'Copied'}</span>
+              <Check className="h-3.5 w-3.5 text-tron-success" aria-hidden="true" />
+              <span className="text-tron-success">{ja ? 'コピー済み' : 'Copied'}</span>
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5 text-slate-400" />
+              <Copy className="h-3.5 w-3.5 text-tron-muted" aria-hidden="true" />
               <span>{ja ? 'コードをコピー' : 'Copy code'}</span>
             </>
           )}
@@ -161,7 +161,8 @@ const CodeBlockCard: React.FC<CodeBlockCardProps> = ({ language, code }) => {
       </div>
 
       {/* Code Body with Highlighting and Scrollbars */}
-      <div className="p-4 overflow-x-auto max-h-[500px] overflow-y-auto font-mono text-[12px] leading-relaxed text-slate-200">
+      <div className="max-h-[500px] overflow-auto p-3 font-mono text-xs leading-relaxed"
+        tabIndex={0} role="region" aria-label={ja ? 'コードブロック' : 'Code block'}>
         <pre className="m-0 font-inherit">
           <code>{highlightCode(code, language)}</code>
         </pre>
@@ -181,12 +182,12 @@ function highlightCode(code: string, _language: string): React.ReactNode[] {
     const tokens = tokenizeLine(line);
 
     return (
-      <div key={lineIdx} className="table-row">
-        <span className="table-cell pr-4 select-none text-slate-400 text-right text-[11px] w-8">
+      <span key={lineIdx} className="table-row">
+        <span className="table-cell w-8 select-none pr-4 text-right text-tron-muted" aria-hidden="true">
           {lineIdx + 1}
         </span>
         <span className="table-cell whitespace-pre">{tokens}</span>
-      </div>
+      </span>
     );
   });
 }
@@ -198,7 +199,7 @@ function tokenizeLine(line: string): React.ReactNode[] {
   // Check for whole line comment
   const trimmed = line.trim();
   if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
-    return [<span key={0} className="text-slate-400 italic">{line}</span>];
+    return [<span key={0} className="italic text-tron-muted">{line}</span>];
   }
 
   // Tokenize words, strings, symbols
@@ -223,13 +224,13 @@ function tokenizeLine(line: string): React.ReactNode[] {
   while ((match = regex.exec(line)) !== null) {
     const token = match[0];
     if (token.startsWith('"') || token.startsWith("'") || token.startsWith('`')) {
-      nodes.push(<span key={idx++} className="text-emerald-300">{token}</span>);
+      nodes.push(<span key={idx++} className="text-tron-success">{token}</span>);
     } else if (keywords.has(token)) {
-      nodes.push(<span key={idx++} className="text-[#00DFFF] font-bold">{token}</span>);
+      nodes.push(<span key={idx++} className="font-bold text-tron-ink-accent">{token}</span>);
     } else if (builtins.has(token)) {
-      nodes.push(<span key={idx++} className="text-purple-300">{token}</span>);
+      nodes.push(<span key={idx++} className="text-violet-700 dark:text-violet-300">{token}</span>);
     } else if (/^\d+$/.test(token)) {
-      nodes.push(<span key={idx++} className="text-amber-300">{token}</span>);
+      nodes.push(<span key={idx++} className="text-tron-warning">{token}</span>);
     } else {
       nodes.push(token);
     }

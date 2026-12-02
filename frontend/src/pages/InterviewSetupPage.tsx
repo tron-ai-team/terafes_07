@@ -1,8 +1,6 @@
-import { interviewDifficultyLabel, interviewTypeLabel, normalizeInterviewDifficulty } from '../utils/interviewLabels';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { useUsage } from '../components/usage/Usage';
 import { GlassCard } from '../components/common/GlassCard';
 import { FuturisticInput } from '../components/common/FuturisticInput';
 import { NeonButton } from '../components/common/NeonButton';
@@ -53,8 +51,20 @@ export const InterviewSetupPage: React.FC = () => {
     interviewConfig.jobDescription || 'Java / Go / 分散システム開発およびAPI設計'
   );
   const [interviewType, setInterviewType] = useState<InterviewType>(interviewConfig.type || 'technical');
+  const normalizeDifficulty = (value?: InterviewDifficulty): InterviewDifficulty => {
+    switch ((value || '').toUpperCase()) {
+      case 'FRIENDLY':
+      case 'BEGINNER':
+        return 'FRIENDLY';
+      case 'BOSS_BATTLE':
+      case 'ADVANCED':
+        return 'BOSS_BATTLE';
+      default:
+        return 'PROFESSIONAL';
+    }
+  };
   const [difficulty, setDifficulty] = useState<InterviewDifficulty>(() =>
-    normalizeInterviewDifficulty(interviewConfig.difficulty)
+    normalizeDifficulty(interviewConfig.difficulty)
   );
   const [mode, setMode] = useState<InterviewMode>(interviewConfig.mode || 'manual');
   const [answerMode, setAnswerMode] = useState<InterviewAnswerMode>(
@@ -64,7 +74,22 @@ export const InterviewSetupPage: React.FC = () => {
     interviewConfig.language || resolveInterviewLanguage(selectedLanguage)
   );
   const [questionCount, setQuestionCount] = useState<number>(interviewConfig.questionCount || 5);
-  const { interview: quota } = useUsage();
+  const [quota, setQuota] = useState<{ dailyLimit: number; remainingSessions: number; resetAt?: string } | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    tronApi
+      .getInterviewQuota()
+      .then((q) => {
+        if (mounted) setQuota(q);
+      })
+      .catch(() => {
+        if (mounted) setQuota(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // CV Documents state
   const [userCvs, setUserCvs] = useState<any[]>([]);
@@ -130,7 +155,7 @@ export const InterviewSetupPage: React.FC = () => {
   };
 
   const handleStart = () => {
-    if (quota && !quota.unlimited && quota.remainingSessions <= 0) {
+    if (quota && quota.remainingSessions <= 0) {
       addToast(
         uiLanguage === 'ja'
           ? '本日の面接回数の上限に達しました。明日また挑戦してください。'
@@ -140,11 +165,11 @@ export const InterviewSetupPage: React.FC = () => {
       return;
     }
     if (!companyName.trim()) {
-      addToast(uiLanguage === 'ja' ? '会社名を入力してください。' : 'Please enter a company name.', 'warning');
+      addToast('Please enter a company name.', 'warning');
       return;
     }
     if (!jobPosition.trim()) {
-      addToast(uiLanguage === 'ja' ? '希望職種を入力してください。' : 'Please enter a job position.', 'warning');
+      addToast('Please enter a job position.', 'warning');
       return;
     }
 
@@ -190,13 +215,13 @@ export const InterviewSetupPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-tron-ink font-display tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 font-display tracking-tight">
             {uiLanguage === 'ja' ? '面接シミュレーター設定' : 'AI Interview Setup'}
           </h1>
-          <p className="text-sm text-tron-muted mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {uiLanguage === 'ja'
               ? '志望先企業と職種、難易度や面接形式をカスタマイズして、本番さながらのAI模擬面接を開始します。'
-              : 'Customize company details, difficulty, mode, and questions for realistic interview practice.'}
+              : 'Customize company details, difficulty, mode, and questions for realistic Japanese interview practice.'}
           </p>
         </div>
 
@@ -214,19 +239,19 @@ export const InterviewSetupPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Phase 6: Company Information Card */}
           <GlassCard className="p-6 md:p-7 space-y-4">
-            <div className="flex items-center gap-2.5 pb-2 border-b border-tron-line">
-              <Building2 className="w-5 h-5 text-tron-ink-accent" />
-              <h2 className="text-base font-bold text-tron-ink">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-blue-50">
+              <Building2 className="w-5 h-5 text-blue-500" />
+              <h2 className="text-base font-bold text-slate-800">
                 {uiLanguage === 'ja' ? '1. 企業情報・志望ポジション' : '1. Company & Role Target'}
               </h2>
             </div>
 
-            {(companyAnalyses.length > 0 || selectedAnalysisId) && <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-tron-muted">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-600">
                 {uiLanguage === 'ja' ? '企業分析（任意）' : 'Company analysis (optional)'}
               </span>
               <select
-                className="w-full rounded-xl border border-tron-line bg-tron-surface px-3 py-2.5 text-sm"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
                 value={selectedAnalysisId}
                 onChange={(e) => {
                   const id = e.target.value;
@@ -245,7 +270,10 @@ export const InterviewSetupPage: React.FC = () => {
                   </option>
                 ))}
               </select>
-            </label>}
+              <Link to="/career/company-analysis" className="text-xs font-semibold text-indigo-600 hover:underline">
+                {uiLanguage === 'ja' ? '企業分析を作成する' : 'Create company analysis'}
+              </Link>
+            </label>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FuturisticInput
@@ -275,7 +303,7 @@ export const InterviewSetupPage: React.FC = () => {
               />
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5">
                   {uiLocale === 'ja' ? '面接言語' : 'Interview Language'}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -288,15 +316,15 @@ export const InterviewSetupPage: React.FC = () => {
                       type="button"
                       onClick={() => setLanguage(option.id)}
                       className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-bold transition-all ${language === option.id
-                          ? 'bg-blue-500/10 border-blue-500 text-tron-ink-accent'
-                          : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                          ? 'bg-blue-500/10 border-blue-500 text-blue-700'
+                          : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                         }`}
                     >
                       <Globe2 className="w-3.5 h-3.5" />
                       <span>{option.label}</span>
                     </button>
                   ))}
-                  <p className="col-span-2 text-[10px] text-tron-muted">
+                  <p className="col-span-2 text-[10px] text-slate-400">
                     {uiLocale === 'ja'
                       ? '面接は日本語と英語のみ対応しています。'
                       : 'Interview Practice supports Japanese and English only.'}
@@ -306,7 +334,7 @@ export const InterviewSetupPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5">
                 {uiLanguage === 'ja' ? '募集要項 / 主な業務内容' : 'Job Description / Tech Stack'}
               </label>
               <textarea
@@ -314,23 +342,23 @@ export const InterviewSetupPage: React.FC = () => {
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 placeholder="e.g. Java 17, Spring Boot, PostgreSQL, AWS, High-concurrency transaction design"
-                className="w-full rounded-xl bg-tron-surface border border-tron-line p-3 text-xs text-tron-ink placeholder:text-tron-muted focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 outline-none transition-all"
+                className="w-full rounded-xl bg-white/95 border border-[#E2EEF8] p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 outline-none transition-all"
               />
             </div>
           </GlassCard>
 
           {/* Phase 7: Interview Configuration Card */}
           <GlassCard className="p-6 md:p-7 space-y-5">
-            <div className="flex items-center gap-2.5 pb-2 border-b border-tron-line">
-              <Cpu className="w-5 h-5 text-tron-ink-accent" />
-              <h2 className="text-base font-bold text-tron-ink">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-blue-50">
+              <Cpu className="w-5 h-5 text-cyan-500" />
+              <h2 className="text-base font-bold text-slate-800">
                 {uiLanguage === 'ja' ? '2. 面接形式・難易度・モード' : '2. Format, Difficulty & Mode'}
               </h2>
             </div>
 
             {/* Interview Type Selector */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
                 {uiLanguage === 'ja' ? '面接タイプ' : 'Interview Type'}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -347,12 +375,12 @@ export const InterviewSetupPage: React.FC = () => {
                     onClick={() => setInterviewType(t.id as InterviewType)}
                     className={`p-3 rounded-2xl text-left border transition-all ${
                       interviewType === t.id
-                        ? 'bg-blue-500/10 border-blue-500 text-tron-ink-accent shadow-sm'
-                        : 'bg-tron-surface border-tron-line text-tron-muted hover:border-tron-line'
+                        ? 'bg-blue-500/10 border-blue-500 text-blue-700 shadow-sm'
+                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:border-blue-200'
                     }`}
                   >
                     <div className="text-xs font-bold">{t.title}</div>
-                    <div className="text-[10px] text-tron-muted mt-0.5">{t.en}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">{t.en}</div>
                   </button>
                 ))}
               </div>
@@ -362,7 +390,7 @@ export const InterviewSetupPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Difficulty */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
                   {uiLanguage === 'ja' ? '難易度' : 'Difficulty Level'}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -377,12 +405,12 @@ export const InterviewSetupPage: React.FC = () => {
                       onClick={() => setDifficulty(d.id as InterviewDifficulty)}
                       className={`py-2 px-2 rounded-xl text-center border transition-all ${
                         difficulty === d.id
-                          ? 'bg-blue-500/10 border-blue-500 text-tron-ink-accent font-bold shadow-2xs'
-                          : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                          ? 'bg-blue-500/10 border-blue-500 text-blue-700 font-bold shadow-2xs'
+                          : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                       }`}
                     >
                       <div className="text-xs">{uiLanguage === 'ja' ? d.ja : d.label}</div>
-                      <div className="text-[9px] text-tron-muted">{uiLanguage === 'ja' ? d.label : d.en}</div>
+                      <div className="text-[9px] text-slate-400">{uiLanguage === 'ja' ? d.label : d.en}</div>
                     </button>
                   ))}
                 </div>
@@ -390,7 +418,7 @@ export const InterviewSetupPage: React.FC = () => {
 
               {/* Mode */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
                   {uiLanguage === 'ja' ? '面接モード' : 'Interview Mode'}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -399,12 +427,12 @@ export const InterviewSetupPage: React.FC = () => {
                     onClick={() => setMode('manual')}
                     className={`p-2.5 rounded-xl text-left border transition-all ${
                       mode === 'manual'
-                        ? 'bg-cyan-500/10 border-cyan-500 text-tron-ink-accent shadow-2xs'
-                        : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                        ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
+                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="text-xs font-bold">Manual Mode</div>
-                    <div className="text-[10px] text-tron-muted">マニュアル録音</div>
+                    <div className="text-[10px] text-slate-400">マニュアル録音</div>
                   </button>
 
                   <button
@@ -412,12 +440,12 @@ export const InterviewSetupPage: React.FC = () => {
                     onClick={() => setMode('auto')}
                     className={`p-2.5 rounded-xl text-left border transition-all ${
                       mode === 'auto'
-                        ? 'bg-cyan-500/10 border-cyan-500 text-tron-ink-accent shadow-2xs'
-                        : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                        ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
+                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="text-xs font-bold">Auto Mode</div>
-                    <div className="text-[10px] text-tron-muted">音声自動検知</div>
+                    <div className="text-[10px] text-slate-400">音声自動検知</div>
                   </button>
                 </div>
               </div>
@@ -425,7 +453,7 @@ export const InterviewSetupPage: React.FC = () => {
 
             {/* Answer method: text or voice (voice falls back to text) */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono mb-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
                 {uiLanguage === 'ja' ? '回答方法' : 'Answer Method'}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -433,12 +461,12 @@ export const InterviewSetupPage: React.FC = () => {
                   type="button"
                   onClick={() => setAnswerMode('text')}
                   className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'text'
-                      ? 'bg-blue-500/10 border-blue-500 text-tron-ink-accent shadow-2xs'
-                      : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                      ? 'bg-blue-500/10 border-blue-500 text-blue-800 shadow-2xs'
+                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                     }`}
                 >
                   <div className="text-xs font-bold">Text</div>
-                  <div className="text-[10px] text-tron-muted">
+                  <div className="text-[10px] text-slate-400">
                     {uiLanguage === 'ja' ? 'キーボードで回答' : 'Type your answer'}
                   </div>
                 </button>
@@ -446,12 +474,12 @@ export const InterviewSetupPage: React.FC = () => {
                   type="button"
                   onClick={() => setAnswerMode('voice')}
                   className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'voice'
-                      ? 'bg-cyan-500/10 border-cyan-500 text-tron-ink-accent shadow-2xs'
-                      : 'bg-tron-surface border-tron-line text-tron-muted hover:bg-tron-well'
+                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
+                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
                     }`}
                 >
                   <div className="text-xs font-bold">Voice</div>
-                  <div className="text-[10px] text-tron-muted">
+                  <div className="text-[10px] text-slate-400">
                     {uiLanguage === 'ja' ? 'マイクで回答（失敗時はテキスト）' : 'Microphone (text fallback)'}
                   </div>
                 </button>
@@ -461,10 +489,10 @@ export const InterviewSetupPage: React.FC = () => {
             {/* Question count selector with explicit duration breakdown */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                   {uiLanguage === 'ja' ? '質問数 & 想定所要時間' : 'Question Count & Duration Breakdown'}
                 </label>
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-tron-ink-accent">
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-blue-600">
                   <Clock className="w-3.5 h-3.5" />
                   {uiLanguage === 'ja' ? `目安: ${getEstimatedDuration(questionCount)}` : `Est: ${getEstimatedDuration(questionCount)}`}
                 </span>
@@ -482,16 +510,16 @@ export const InterviewSetupPage: React.FC = () => {
                     className={`py-3 px-3 rounded-2xl text-left border transition-all ${
                       questionCount === item.cnt
                         ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25'
-                        : 'bg-tron-surface border-tron-line text-tron-ink hover:bg-tron-selected'
+                        : 'bg-white border-[#E2EEF8] text-slate-700 hover:bg-blue-50/50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">{uiLanguage === 'ja' ? item.cnt + '問' : item.cnt + ' questions'}</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${questionCount === item.cnt ? 'bg-white/15 text-white' : 'bg-tron-selected text-tron-ink-accent'}`}>
+                      <span className="text-xs font-bold">{item.cnt} Questions</span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${questionCount === item.cnt ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'}`}>
                         {item.time}
                       </span>
                     </div>
-                    <div className={`text-[10px] mt-1 ${questionCount === item.cnt ? 'text-blue-100' : 'text-tron-muted'}`}>
+                    <div className={`text-[10px] mt-1 ${questionCount === item.cnt ? 'text-blue-100' : 'text-slate-400'}`}>
                       {uiLanguage === 'ja' ? item.labelJa : item.labelEn}
                     </div>
                   </button>
@@ -502,16 +530,16 @@ export const InterviewSetupPage: React.FC = () => {
 
           {/* CV Selection Card */}
           <GlassCard className="p-6 md:p-7 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-tron-line">
+            <div className="flex items-center justify-between pb-2 border-b border-blue-50">
               <div className="flex items-center gap-2.5">
-                <FileText className="w-5 h-5 text-tron-ink-accent" />
-                <h2 className="text-base font-bold text-tron-ink">
+                <FileText className="w-5 h-5 text-indigo-500" />
+                <h2 className="text-base font-bold text-slate-800">
                   {uiLanguage === 'ja' ? '3. 連携CV / 職務経歴書' : '3. Linked Candidate CV Profile'}
                 </h2>
               </div>
               <Link
                 to="/career/cv"
-                className="text-xs font-semibold text-tron-ink-accent hover:text-tron-ink-accent flex items-center gap-1 transition-colors"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uiLanguage === 'ja' ? '履歴書を管理' : 'Manage CVs'}</span>
@@ -519,71 +547,70 @@ export const InterviewSetupPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                 {uiLanguage === 'ja' ? '面接に連携する履歴書を選択' : 'Select CV for Question Personalization'}
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Default candidate profile option */}
-                <button
-                  type="button"
-                  aria-pressed={selectedCvId === 'default'}
+                <div
                   onClick={() => setSelectedCvId('default')}
-                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
                     selectedCvId === 'default'
-                      ? 'border-indigo-500 bg-tron-selected shadow-xs'
-                      : 'border-tron-line bg-tron-surface hover:border-tron-line'
+                      ? 'border-indigo-500 bg-indigo-50/40 shadow-xs'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <span className="flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-tron-ink-accent" />
-                      <span className="text-xs font-bold text-tron-ink">
-                        {user?.cvFileName || (uiLanguage === 'ja' ? '標準の候補者プロフィール' : 'Standard candidate profile')}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-indigo-600" />
+                      <span className="text-xs font-bold text-slate-800">
+                        {user?.cvFileName ? user.cvFileName : 'Standard Candidate CV'}
                       </span>
-                    </span>
+                    </div>
                     {selectedCvId === 'default' && (
-                      <CheckCircle2 className="w-4 h-4 text-tron-ink-accent" />
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
                     )}
-                  </span>
-                </button>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Java 17, Spring Boot, Microservices, JLPT N2 profile
+                  </p>
+                </div>
 
                 {/* Uploaded CV documents */}
                 {userCvs.map((cvDoc) => (
-                  <button
+                  <div
                     key={cvDoc.id}
-                    type="button"
-                    aria-pressed={selectedCvId === String(cvDoc.id)}
                     onClick={() => setSelectedCvId(String(cvDoc.id))}
-                    className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
                       selectedCvId === String(cvDoc.id)
-                        ? 'border-indigo-500 bg-tron-selected shadow-xs'
-                        : 'border-tron-line bg-tron-surface hover:border-tron-line'
+                        ? 'border-indigo-500 bg-indigo-50/40 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
-                    <span className="flex items-center justify-between">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <FileText className="w-4 h-4 text-tron-ink-accent shrink-0" />
-                        <span className="text-xs font-bold text-tron-ink truncate">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 truncate">
+                        <FileText className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <span className="text-xs font-bold text-slate-800 truncate">
                           {cvDoc.filename}
                         </span>
-                      </span>
+                      </div>
                       {selectedCvId === String(cvDoc.id) && (
-                        <CheckCircle2 className="w-4 h-4 text-tron-ink-accent shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
                       )}
-                    </span>
-                    <span className="mt-1 block text-[11px] text-tron-muted">
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">
                       {cvDoc.sizeBytes ? `${(cvDoc.sizeBytes / 1024 / 1024).toFixed(2)} MB • ` : ''}
                       {cvDoc.status || 'Verified'}
-                    </span>
-                  </button>
+                    </p>
+                  </div>
                 ))}
               </div>
 
               {loadingCvs && (
-                <div className="text-xs text-tron-muted flex items-center gap-2">
+                <div className="text-xs text-slate-400 flex items-center gap-2">
                   <div className="w-3 h-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                  <span>{uiLanguage === 'ja' ? '履歴書を読み込み中…' : 'Loading CVs…'}</span>
+                  <span>Loading candidate CV records...</span>
                 </div>
               )}
             </div>
@@ -593,57 +620,57 @@ export const InterviewSetupPage: React.FC = () => {
         {/* Right Col: Summary Card & Session Readiness */}
         <div className="space-y-6">
           <GlassCard className="p-6 space-y-5">
-            <h3 className="font-display font-bold text-base text-tron-ink border-b border-tron-line pb-3 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-tron-ink-accent" />
+            <h3 className="font-display font-bold text-base text-slate-900 border-b border-blue-50 pb-3 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-blue-500" />
               {uiLanguage === 'ja' ? 'セッション構成サマリー' : 'Interview Summary'}
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Target Company:</span>
-                <span className="font-semibold text-tron-ink text-right truncate max-w-[150px]">
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Target Company:</span>
+                <span className="font-semibold text-slate-800 text-right truncate max-w-[150px]">
                   {companyName}
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">Target Role:</span>
-                <span className="font-semibold text-tron-ink text-right truncate max-w-[150px]">
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Target Role:</span>
+                <span className="font-semibold text-slate-800 text-right truncate max-w-[150px]">
                   {jobPosition}
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">{uiLanguage === 'ja' ? '面接形式' : 'Interview Type'}</span>
-                <span className="font-semibold text-tron-ink-accent uppercase tracking-wide">
-                  {interviewTypeLabel(interviewType, uiLanguage === 'ja')}
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Interview Type:</span>
+                <span className="font-semibold text-blue-600 uppercase tracking-wide">
+                  {interviewType}
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">{uiLanguage === 'ja' ? '難易度' : 'Difficulty'}</span>
-                <span className="font-semibold text-tron-ink capitalize">
-                  {interviewDifficultyLabel(difficulty, uiLanguage === 'ja')}
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Difficulty:</span>
+                <span className="font-semibold text-slate-800 capitalize">
+                  {difficulty}
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">{uiLanguage === 'ja' ? '質問数と時間' : 'Questions & Time'}</span>
-                <span className="font-bold text-tron-ink">
-                  {uiLanguage === 'ja' ? questionCount + ' 問' : questionCount + ' questions'} ({getEstimatedDuration(questionCount)})
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Questions & Time:</span>
+                <span className="font-bold text-slate-900">
+                  {questionCount} Qs ({getEstimatedDuration(questionCount)})
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">{uiLanguage === 'ja' ? '操作モード' : 'Control Mode'}</span>
-                <span className="font-semibold text-tron-ink-accent uppercase">
-                  {mode === 'auto' ? (uiLanguage === 'ja' ? '自動' : 'Auto') : (uiLanguage === 'ja' ? '手動' : 'Manual')}
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Control Mode:</span>
+                <span className="font-semibold text-cyan-600 uppercase">
+                  {mode}
                 </span>
               </div>
 
-              <div className="flex justify-between py-1.5 border-b border-tron-line">
-                <span className="text-tron-muted">{uiLanguage === 'ja' ? '使用する履歴書' : 'Active CV'}</span>
-                <span className="font-semibold text-tron-success flex items-center gap-1 truncate max-w-[150px]" title={getSelectedCvLabel()}>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span className="text-slate-400">Active CV:</span>
+                <span className="font-semibold text-emerald-600 flex items-center gap-1 truncate max-w-[150px]" title={getSelectedCvLabel()}>
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{getSelectedCvLabel()}</span>
                 </span>
@@ -651,12 +678,12 @@ export const InterviewSetupPage: React.FC = () => {
             </div>
 
             {/* Difficulty owns AI depth; internal providers/models are never shown. */}
-            <div className="pt-3 pb-1 border-t border-tron-line flex items-center justify-between">
+            <div className="pt-3 pb-1 border-t border-slate-100 flex items-center justify-between">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-tron-muted font-mono">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 font-mono">
                   {uiLanguage === 'ja' ? 'AI面接の深さ' : 'AI Interview Depth'}
                 </label>
-                <div className="text-[10px] text-tron-muted">
+                <div className="text-[10px] text-slate-400">
                   {difficulty === 'BOSS_BATTLE'
                     ? (uiLanguage === 'ja' ? '高難度の深掘り' : 'Advanced deep follow-ups')
                     : difficulty === 'FRIENDLY'
@@ -665,10 +692,10 @@ export const InterviewSetupPage: React.FC = () => {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-tron-muted">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   {uiLanguage === 'ja' ? '本日の残り' : "Today's remaining"}
                 </div>
-                <div className={`text-sm font-black ${quota && !quota.unlimited && quota.remainingSessions <= 0 ? 'text-tron-danger' : 'text-tron-ink-accent'}`}>
+                <div className={`text-sm font-black ${quota && quota.remainingSessions <= 0 ? 'text-red-500' : 'text-blue-600'}`}>
                   {quota ? `${quota.remainingSessions} / ${quota.dailyLimit}` : '—'}
                 </div>
               </div>
@@ -681,20 +708,20 @@ export const InterviewSetupPage: React.FC = () => {
               className="w-full shadow-lg shadow-blue-500/30"
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              {quota && !quota.unlimited && quota.remainingSessions <= 0
+              {quota && quota.remainingSessions <= 0
                 ? (uiLanguage === 'ja' ? '本日の上限に達しました' : 'DAILY LIMIT REACHED')
                 : (uiLanguage === 'ja' ? '面接を開始する' : 'START INTERVIEW')}
             </NeonButton>
           </GlassCard>
 
           {/* Tips card */}
-          <div className="p-4 rounded-2xl bg-tron-selected border border-tron-line text-tron-muted text-xs space-y-2">
-            <div className="font-bold text-tron-ink-accent flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100/80 text-slate-600 text-xs space-y-2">
+            <div className="font-bold text-blue-800 flex items-center gap-1.5">
               <span>💡</span>
-              <span>{uiLanguage === 'ja' ? '日本語面接のヒント' : 'Japanese interview tip'}</span>
+              <span>Japanese Interview Tip:</span>
             </div>
             <p className="leading-relaxed">
-              {uiLanguage === 'ja' ? 'まず結論を伝え、理由と具体的な成果を補足しましょう。' : 'State your conclusion first, then explain your reasoning and the outcome.'}
+              In Japanese interviews, clearly state your conclusion first (結論ファースト) followed by the STAR reason and concrete results.
             </p>
           </div>
         </div>

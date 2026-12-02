@@ -32,6 +32,9 @@ export interface LanguageResolution {
  * Canonical list of supported languages with strict native naming:
  * - English
  * - 日本語
+ * - বাংলা
+ * - नेपाली
+ * - မြန်မာဘာသာ
  */
 export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
   {
@@ -47,6 +50,27 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: '日本語',
     uiLocale: 'ja',
     aiLanguage: 'ja',
+  },
+  {
+    code: 'bn',
+    label: 'Bengali',
+    nativeName: 'বাংলা',
+    uiLocale: 'bn',
+    aiLanguage: 'bn',
+  },
+  {
+    code: 'ne',
+    label: 'Nepali',
+    nativeName: 'नेपाली',
+    uiLocale: 'ne',
+    aiLanguage: 'ne',
+  },
+  {
+    code: 'my',
+    label: 'Burmese',
+    nativeName: 'မြန်မာဘာသာ',
+    uiLocale: 'my',
+    aiLanguage: 'my',
   },
 ] as const;
 

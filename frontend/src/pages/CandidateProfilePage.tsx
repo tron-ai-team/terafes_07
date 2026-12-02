@@ -50,7 +50,6 @@ import {
   SKILL_PROFICIENCIES,
   TEXTAREA_CLASS,
   WORK_STYLE_OPTIONS,
-  profileOptionLabel,
   type ProfileSectionId,
 } from './candidateProfile/profileConstants';
 import {
@@ -76,10 +75,10 @@ const Field: React.FC<{
   children: React.ReactNode;
 }> = ({ label, htmlFor, error, hint, children }) => (
   <label htmlFor={htmlFor} className="block space-y-1.5">
-    <span className="text-xs font-semibold text-tron-muted">{label}</span>
+    <span className="text-xs font-semibold text-slate-600">{label}</span>
     {children}
-    {hint && <span className="block text-[11px] text-tron-muted">{hint}</span>}
-    {error && <span className="block text-xs text-tron-danger">{error}</span>}
+    {hint && <span className="block text-[11px] text-slate-400">{hint}</span>}
+    {error && <span className="block text-xs text-red-600">{error}</span>}
   </label>
 );
 
@@ -95,7 +94,7 @@ const ChipToggle: React.FC<{
     className={`rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors ${
       active
         ? 'bg-blue-600 text-white border-blue-600'
-        : 'bg-tron-surface text-tron-muted border-tron-line hover:border-blue-300 hover:text-tron-ink-accent'
+        : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-700'
     }`}
   >
     {children}
@@ -290,7 +289,7 @@ export const CandidateProfilePage: React.FC = () => {
 
   if (loading || !form) {
     return (
-      <div className="max-w-5xl w-full min-w-0 mx-auto py-16 text-center text-tron-muted flex items-center justify-center gap-2">
+      <div className="max-w-5xl mx-auto py-16 text-center text-slate-500 flex items-center justify-center gap-2">
         <RefreshCw className="w-4 h-4 animate-spin" />
         {ja ? 'プロフィールを読み込み中…' : 'Loading candidate profile…'}
       </div>
@@ -309,23 +308,23 @@ export const CandidateProfilePage: React.FC = () => {
     Boolean(form.educationLegacyText?.trim()) || (form.educationSuggestions?.length || 0) > 0;
 
   return (
-    <div className="max-w-6xl mx-auto w-full min-w-0 px-0 sm:px-4 py-3 sm:py-6 space-y-6 animate-in fade-in duration-300">
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tron-ink-accent mb-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600 mb-2">
             <UserRound className="w-4 h-4" />
-            {ja ? 'キャリアセンター' : 'Career Center'}
+            Career Center
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-tron-ink font-display tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display tracking-tight">
             {ja ? '候補者プロフィール' : 'Candidate Profile'}
           </h1>
-          <p className="text-sm text-tron-muted mt-1 max-w-2xl">
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
             {ja
-              ? '履歴書や面接練習に使う情報を管理できます。'
-              : 'Manage the information you use in CV Builder and interview practice.'}
+              ? 'CV Builder・求人検索・企業分析で共有されるマスタープロフィールです。'
+              : 'Shared master profile used by CV Builder, Job Finder, and Company Analysis.'}
           </p>
           {dirty && (
-            <p className="text-xs font-semibold text-tron-warning mt-2">
+            <p className="text-xs font-semibold text-amber-700 mt-2">
               {ja ? '未保存の変更があります' : 'You have unsaved changes'}
             </p>
           )}
@@ -342,11 +341,11 @@ export const CandidateProfilePage: React.FC = () => {
 
       <GlassCard className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold text-tron-muted uppercase">
+          <div className="text-xs font-semibold text-slate-500 uppercase">
             {ja ? '完成度' : 'Completeness'}
           </div>
-          <div className="text-2xl font-bold text-tron-ink">{form.completenessScore ?? 0}%</div>
-          <div className="mt-2 h-2 w-40 rounded-full bg-tron-well overflow-hidden">
+          <div className="text-2xl font-bold text-slate-900">{form.completenessScore ?? 0}%</div>
+          <div className="mt-2 h-2 w-40 rounded-full bg-slate-100 overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#008CFF] to-[#0066FF]"
               style={{ width: `${Math.min(100, Math.max(0, form.completenessScore ?? 0))}%` }}
@@ -354,38 +353,47 @@ export const CandidateProfilePage: React.FC = () => {
           </div>
         </div>
         {(form.missingFields?.length || 0) > 0 && (
-          <div className="text-xs text-tron-warning bg-tron-warning-bg border border-amber-200 rounded-xl px-3 py-2 max-w-xl">
+          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 max-w-xl">
             <span className="font-semibold">{ja ? '不足項目: ' : 'Missing: '}</span>
             {localizeMissingFields(form.missingFields, ja).join(', ')}
           </div>
         )}
         <Link
           to="/career/cv-builder"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-tron-ink-accent hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
         >
-          {ja ? '履歴書ビルダーを開く' : 'Open CV Builder'} <ArrowRight className="w-4 h-4" />
+          {ja ? 'CV Builderへ' : 'Open CV Builder'} <ArrowRight className="w-4 h-4" />
         </Link>
       </GlassCard>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-tron-danger-bg text-tron-danger px-4 py-3 text-sm">
+        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <label className="grid min-w-0 gap-1.5 text-sm font-medium lg:hidden">
-        {ja ? 'プロフィールの項目' : 'Profile section'}
-        <select value={section} onChange={(event) => {
-          const next = PROFILE_SECTIONS.find((item) => item.id === event.target.value);
-          if (next) setSection(next.id);
-        }} className="tron-control min-w-0 w-full text-start">
-          {PROFILE_SECTIONS.map((item) => <option key={item.id} value={item.id}>{ja ? item.ja : item.en}</option>)}
-        </select>
-      </label>
+      <div className="lg:hidden -mx-1 overflow-x-auto pb-1">
+        <div className="flex gap-2 min-w-max px-1">
+          {PROFILE_SECTIONS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSection(s.id)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold border whitespace-nowrap ${
+                section === s.id
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-white text-slate-600 border-slate-200'
+              }`}
+            >
+              {ja ? s.ja : s.en}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6 min-w-0">
-        <nav className="hidden lg:block space-y-1 sticky top-24 self-start" aria-label={ja ? 'プロフィールの項目' : 'Profile sections'}>
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6">
+        <nav className="hidden lg:block space-y-1 sticky top-24 self-start" aria-label="Profile sections">
           {PROFILE_SECTIONS.map((s) => (
             <button
               key={s.id}
@@ -393,8 +401,8 @@ export const CandidateProfilePage: React.FC = () => {
               onClick={() => setSection(s.id)}
               className={`w-full text-left rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
                 section === s.id
-                  ? 'bg-tron-selected text-tron-ink-accent border border-tron-line'
-                  : 'text-tron-muted hover:bg-tron-well border border-transparent'
+                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                  : 'text-slate-600 hover:bg-slate-50 border border-transparent'
               }`}
             >
               {ja ? s.ja : s.en}
@@ -402,16 +410,16 @@ export const CandidateProfilePage: React.FC = () => {
           ))}
         </nav>
 
-        <div className="min-w-0 space-y-4">
+        <div className="space-y-4">
           {section === 'personal' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
-              <h2 className="text-lg font-bold text-tron-ink font-display">
+              <h2 className="text-lg font-bold text-slate-900 font-display">
                 {ja ? '基本情報' : 'Personal Information'}
               </h2>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-tron-well border border-tron-line flex items-center justify-center text-tron-muted overflow-hidden">
+                <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden">
                   {form.photoObjectKey ? (
-                    <span className="px-1 text-center text-xs">{ja ? '写真あり' : 'Photo on file'}</span>
+                    <span className="text-[10px] px-1 text-center break-all">{form.photoObjectKey.slice(0, 24)}</span>
                   ) : (
                     <UserRound className="w-7 h-7" />
                   )}
@@ -420,7 +428,7 @@ export const CandidateProfilePage: React.FC = () => {
                   ref={photoInputRef}
                   type="file"
                   accept="image/*"
-                  hidden
+                  className="sr-only"
                   onChange={(e) => void handlePhoto(e.target.files?.[0] || null)}
                 />
                 <NeonButton
@@ -433,7 +441,7 @@ export const CandidateProfilePage: React.FC = () => {
                 >
                   {ja ? '写真をアップロード' : 'Upload photo'}
                 </NeonButton>
-                <span className="text-[11px] text-tron-muted">
+                <span className="text-[11px] text-slate-400">
                   {ja ? '任意・保存とは別にアップロードされます' : 'Optional — uploads immediately'}
                 </span>
               </div>
@@ -482,12 +490,12 @@ export const CandidateProfilePage: React.FC = () => {
                   <select className={INPUT_CLASS} value={form.gender || ''} onChange={(e) => patch({ gender: e.target.value })}>
                     {GENDER_OPTIONS.map((g) => (
                       <option key={g || 'blank'} value={g}>
-                        {profileOptionLabel(g, ja) || (ja ? '未選択' : 'Not specified')}
+                        {g || (ja ? '未選択' : 'Not specified')}
                       </option>
                     ))}
                   </select>
                 </Field>
-                <Field label={ja ? 'メールアドレス' : 'Email'}>
+                <Field label="Email">
                   <input type="email" className={INPUT_CLASS} value={form.email || ''} onChange={(e) => patch({ email: e.target.value })} />
                 </Field>
                 <Field label={ja ? '電話' : 'Phone'}>
@@ -522,8 +530,8 @@ export const CandidateProfilePage: React.FC = () => {
           {section === 'education' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h2 className="text-lg font-bold text-tron-ink font-display flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-tron-ink-accent" />
+                <h2 className="text-lg font-bold text-slate-900 font-display flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-blue-600" />
                   {ja ? '学歴' : 'Education'}
                 </h2>
                 <NeonButton
@@ -537,12 +545,12 @@ export const CandidateProfilePage: React.FC = () => {
               </div>
 
               {showEduBanner && (
-                <div className="rounded-xl border border-amber-200 bg-tron-warning-bg px-4 py-3 space-y-2 text-sm text-tron-warning">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 space-y-2 text-sm text-amber-900">
                   <p className="font-semibold">
                     {ja ? '学歴データの確認が必要です' : 'Education review needed'}
                   </p>
                   {form.educationLegacyText?.trim() && (
-                    <pre className="whitespace-pre-wrap text-xs bg-tron-surface rounded-lg p-2 border border-amber-100 max-h-32 overflow-auto">
+                    <pre className="whitespace-pre-wrap text-xs bg-white/70 rounded-lg p-2 border border-amber-100 max-h-32 overflow-auto">
                       {form.educationLegacyText}
                     </pre>
                   )}
@@ -552,7 +560,7 @@ export const CandidateProfilePage: React.FC = () => {
                     </NeonButton>
                   )}
                   {confirmEducationMigration && (
-                    <p className="text-xs font-semibold text-tron-success">
+                    <p className="text-xs font-semibold text-emerald-700">
                       {ja ? '保存時に confirmEducationMigration: true を送信します' : 'Will send confirmEducationMigration: true on Save'}
                     </p>
                   )}
@@ -560,7 +568,7 @@ export const CandidateProfilePage: React.FC = () => {
               )}
 
               {education.length === 0 && (
-                <p className="text-sm text-tron-muted">{ja ? '学歴がまだありません。' : 'No education entries yet.'}</p>
+                <p className="text-sm text-slate-500">{ja ? '学歴がまだありません。' : 'No education entries yet.'}</p>
               )}
 
               {education.map((row, index) => (
@@ -585,7 +593,7 @@ export const CandidateProfilePage: React.FC = () => {
           {section === 'experience' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h2 className="text-lg font-bold text-tron-ink font-display">
+                <h2 className="text-lg font-bold text-slate-900 font-display">
                   {ja ? '職歴' : 'Work Experience'}
                 </h2>
                 <NeonButton
@@ -598,7 +606,7 @@ export const CandidateProfilePage: React.FC = () => {
                   {ja ? '追加' : 'Add'}
                 </NeonButton>
               </div>
-              <label className="inline-flex items-center gap-2 text-sm text-tron-ink">
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={Boolean(form.noWorkExperience)}
@@ -634,10 +642,10 @@ export const CandidateProfilePage: React.FC = () => {
 
           {section === 'skills' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
-              <h2 className="text-lg font-bold text-tron-ink font-display">
+              <h2 className="text-lg font-bold text-slate-900 font-display">
                 {ja ? '技術スキル' : 'Technical Skills'}
               </h2>
-              <p className="text-xs text-tron-muted">
+              <p className="text-xs text-slate-500">
                 {ja
                   ? '習熟度は任意です。未設定のままにして構いません（Expert を自動設定しません）。'
                   : 'Proficiency is optional — leave blank if unsure (never invent Expert).'}
@@ -683,7 +691,7 @@ export const CandidateProfilePage: React.FC = () => {
                 {skills.map((skill, index) => (
                   <div
                     key={skill.id || `${skill.name}-${index}`}
-                    className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end rounded-xl border border-tron-line bg-tron-well p-3"
+                    className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end rounded-xl border border-slate-100 bg-slate-50/50 p-3"
                   >
                     <Field label={ja ? 'スキル' : 'Skill'}>
                       <input
@@ -708,7 +716,7 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {SKILL_CATEGORIES.map((c) => (
                           <option key={c} value={c}>
-                            {profileOptionLabel(c, ja)}
+                            {c}
                           </option>
                         ))}
                       </select>
@@ -725,14 +733,14 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {SKILL_PROFICIENCIES.map((p) => (
                           <option key={p || 'none'} value={p}>
-                            {profileOptionLabel(p, ja) || (ja ? '未設定' : 'Not set')}
+                            {p || (ja ? '未設定' : 'Not set')}
                           </option>
                         ))}
                       </select>
                     </Field>
                     <button
                       type="button"
-                      className="inline-flex items-center justify-center rounded-xl border border-red-200 text-tron-danger h-10 w-10 hover:bg-tron-danger-bg"
+                      className="inline-flex items-center justify-center rounded-xl border border-red-200 text-red-600 h-10 w-10 hover:bg-red-50"
                       aria-label={ja ? '削除' : 'Delete'}
                       onClick={() => patch({ skills: skills.filter((_, i) => i !== index) })}
                     >
@@ -747,7 +755,7 @@ export const CandidateProfilePage: React.FC = () => {
           {section === 'projects' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h2 className="text-lg font-bold text-tron-ink font-display">
+                <h2 className="text-lg font-bold text-slate-900 font-display">
                   {ja ? 'プロジェクト・ポートフォリオ' : 'Projects & Portfolio'}
                 </h2>
                 <NeonButton
@@ -763,14 +771,14 @@ export const CandidateProfilePage: React.FC = () => {
                   {ja ? '追加' : 'Add'}
                 </NeonButton>
               </div>
-              {fieldErrors.urls && <p className="text-xs text-tron-danger">{fieldErrors.urls}</p>}
+              {fieldErrors.urls && <p className="text-xs text-red-600">{fieldErrors.urls}</p>}
               {projects.map((row, index) => {
                 const open = expandedProjects[row.id || String(index)] ?? false;
                 return (
-                  <div key={row.id || index} className="rounded-2xl border border-tron-line bg-tron-surface overflow-hidden">
+                  <div key={row.id || index} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
                     <button
                       type="button"
-                      className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-tron-well"
+                      className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
                       onClick={() =>
                         setExpandedProjects((prev) => ({
                           ...prev,
@@ -778,13 +786,13 @@ export const CandidateProfilePage: React.FC = () => {
                         }))
                       }
                     >
-                      <span className="font-semibold text-tron-ink text-sm">
+                      <span className="font-semibold text-slate-800 text-sm">
                         {row.name || (ja ? '無題のプロジェクト' : 'Untitled project')}
                       </span>
                       {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
                     {open && (
-                      <div className="px-4 pb-4 space-y-3 border-t border-tron-line pt-3">
+                      <div className="px-4 pb-4 space-y-3 border-t border-slate-100 pt-3">
                         <ProjectFields
                           row={row}
                           ja={ja}
@@ -816,7 +824,7 @@ export const CandidateProfilePage: React.FC = () => {
             <div className="space-y-4">
               <GlassCard className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <h2 className="text-lg font-bold text-tron-ink font-display">
+                  <h2 className="text-lg font-bold text-slate-900 font-display">
                     {ja ? '資格・認定' : 'Certifications'}
                   </h2>
                   <NeonButton
@@ -845,8 +853,8 @@ export const CandidateProfilePage: React.FC = () => {
 
               <GlassCard className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <h2 className="text-lg font-bold text-tron-ink font-display flex items-center gap-2">
-                    <Languages className="w-5 h-5 text-tron-ink-accent" />
+                  <h2 className="text-lg font-bold text-slate-900 font-display flex items-center gap-2">
+                    <Languages className="w-5 h-5 text-blue-600" />
                     {ja ? '語学' : 'Languages'}
                   </h2>
                   <NeonButton
@@ -861,7 +869,7 @@ export const CandidateProfilePage: React.FC = () => {
                 {languages.map((row, index) => (
                   <div
                     key={row.id || index}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-2xl border border-tron-line bg-tron-well p-3"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-slate-50/40 p-3"
                   >
                     <Field label={ja ? '言語' : 'Language'}>
                       <input
@@ -886,7 +894,7 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {LANGUAGE_PROFICIENCIES.map((p) => (
                           <option key={p || 'none'} value={p}>
-                            {profileOptionLabel(p, ja) || (ja ? '未設定' : 'Not set')}
+                            {p || (ja ? '未設定' : 'Not set')}
                           </option>
                         ))}
                       </select>
@@ -931,12 +939,12 @@ export const CandidateProfilePage: React.FC = () => {
 
           {section === 'preferences' && (
             <GlassCard className="p-5 sm:p-6 space-y-5">
-              <h2 className="text-lg font-bold text-tron-ink font-display">
+              <h2 className="text-lg font-bold text-slate-900 font-display">
                 {ja ? '希望条件' : 'Career Preferences'}
               </h2>
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-tron-muted">{ja ? '希望職種' : 'Desired job titles'}</div>
+                <div className="text-xs font-semibold text-slate-600">{ja ? '希望職種' : 'Desired job titles'}</div>
                 <div className="flex flex-wrap gap-2">
                   {JOB_TITLE_OPTIONS.map((t) => (
                     <ChipToggle
@@ -951,14 +959,14 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {profileOptionLabel(t, ja)}
+                      {t}
                     </ChipToggle>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-tron-muted">{ja ? '希望勤務地' : 'Preferred locations'}</div>
+                <div className="text-xs font-semibold text-slate-600">{ja ? '希望勤務地' : 'Preferred locations'}</div>
                 <div className="flex flex-wrap gap-2">
                   {LOCATION_OPTIONS.map((t) => (
                     <ChipToggle
@@ -974,14 +982,14 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {profileOptionLabel(t, ja)}
+                      {t}
                     </ChipToggle>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-tron-muted">
+                <div className="text-xs font-semibold text-slate-600">
                   {ja ? '雇用形態・区分' : 'Employment types'}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -998,7 +1006,7 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {profileOptionLabel(t, ja)}
+                      {t}
                     </ChipToggle>
                   ))}
                 </div>
@@ -1026,7 +1034,7 @@ export const CandidateProfilePage: React.FC = () => {
                     <option value="">{ja ? '未選択' : 'Not specified'}</option>
                     {WORK_STYLE_OPTIONS.map((w) => (
                       <option key={w} value={w}>
-                        {profileOptionLabel(w, ja)}
+                        {w}
                       </option>
                     ))}
                   </select>
@@ -1050,7 +1058,7 @@ export const CandidateProfilePage: React.FC = () => {
                   />
                 </Field>
               </div>
-              <label className="inline-flex items-center gap-2 text-sm text-tron-ink">
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={Boolean(prefs.willingnessToRelocate)}
@@ -1065,7 +1073,7 @@ export const CandidateProfilePage: React.FC = () => {
 
           {section === 'stories' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
-              <h2 className="text-lg font-bold text-tron-ink font-display">
+              <h2 className="text-lg font-bold text-slate-900 font-display">
                 {ja ? '自己PR・キャリアストーリー' : 'Self PR & Career Stories'}
               </h2>
               {CAREER_STORY_FIELDS.map((field) => {
@@ -1073,7 +1081,7 @@ export const CandidateProfilePage: React.FC = () => {
                 return (
                   <div key={field.key} className="space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-semibold text-tron-muted">{ja ? field.ja : field.en}</span>
+                      <span className="text-xs font-semibold text-slate-600">{ja ? field.ja : field.en}</span>
                       <NeonButton
                         size="sm"
                         variant="ghost"
@@ -1085,7 +1093,7 @@ export const CandidateProfilePage: React.FC = () => {
                       </NeonButton>
                     </div>
                     {(field.hintEn || field.hintJa) && (
-                      <p className="text-[11px] text-tron-muted">{ja ? field.hintJa : field.hintEn}</p>
+                      <p className="text-[11px] text-slate-400">{ja ? field.hintJa : field.hintEn}</p>
                     )}
                     <textarea
                       className={TEXTAREA_CLASS}
@@ -1097,21 +1105,21 @@ export const CandidateProfilePage: React.FC = () => {
               })}
 
               {aiPreview && (
-                <div className="rounded-2xl border border-indigo-100 bg-tron-selected p-4 space-y-3 text-sm">
-                  <div className="flex items-center gap-2 font-bold text-tron-ink-accent">
+                <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 space-y-3 text-sm">
+                  <div className="flex items-center gap-2 font-bold text-indigo-800">
                     <Sparkles className="w-4 h-4" />
                     {ja ? 'AI提案プレビュー' : 'AI suggestion preview'}
-                    <span className="text-xs font-medium text-tron-ink-accent">({aiPreview.fieldKey})</span>
+                    <span className="text-xs font-medium text-indigo-600">({aiPreview.fieldKey})</span>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase text-tron-muted">{ja ? '原文' : 'Original'}</div>
-                    <p className="text-tron-muted whitespace-pre-wrap">{aiPreview.originalText || '—'}</p>
+                    <div className="text-[11px] uppercase text-slate-400">{ja ? '原文' : 'Original'}</div>
+                    <p className="text-slate-600 whitespace-pre-wrap">{aiPreview.originalText || '—'}</p>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase text-tron-muted">{ja ? '提案' : 'Suggested'}</div>
-                    <p className="text-tron-ink whitespace-pre-wrap font-medium">{aiPreview.proposedText || '—'}</p>
+                    <div className="text-[11px] uppercase text-slate-400">{ja ? '提案' : 'Suggested'}</div>
+                    <p className="text-slate-900 whitespace-pre-wrap font-medium">{aiPreview.proposedText || '—'}</p>
                   </div>
-                  {aiPreview.reason && <p className="text-xs text-tron-muted">{aiPreview.reason}</p>}
+                  {aiPreview.reason && <p className="text-xs text-slate-500">{aiPreview.reason}</p>}
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -1123,7 +1131,7 @@ export const CandidateProfilePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setAiPreview(null)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-tron-well text-tron-ink px-3 py-1.5 text-xs font-semibold"
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-semibold"
                     >
                       <X className="w-3.5 h-3.5" /> {ja ? '却下' : 'Reject'}
                     </button>
@@ -1135,11 +1143,11 @@ export const CandidateProfilePage: React.FC = () => {
 
           {section === 'international' && (
             <GlassCard className="p-5 sm:p-6 space-y-4">
-              <h2 className="text-lg font-bold text-tron-ink font-display flex items-center gap-2">
-                <Globe2 className="w-5 h-5 text-tron-ink-accent" />
+              <h2 className="text-lg font-bold text-slate-900 font-display flex items-center gap-2">
+                <Globe2 className="w-5 h-5 text-blue-600" />
                 {ja ? '留学生情報（任意）' : 'International Student Info (optional)'}
               </h2>
-              <p className="text-xs text-tron-muted rounded-xl border border-tron-line bg-tron-well px-3 py-2">
+              <p className="text-xs text-slate-500 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                 {ja
                   ? 'このセクションは任意です。在留資格などの情報はプライバシーに配慮して取り扱われ、必須ではありません。'
                   : 'This section is optional and never required. Residence and eligibility details are privacy-sensitive — share only what you are comfortable providing.'}
@@ -1221,7 +1229,7 @@ function EducationCard({
   onMove: (dir: -1 | 1) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-tron-line bg-tron-well p-4 space-y-3">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label={ja ? '学校名' : 'School name'}>
           <input
@@ -1245,7 +1253,7 @@ function EducationCard({
           >
             {SCHOOL_TYPES.map((t) => (
               <option key={t} value={t}>
-                {profileOptionLabel(t, ja)}
+                {t}
               </option>
             ))}
           </select>
@@ -1258,7 +1266,7 @@ function EducationCard({
           >
             {EDUCATION_STATUSES.map((t) => (
               <option key={t} value={t}>
-                {profileOptionLabel(t, ja)}
+                {t}
               </option>
             ))}
           </select>
@@ -1336,7 +1344,7 @@ function CareerCard({
   onMove: (dir: -1 | 1) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-tron-line bg-tron-well p-4 space-y-3">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label={ja ? '会社・組織' : 'Company / organization'}>
           <input
@@ -1367,7 +1375,7 @@ function CareerCard({
             placeholder="YYYY-MM"
           />
         </Field>
-        <label className="inline-flex items-center gap-2 text-sm text-tron-ink mt-6">
+        <label className="inline-flex items-center gap-2 text-sm text-slate-700 mt-6">
           <input
             type="checkbox"
             checked={Boolean(row.currentlyEmployed)}
@@ -1420,7 +1428,7 @@ function ProjectFields({
         <select className={INPUT_CLASS} value={row.projectType || ''} onChange={(e) => onChange({ ...row, projectType: e.target.value })}>
           {PROJECT_TYPES.map((t) => (
             <option key={t || 'blank'} value={t}>
-              {profileOptionLabel(t, ja) || (ja ? '未選択' : 'Not specified')}
+              {t || (ja ? '未選択' : 'Not specified')}
             </option>
           ))}
         </select>
@@ -1488,7 +1496,7 @@ function CertCard({
   onDelete: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-tron-line bg-tron-well p-4 space-y-3">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label={ja ? '資格名' : 'Name'}>
           <input className={INPUT_CLASS} value={row.name} onChange={(e) => onChange({ ...row, name: e.target.value })} />
@@ -1506,7 +1514,7 @@ function CertCard({
           <select className={INPUT_CLASS} value={row.status || 'Obtained'} onChange={(e) => onChange({ ...row, status: e.target.value })}>
             {CERT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {profileOptionLabel(s, ja)}
+                {s}
               </option>
             ))}
           </select>

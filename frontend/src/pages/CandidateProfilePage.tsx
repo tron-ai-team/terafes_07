@@ -50,6 +50,7 @@ import {
   SKILL_PROFICIENCIES,
   TEXTAREA_CLASS,
   WORK_STYLE_OPTIONS,
+  profileOptionLabel,
   type ProfileSectionId,
 } from './candidateProfile/profileConstants';
 import {
@@ -313,7 +314,7 @@ export const CandidateProfilePage: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tron-ink-accent mb-2">
             <UserRound className="w-4 h-4" />
-            Career Center
+            {ja ? 'キャリアセンター' : 'Career Center'}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-tron-ink font-display tracking-tight">
             {ja ? '候補者プロフィール' : 'Candidate Profile'}
@@ -321,7 +322,7 @@ export const CandidateProfilePage: React.FC = () => {
           <p className="text-sm text-tron-muted mt-1 max-w-2xl">
             {ja
               ? '履歴書や面接練習に使う情報を管理できます。'
-              : 'Shared master profile used by CV Builder, Job Finder, and Company Analysis.'}
+              : 'Manage the information you use in CV Builder and interview practice.'}
           </p>
           {dirty && (
             <p className="text-xs font-semibold text-tron-warning mt-2">
@@ -362,7 +363,7 @@ export const CandidateProfilePage: React.FC = () => {
           to="/career/cv-builder"
           className="inline-flex items-center gap-1 text-sm font-semibold text-tron-ink-accent hover:underline"
         >
-          {ja ? 'CV Builderへ' : 'Open CV Builder'} <ArrowRight className="w-4 h-4" />
+          {ja ? '履歴書ビルダーを開く' : 'Open CV Builder'} <ArrowRight className="w-4 h-4" />
         </Link>
       </GlassCard>
 
@@ -481,12 +482,12 @@ export const CandidateProfilePage: React.FC = () => {
                   <select className={INPUT_CLASS} value={form.gender || ''} onChange={(e) => patch({ gender: e.target.value })}>
                     {GENDER_OPTIONS.map((g) => (
                       <option key={g || 'blank'} value={g}>
-                        {g || (ja ? '未選択' : 'Not specified')}
+                        {profileOptionLabel(g, ja) || (ja ? '未選択' : 'Not specified')}
                       </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Email">
+                <Field label={ja ? 'メールアドレス' : 'Email'}>
                   <input type="email" className={INPUT_CLASS} value={form.email || ''} onChange={(e) => patch({ email: e.target.value })} />
                 </Field>
                 <Field label={ja ? '電話' : 'Phone'}>
@@ -707,7 +708,7 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {SKILL_CATEGORIES.map((c) => (
                           <option key={c} value={c}>
-                            {c}
+                            {profileOptionLabel(c, ja)}
                           </option>
                         ))}
                       </select>
@@ -724,7 +725,7 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {SKILL_PROFICIENCIES.map((p) => (
                           <option key={p || 'none'} value={p}>
-                            {p || (ja ? '未設定' : 'Not set')}
+                            {profileOptionLabel(p, ja) || (ja ? '未設定' : 'Not set')}
                           </option>
                         ))}
                       </select>
@@ -885,7 +886,7 @@ export const CandidateProfilePage: React.FC = () => {
                       >
                         {LANGUAGE_PROFICIENCIES.map((p) => (
                           <option key={p || 'none'} value={p}>
-                            {p || (ja ? '未設定' : 'Not set')}
+                            {profileOptionLabel(p, ja) || (ja ? '未設定' : 'Not set')}
                           </option>
                         ))}
                       </select>
@@ -950,7 +951,7 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {t}
+                      {profileOptionLabel(t, ja)}
                     </ChipToggle>
                   ))}
                 </div>
@@ -973,7 +974,7 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {t}
+                      {profileOptionLabel(t, ja)}
                     </ChipToggle>
                   ))}
                 </div>
@@ -997,7 +998,7 @@ export const CandidateProfilePage: React.FC = () => {
                         })
                       }
                     >
-                      {t}
+                      {profileOptionLabel(t, ja)}
                     </ChipToggle>
                   ))}
                 </div>
@@ -1025,7 +1026,7 @@ export const CandidateProfilePage: React.FC = () => {
                     <option value="">{ja ? '未選択' : 'Not specified'}</option>
                     {WORK_STYLE_OPTIONS.map((w) => (
                       <option key={w} value={w}>
-                        {w}
+                        {profileOptionLabel(w, ja)}
                       </option>
                     ))}
                   </select>
@@ -1244,7 +1245,7 @@ function EducationCard({
           >
             {SCHOOL_TYPES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {profileOptionLabel(t, ja)}
               </option>
             ))}
           </select>
@@ -1257,7 +1258,7 @@ function EducationCard({
           >
             {EDUCATION_STATUSES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {profileOptionLabel(t, ja)}
               </option>
             ))}
           </select>
@@ -1419,7 +1420,7 @@ function ProjectFields({
         <select className={INPUT_CLASS} value={row.projectType || ''} onChange={(e) => onChange({ ...row, projectType: e.target.value })}>
           {PROJECT_TYPES.map((t) => (
             <option key={t || 'blank'} value={t}>
-              {t || (ja ? '未選択' : 'Not specified')}
+              {profileOptionLabel(t, ja) || (ja ? '未選択' : 'Not specified')}
             </option>
           ))}
         </select>
@@ -1505,7 +1506,7 @@ function CertCard({
           <select className={INPUT_CLASS} value={row.status || 'Obtained'} onChange={(e) => onChange({ ...row, status: e.target.value })}>
             {CERT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {profileOptionLabel(s, ja)}
               </option>
             ))}
           </select>

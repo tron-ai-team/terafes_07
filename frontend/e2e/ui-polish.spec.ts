@@ -209,6 +209,62 @@ test('old implicit appearance recovers to Light and an explicit System choice sy
   await expect(other.locator('html')).toHaveCSS('color-scheme', 'light');
 });
 
+test('white surfaces on the primary routes, shared menus, drawer and interview dialog', async ({ page }, testInfo) => {
+  await mockApplication(page);
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  const white = 'rgb(255, 255, 255)';
+  for (const [name, route] of Object.entries({
+    landing: '/', voice: '/voice', interview: '/career/interview', settings: '/settings',
+    profile: '/profile', help: '/help', about: '/about',
+  })) {
+    await page.goto(route);
+    await expect(page.locator('h1').first()).toBeVisible();
+    await expect(page.locator(route === '/' ? '.tron-landing' : '.tron-shell')).toHaveCSS('background-color', white);
+    await page.screenshot({ path: testInfo.outputPath(name + '.png'), animations: 'disabled' });
+  }
+  await page.getByRole('button', { name: /^Language ·/ }).click();
+  await expect(page.getByRole('listbox', { name: 'Language', exact: true })).toHaveCSS('background-color', white);
+  await page.screenshot({ path: testInfo.outputPath('language-menu.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  if (page.viewportSize()!.width < 768) {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await expect(page.getByRole('dialog', { name: 'Navigation' })).toHaveCSS('background-color', white);
+    await page.screenshot({ path: testInfo.outputPath('navigation-drawer.png'), animations: 'disabled' });
+  }
+  await page.getByRole('button', { name: /Account menu · Alex Morgan/ }).click();
+  await expect(page.getByRole('group', { name: 'Account menu' })).toHaveCSS('background-color', white);
+  await page.screenshot({ path: testInfo.outputPath('profile-menu.png'), animations: 'disabled' });
+  await page.goto('/career/interview/room?interviewId=interview-1');
+  await page.getByTestId('interview-end-btn').click();
+  await expect(page.getByRole('dialog', { name: 'End interview session?' })).toHaveCSS('background-color', white);
+  await page.screenshot({ path: testInfo.outputPath('interview-exit-dialog.png'), animations: 'disabled' });
+});
+
+test('Japanese About copy and candidate options use localized labels while retaining option values', async ({ page }, testInfo) => {
+  await mockApplication(page, { language: 'ja' });
+  await page.goto('/about');
+  await expect(page.getByText('基本方針', { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('japanese-about.png'), animations: 'disabled' });
+  await page.goto('/career/profile');
+  const gender = page.getByRole('combobox', { name: '性別（任意）' });
+  await expect(gender.locator('option[value="Prefer not to say"]')).toHaveText('回答しない');
+  await expect(gender).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  if (page.viewportSize()!.width < 1024) {
+    await page.getByRole('combobox', { name: 'プロフィールの項目' }).selectOption('preferences');
+  } else {
+    await page.getByRole('button', { name: '希望条件', exact: true }).click();
+  }
+  await expect(page.getByRole('button', { name: 'バックエンドエンジニア', exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('japanese-candidate-profile.png'), animations: 'disabled' });
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('japanese-settings.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'ダーク', exact: true }).click();
+  await page.locator('#tron-global-ai-mode-selector-button').click();
+  await expect(page.getByRole('listbox', { name: 'AI体験' })).toHaveCSS('background-color', 'rgb(26, 43, 65)');
+  await page.screenshot({ path: testInfo.outputPath('japanese-dark-ai-picker.png'), animations: 'disabled' });
+});
+
 test('account usage, exhausted interview quota, resume and Japanese preferences', async ({ page }) => {
   const fixture = await mockApplication(page, { remaining: 0 });
   await page.goto('/career/interview');

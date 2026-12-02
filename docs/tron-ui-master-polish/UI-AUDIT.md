@@ -12,3 +12,5 @@ The baseline was main at `50729e0cc6f0ddcee50491808d2447e0b6d8cd2c`, PR #38. Ver
 | Standalone Voice | Main controls worked. The sidebar showed a microphone readiness claim unrelated to the browser permission state. |
 
 The audit covered public landing and auth routes, the authenticated Chat, Voice, Interview, CV and profile flows, and shared Help and About surfaces. Baseline captures used a detached PR #38 worktree and synthetic account fixtures. Legacy device routes, admin tools, provider identifiers and compatibility mappings remain subject to their existing route access and operational contracts.
+
+The white-first recovery compared PR #38's light visual reference with production PR #39 and the recovered PR #40 branch. A clean Chromium session with a dark OS rendered the chat shell as `#0C1727` and the picker as `#1A2B41` on desktop and mobile. Both the initial HTML and React resolved an unset preference as System. The captured routes rendered normally, and the unwanted colors reproduced without a browser exception.

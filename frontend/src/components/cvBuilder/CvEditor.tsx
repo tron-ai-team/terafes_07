@@ -170,19 +170,19 @@ export const CvEditor: React.FC<CvEditorProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* SECTION 1: 証明写真 (Profile Photo) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex items-center gap-2 border-b border-tron-line pb-3">
-          <Camera className="w-5 h-5 text-tron-ink-accent" />
-          <h2 className="text-base font-bold text-tron-ink">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <Camera className="w-5 h-5 text-blue-600" />
+          <h2 className="text-base font-bold text-slate-900">
             {ja ? '証明写真' : 'Profile Photo'}
           </h2>
-          <span className="text-xs text-tron-muted">
+          <span className="text-xs text-slate-400">
             {ja ? '（JIS規格: 縦40mm × 横30mm）' : '(JIS Standard: 40 × 30 mm)'}
           </span>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-5 items-start">
           {/* Photo Preview Container */}
-          <div className="w-[105px] h-[140px] border-2 border-dashed border-tron-line bg-tron-well rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-sm relative group">
+          <div className="w-[105px] h-[140px] border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-sm relative group">
             {photoThumbUrl ? (
               <img
                 src={photoThumbUrl}
@@ -190,7 +190,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 className="w-full h-full object-cover object-top"
               />
             ) : (
-              <div className="text-[11px] text-tron-muted text-center px-2 leading-relaxed">
+              <div className="text-[11px] text-slate-400 text-center px-2 leading-relaxed">
                 <Camera className="w-6 h-6 mx-auto mb-1 text-slate-300" />
                 {ja ? '証明写真\n縦4cm×横3cm' : 'Photo\n30×40mm'}
               </div>
@@ -198,7 +198,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
           </div>
 
           <div className="space-y-3 flex-1">
-            <p className="text-xs text-tron-muted leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               {ja
                 ? 'JPEGまたはPNG形式（最大2MB）。履歴書の写真枠内にJIS標準の縦横比（4:3）で精密配置されます。3か月以内に撮影された正面・脱帽・胸から上の写真が推奨されます。'
                 : 'JPEG or PNG (max 2MB). Placed accurately in the 30 × 40 mm portrait frame. Front-facing, head-and-shoulders photo taken within 3 months recommended.'}
@@ -227,7 +227,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 type="button"
                 onClick={onUseProfilePhoto}
                 disabled={isBusy || !draft.photo?.hasProfilePhoto}
-                className="text-xs font-semibold px-3 py-2 rounded-xl border border-tron-line bg-tron-surface hover:bg-tron-well text-tron-ink transition disabled:opacity-40"
+                className="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition disabled:opacity-40"
               >
                 {ja ? '候補者プロフィール写真を使用' : 'Use Profile Photo'}
               </button>
@@ -235,7 +235,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 type="button"
                 onClick={onRemovePhoto}
                 disabled={isBusy || !draft.photo?.available}
-                className="text-xs font-semibold px-3 py-2 rounded-xl border border-red-200 text-tron-danger hover:bg-tron-danger-bg transition disabled:opacity-40"
+                className="text-xs font-semibold px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition disabled:opacity-40"
               >
                 {ja ? '写真を解除' : 'Remove Photo'}
               </button>
@@ -246,15 +246,15 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 2: 基本情報 (Personal Information) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-tron-line pb-3">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <User className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <User className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '基本情報' : 'Personal Information'}
             </h2>
           </div>
           {dobPreview && (
-            <span className="text-xs font-bold text-tron-ink-accent bg-tron-selected border border-tron-line px-3 py-1 rounded-full font-mono">
+            <span className="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full font-mono">
               {dobPreview}
             </span>
           )}
@@ -263,12 +263,12 @@ export const CvEditor: React.FC<CvEditorProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Full Name */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>{ja ? '氏名（漢字／アルファベット）' : 'Full Name'}</span>
-              <span className="text-[10px] text-tron-danger font-bold">{ja ? '必須' : 'Required'}</span>
+              <span className="text-[10px] text-red-500 font-bold">{ja ? '必須' : 'Required'}</span>
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder={ja ? '山田　太郎' : 'Taro Yamada'}
               value={String(payload.nameJa ?? payload.fullName ?? '')}
               onChange={(e) => onFieldChange('nameJa', e.target.value)}
@@ -277,12 +277,12 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Furigana */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>{ja ? 'ふりがな（ひらがな）' : 'Furigana (Reading)'}</span>
-              <span className="text-[10px] text-tron-danger font-bold">{ja ? '必須' : 'Required'}</span>
+              <span className="text-[10px] text-red-500 font-bold">{ja ? '必須' : 'Required'}</span>
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder={ja ? 'やまだ　たろう' : 'yamada taro'}
               value={String(payload.furigana ?? '')}
               onChange={(e) => onFieldChange('furigana', e.target.value)}
@@ -291,13 +291,13 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Date of Birth */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>{ja ? '生年月日' : 'Date of Birth'}</span>
-              <span className="text-[10px] text-tron-danger font-bold">{ja ? '必須' : 'Required'}</span>
+              <span className="text-[10px] text-red-500 font-bold">{ja ? '必須' : 'Required'}</span>
             </span>
             <input
               type="date"
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs bg-tron-surface"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs bg-white"
               value={String(payload.dateOfBirth ?? '')}
               onChange={(e) => onFieldChange('dateOfBirth', e.target.value)}
             />
@@ -305,12 +305,12 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Gender */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>{ja ? '性別（任意または選択）' : 'Gender (Optional)'}</span>
-              <span className="text-[10px] text-tron-muted font-normal">{ja ? '任意' : 'Optional'}</span>
+              <span className="text-[10px] text-slate-400 font-normal">{ja ? '任意' : 'Optional'}</span>
             </span>
             <select
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs bg-tron-surface"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs bg-white"
               value={String(payload.gender ?? '')}
               onChange={(e) => onFieldChange('gender', e.target.value)}
             >
@@ -322,12 +322,12 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Nationality */}
           <label className="block space-y-1.5 md:col-span-2">
-            <span className="text-xs font-bold text-tron-ink flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>{ja ? '国籍（外国籍の方のみ記入）' : 'Nationality (International candidates)'}</span>
-              <span className="text-[10px] text-tron-muted font-normal">{ja ? '該当者のみ' : 'Optional'}</span>
+              <span className="text-[10px] text-slate-400 font-normal">{ja ? '該当者のみ' : 'Optional'}</span>
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder={ja ? '例: スリランカ、ベトナム、ネパール、日本' : 'e.g. Sri Lanka, Vietnam, Japan'}
               value={String(payload.nationality ?? '')}
               onChange={(e) => onFieldChange('nationality', e.target.value)}
@@ -338,9 +338,9 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 3: 住所・連絡先 (Address & Contact Details) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex items-center gap-2 border-b border-tron-line pb-3">
-          <MapPin className="w-5 h-5 text-tron-ink-accent" />
-          <h2 className="text-base font-bold text-tron-ink">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <MapPin className="w-5 h-5 text-blue-600" />
+          <h2 className="text-base font-bold text-slate-900">
             {ja ? '住所・連絡先' : 'Address & Contact Details'}
           </h2>
         </div>
@@ -348,11 +348,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Postal Code */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '郵便番号' : 'Postal Code'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="160-0022"
               value={String(payload.postalCode ?? '')}
               onChange={(e) => onFieldChange('postalCode', formatPostal(e.target.value))}
@@ -361,11 +361,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Address Furigana */}
           <label className="block space-y-1.5 md:col-span-2">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '現住所 ふりがな' : 'Address Furigana'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="とうきょうとしんじゅくく..."
               value={String(payload.addressFurigana ?? '')}
               onChange={(e) => onFieldChange('addressFurigana', e.target.value)}
@@ -374,11 +374,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Address Text */}
           <label className="block space-y-1.5 md:col-span-3">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '現住所（都道府県・市区町村・番地・建物名・部屋番号）' : 'Full Address'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="東京都新宿区新宿1-2-3 ○○レジデンス 101号室"
               value={String(payload.addressText ?? '')}
               onChange={(e) => onFieldChange('addressText', e.target.value)}
@@ -387,11 +387,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Telephone */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '電話番号（固定電話）' : 'Landline Phone'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="03-0000-0000"
               value={String(payload.phone ?? '')}
               onChange={(e) => onFieldChange('phone', e.target.value)}
@@ -400,11 +400,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Mobile Phone */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '携帯電話番号' : 'Mobile Phone'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="090-0000-0000"
               value={String(payload.mobile ?? '')}
               onChange={(e) => onFieldChange('mobile', e.target.value)}
@@ -413,12 +413,12 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Email */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? 'E-mailアドレス' : 'Email Address'}
             </span>
             <input
               type="email"
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder="candidate@example.com"
               value={String(payload.email ?? '')}
               onChange={(e) => onFieldChange('email', e.target.value)}
@@ -427,37 +427,37 @@ export const CvEditor: React.FC<CvEditorProps> = ({
         </div>
 
         {/* Optional Vacation Contact Accordion */}
-        <details className="pt-3 border-t border-tron-line text-xs text-tron-muted">
-          <summary className="font-bold text-tron-ink hover:text-tron-ink-accent cursor-pointer select-none">
+        <details className="pt-3 border-t border-slate-100 text-xs text-slate-600">
+          <summary className="font-bold text-slate-700 hover:text-blue-600 cursor-pointer select-none">
             {ja ? '+ 休暇中の連絡先（現住所以外に連絡を希望する場合のみ記入）' : '+ Alternative / Holiday Contact (Optional)'}
           </summary>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 p-4 rounded-2xl bg-tron-well border border-tron-line">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <label className="block space-y-1 md:col-span-3">
-              <span className="text-[11px] font-semibold text-tron-muted">
+              <span className="text-[11px] font-semibold text-slate-600">
                 {ja ? '休暇中ふりがな' : 'Holiday Furigana'}
               </span>
               <input
-                className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"
                 value={String(payload.holidayFurigana ?? '')}
                 onChange={(e) => onFieldChange('holidayFurigana', e.target.value)}
               />
             </label>
             <label className="block space-y-1 md:col-span-2">
-              <span className="text-[11px] font-semibold text-tron-muted">
+              <span className="text-[11px] font-semibold text-slate-600">
                 {ja ? '休暇中住所' : 'Holiday Address'}
               </span>
               <input
-                className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"
                 value={String(payload.holidayAddress ?? '')}
                 onChange={(e) => onFieldChange('holidayAddress', e.target.value)}
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-[11px] font-semibold text-tron-muted">
+              <span className="text-[11px] font-semibold text-slate-600">
                 {ja ? '休暇中電話' : 'Holiday Phone'}
               </span>
               <input
-                className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"
                 value={String(payload.holidayPhone ?? '')}
                 onChange={(e) => onFieldChange('holidayPhone', e.target.value)}
               />
@@ -468,17 +468,17 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 4: 学歴 (Education) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tron-line pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <GraduationCap className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '学歴' : 'Education History'}
             </h2>
             <span
               className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold ${
                 validation.capacities.educationLines > RIREKISHO_CAPACITIES.MAX_EDU_LINES
-                  ? 'bg-tron-danger-bg text-tron-danger'
-                  : 'bg-tron-well text-tron-ink'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-slate-100 text-slate-700'
               }`}
             >
               {validation.capacities.educationLines} / {RIREKISHO_CAPACITIES.MAX_EDU_LINES}行
@@ -491,7 +491,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 type="button"
                 onClick={onSanitizeEducation}
                 disabled={isBusy}
-                className="text-xs font-semibold text-tron-ink-accent hover:text-tron-ink-accent underline"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-800 underline"
               >
                 {ja ? '学歴ノイズ除去' : 'Clean OCR Noise'}
               </button>
@@ -506,14 +506,14 @@ export const CvEditor: React.FC<CvEditorProps> = ({
           </div>
         </div>
 
-        <p className="text-xs text-tron-muted">
+        <p className="text-xs text-slate-500">
           {ja
             ? '各学校の「入学」と「卒業」がJIS規格の履歴書に自動展開されます（最大9行）。'
             : 'Each school automatically expands into Admission and Graduation rows for JIS A4 printing (max 9 rows).'}
         </p>
 
         {educationList.length === 0 ? (
-          <div className="text-center py-8 text-xs text-tron-muted bg-tron-well rounded-2xl border border-dashed border-tron-line">
+          <div className="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
             {ja ? '学歴は登録されていません。「学校を追加」ボタンを押して登録してください。' : 'No education records. Click "Add School" to enter.'}
           </div>
         ) : (
@@ -521,16 +521,16 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             {educationList.map((edu, idx) => (
               <div
                 key={edu.id || idx}
-                className="p-4 rounded-2xl bg-tron-well border border-tron-line space-y-3"
+                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-tron-ink bg-tron-surface px-2 py-0.5 rounded border border-tron-line">
+                  <span className="text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
                     #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeEducationRow(idx)}
-                    className="text-tron-muted hover:text-tron-danger p-1 rounded-lg transition"
+                    className="text-slate-400 hover:text-red-600 p-1 rounded-lg transition"
                     title={ja ? '削除' : 'Delete'}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -540,7 +540,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
                     <input
-                      className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-500"
                       placeholder={ja ? '学校名・学部・学科（例: ○○大学 情報科学部 ソフトウェア工学科）' : 'School / Faculty / Major'}
                       value={String(edu.schoolName ?? '')}
                       onChange={(e) => updateEducationRow(idx, { schoolName: e.target.value })}
@@ -548,7 +548,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                   </div>
                   <div>
                     <select
-                      className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-500"
                       value={String(edu.status ?? 'graduated')}
                       onChange={(e) => updateEducationRow(idx, { status: e.target.value })}
                     >
@@ -561,40 +561,40 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '入学年' : 'Start Year'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '入学年' : 'Start Year'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="2021"
                       value={edu.startYear ?? ''}
                       onChange={(e) => updateEducationRow(idx, { startYear: e.target.value })}
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '入学月' : 'Start Month'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '入学月' : 'Start Month'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="4"
                       value={edu.startMonth ?? ''}
                       onChange={(e) => updateEducationRow(idx, { startMonth: e.target.value })}
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '卒業年' : 'End Year'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '卒業年' : 'End Year'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="2025"
                       value={edu.endYear ?? ''}
                       onChange={(e) => updateEducationRow(idx, { endYear: e.target.value })}
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '卒業月' : 'End Month'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '卒業月' : 'End Month'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="3"
                       value={edu.endMonth ?? ''}
                       onChange={(e) => updateEducationRow(idx, { endMonth: e.target.value })}
@@ -609,17 +609,17 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 5: 職歴 (Work History - max 2 rows) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tron-line pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <Briefcase className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '職歴' : 'Work History'}
             </h2>
             <span
               className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold ${
                 validation.capacities.workLines > RIREKISHO_CAPACITIES.MAX_WORK_LINES
-                  ? 'bg-tron-danger-bg text-tron-danger'
-                  : 'bg-tron-well text-tron-ink'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-slate-100 text-slate-700'
               }`}
             >
               {validation.capacities.workLines} / {RIREKISHO_CAPACITIES.MAX_WORK_LINES}件
@@ -636,14 +636,14 @@ export const CvEditor: React.FC<CvEditorProps> = ({
           </NeonButton>
         </div>
 
-        <p className="text-xs text-tron-muted leading-relaxed">
+        <p className="text-xs text-slate-500 leading-relaxed">
           {ja
             ? '職歴がない（新卒・未経験）の場合は空欄で構いません。履歴書には自動的に「な　し」と印刷されます（最大2件）。'
             : 'If empty, standard Japanese CV automatically outputs "なし" (None). Maximum 2 entries for JIS form.'}
         </p>
 
         {workList.length === 0 ? (
-          <div className="text-center py-6 text-xs text-tron-muted bg-tron-well rounded-2xl border border-dashed border-tron-line">
+          <div className="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
             {ja ? '職歴は現在「なし」として出力されます。' : 'Currently formatted as "なし" (None).'}
           </div>
         ) : (
@@ -651,16 +651,16 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             {workList.map((work, idx) => (
               <div
                 key={work.id || idx}
-                className="p-4 rounded-2xl bg-tron-well border border-tron-line space-y-3"
+                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-tron-ink bg-tron-surface px-2 py-0.5 rounded border border-tron-line">
+                  <span className="text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
                     #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeWorkRow(idx)}
-                    className="text-tron-muted hover:text-tron-danger p-1 rounded-lg transition"
+                    className="text-slate-400 hover:text-red-600 p-1 rounded-lg transition"
                     title={ja ? '削除' : 'Delete'}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -669,13 +669,13 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
-                    className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-500"
                     placeholder={ja ? '会社名（例: ○○株式会社）' : 'Company Name'}
                     value={String(work.company ?? '')}
                     onChange={(e) => updateWorkRow(idx, { company: e.target.value })}
                   />
                   <input
-                    className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-500"
                     placeholder={ja ? '区分（例: 入社、退社、在職中、アルバイト）' : 'Action / Status'}
                     value={String(work.action ?? '')}
                     onChange={(e) => updateWorkRow(idx, { action: e.target.value })}
@@ -684,20 +684,20 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
                 <div className="grid grid-cols-2 gap-3 max-w-xs text-xs">
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '年' : 'Year'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '年' : 'Year'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="2023"
                       value={work.year ?? work.startYear ?? ''}
                       onChange={(e) => updateWorkRow(idx, { year: e.target.value })}
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-tron-muted font-semibold">{ja ? '月' : 'Month'}</span>
+                    <span className="text-[10px] text-slate-500 font-semibold">{ja ? '月' : 'Month'}</span>
                     <input
                       type="number"
-                      className="w-full rounded-lg border border-tron-line px-2.5 py-1.5 bg-tron-surface text-xs"
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white text-xs"
                       placeholder="4"
                       value={work.month ?? work.startMonth ?? ''}
                       onChange={(e) => updateWorkRow(idx, { month: e.target.value })}
@@ -712,17 +712,17 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 6: 免許・資格 (Certifications - max 6 rows) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tron-line pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <Award className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '免許・資格' : 'Certifications & Licenses'}
             </h2>
             <span
               className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold ${
                 validation.capacities.certLines > RIREKISHO_CAPACITIES.MAX_CERT_LINES
-                  ? 'bg-tron-danger-bg text-tron-danger'
-                  : 'bg-tron-well text-tron-ink'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-slate-100 text-slate-700'
               }`}
             >
               {validation.capacities.certLines} / {RIREKISHO_CAPACITIES.MAX_CERT_LINES}件
@@ -739,14 +739,14 @@ export const CvEditor: React.FC<CvEditorProps> = ({
           </NeonButton>
         </div>
 
-        <p className="text-xs text-tron-muted">
+        <p className="text-xs text-slate-500">
           {ja
             ? '資格の正式名称と取得年月を記入します（例: 普通自動車第一種運転免許 取得、基本情報技術者試験 合格、JLPT N1。最大6行）。'
             : 'Formal license title, year, and month (max 6 entries).'}
         </p>
 
         {certList.length === 0 ? (
-          <div className="text-center py-6 text-xs text-tron-muted bg-tron-well rounded-2xl border border-dashed border-tron-line">
+          <div className="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
             {ja ? '免許・資格は未登録です。' : 'No certifications entered.'}
           </div>
         ) : (
@@ -754,16 +754,16 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             {certList.map((cert, idx) => (
               <div
                 key={cert.id || idx}
-                className="p-4 rounded-2xl bg-tron-well border border-tron-line space-y-3"
+                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-tron-ink bg-tron-surface px-2 py-0.5 rounded border border-tron-line">
+                  <span className="text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
                     #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeCertRow(idx)}
-                    className="text-tron-muted hover:text-tron-danger p-1 rounded-lg transition"
+                    className="text-slate-400 hover:text-red-600 p-1 rounded-lg transition"
                     title={ja ? '削除' : 'Delete'}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -773,7 +773,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
                     <input
-                      className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs bg-tron-surface focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-500"
                       placeholder={ja ? '資格名称（例: 基本情報技術者試験 合格）' : 'Certificate Title'}
                       value={String(cert.name ?? '')}
                       onChange={(e) => updateCertRow(idx, { name: e.target.value })}
@@ -783,7 +783,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                     <div>
                       <input
                         type="number"
-                        className="w-full rounded-lg border border-tron-line px-2 py-1.5 bg-tron-surface text-xs"
+                        className="w-full rounded-lg border border-slate-200 px-2 py-1.5 bg-white text-xs"
                         placeholder={ja ? '年 (2024)' : 'Year'}
                         value={cert.year ?? ''}
                         onChange={(e) => updateCertRow(idx, { year: e.target.value })}
@@ -792,7 +792,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                     <div>
                       <input
                         type="number"
-                        className="w-full rounded-lg border border-tron-line px-2 py-1.5 bg-tron-surface text-xs"
+                        className="w-full rounded-lg border border-slate-200 px-2 py-1.5 bg-white text-xs"
                         placeholder={ja ? '月 (10)' : 'Month'}
                         value={cert.month ?? ''}
                         onChange={(e) => updateCertRow(idx, { month: e.target.value })}
@@ -808,10 +808,10 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 7: 自己PR (Self-PR - Page 2) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-tron-line pb-3">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <FileText className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '自己PR（2ページ目）' : 'Self PR (Page 2)'}
             </h2>
           </div>
@@ -820,8 +820,8 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             <span
               className={`text-xs font-mono font-bold ${
                 String(payload.selfPr || '').length > RIREKISHO_CAPACITIES.SELF_PR_SOFT_CHARS
-                  ? 'text-tron-warning bg-tron-warning-bg px-2 py-0.5 rounded'
-                  : 'text-tron-muted'
+                  ? 'text-amber-600 bg-amber-50 px-2 py-0.5 rounded'
+                  : 'text-slate-400'
               }`}
             >
               {String(payload.selfPr || '').length} / 約{RIREKISHO_CAPACITIES.SELF_PR_SOFT_CHARS}文字
@@ -835,9 +835,9 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                   String(payload.selfPr ?? '')
                 )
               }
-              className="inline-flex items-center gap-1 text-xs font-bold text-tron-ink-accent bg-tron-selected hover:bg-tron-selected border border-indigo-200 px-3 py-1.5 rounded-xl transition"
+              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition"
             >
-              <Sparkles className="w-3.5 h-3.5 text-tron-ink-accent" />
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
               <span>{ja ? 'AI添削' : 'AI Polish'}</span>
             </button>
           </div>
@@ -845,7 +845,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
         <div className="space-y-2">
           <textarea
-            className="w-full rounded-2xl border border-tron-line p-4 text-sm min-h-[140px] focus:border-blue-500 focus:outline-none leading-relaxed transition shadow-xs"
+            className="w-full rounded-2xl border border-slate-200 p-4 text-sm min-h-[140px] focus:border-blue-500 focus:outline-none leading-relaxed transition shadow-xs"
             placeholder={
               ja
                 ? '私の強みは、課題に対して粘り強く原因を究明し、改善を継続できる点です。学生時代にはハッカソンに参加し、チーム開発におけるAPI設計とテスト自動化を担当しました。…'
@@ -854,7 +854,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             value={String(payload.selfPr ?? '')}
             onChange={(e) => onFieldChange('selfPr', e.target.value)}
           />
-          <div className="text-[11px] text-tron-muted">
+          <div className="text-[11px] text-slate-400">
             {ja
               ? '※ JIS規格の自己PR枠は約280〜330文字で最適にレイアウトされます。'
               : 'JIS layout prints best between 280 and 330 Japanese characters.'}
@@ -864,10 +864,10 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 8: 志望動機・本人希望・特記事項 (Motivation & Preferences) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-tron-line pb-3">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <Heart className="w-5 h-5 text-tron-ink-accent" />
-            <h2 className="text-base font-bold text-tron-ink">
+            <Heart className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-slate-900">
               {ja ? '志望動機・特記事項・本人希望記入欄' : 'Motivation & Preferences'}
             </h2>
           </div>
@@ -881,16 +881,16 @@ export const CvEditor: React.FC<CvEditorProps> = ({
                 String(payload.additionalNotes ?? payload.motivationCompany ?? '')
               )
             }
-            className="inline-flex items-center gap-1 text-xs font-bold text-tron-ink-accent bg-tron-selected hover:bg-tron-selected border border-indigo-200 px-3 py-1.5 rounded-xl transition"
+            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition"
           >
-            <Sparkles className="w-3.5 h-3.5 text-tron-ink-accent" />
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
             <span>{ja ? 'AI添削' : 'AI Polish'}</span>
           </button>
         </div>
 
         <div className="space-y-2">
           <textarea
-            className="w-full rounded-2xl border border-tron-line p-4 text-sm min-h-[120px] focus:border-blue-500 focus:outline-none leading-relaxed transition shadow-xs"
+            className="w-full rounded-2xl border border-slate-200 p-4 text-sm min-h-[120px] focus:border-blue-500 focus:outline-none leading-relaxed transition shadow-xs"
             placeholder={
               ja
                 ? '貴社の先端技術開発と若手の挑戦を重視するカルチャーに強く惹かれ、志望いたしました。本人希望: 勤務地や職種、通勤時間などの特記事項があれば記載してください。'
@@ -899,7 +899,7 @@ export const CvEditor: React.FC<CvEditorProps> = ({
             value={String(payload.additionalNotes ?? payload.motivationCompany ?? payload.careerGoals ?? '')}
             onChange={(e) => onFieldChange('additionalNotes', e.target.value)}
           />
-          <div className="text-[11px] text-tron-muted">
+          <div className="text-[11px] text-slate-400">
             {ja
               ? '※ 未入力の場合は候補者プロフィールの志望動機・希望条件が自動適用されます。'
               : 'If left empty, candidate profile career goals and motivation will be reflected.'}
@@ -909,11 +909,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
       {/* SECTION 9: 補足情報 (Supplemental Fields) */}
       <GlassCard className="p-5 sm:p-6 space-y-4">
-        <div className="border-b border-tron-line pb-3">
-          <h2 className="text-base font-bold text-tron-ink">
+        <div className="border-b border-slate-100 pb-3">
+          <h2 className="text-base font-bold text-slate-900">
             {ja ? '補足欄（得意科目・健康状態・趣味・特技・スポーツ）' : 'Supplemental Fields'}
           </h2>
-          <p className="text-xs text-tron-muted mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {ja
               ? 'JIS規格2ページ目下部の追加項目です。人柄や関心を伝えるために活用できます。'
               : 'JIS 2nd page supplemental details.'}
@@ -923,11 +923,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Favorite Subjects */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '得意科目' : 'Favorite Subjects'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder={ja ? '情報科学、データベース設計、アルゴリズム' : 'Computer Science, Math'}
               value={String(payload.favoriteSubjects ?? '')}
               onChange={(e) => onFieldChange('favoriteSubjects', e.target.value)}
@@ -936,11 +936,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Health Status */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '健康状態' : 'Health Status'}
             </span>
             <input
-              className="w-full rounded-xl border border-tron-line px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none transition shadow-xs"
               placeholder={ja ? '極めて良好（または特記事項）' : 'Excellent (or leave blank)'}
               value={String(payload.healthStatus ?? '')}
               onChange={(e) => onFieldChange('healthStatus', e.target.value)}
@@ -949,11 +949,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Hobbies & Special Skills */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '趣味・特技' : 'Hobbies & Special Skills'}
             </span>
             <textarea
-              className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
               placeholder={ja ? '技術書読書、自作キーボード製作、オープンソース活動' : 'Technical reading, building keyboards'}
               value={String(payload.hobbies ?? '')}
               onChange={(e) => onFieldChange('hobbies', e.target.value)}
@@ -962,11 +962,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Sports */}
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '愛好するスポーツ' : 'Sports'}
             </span>
             <textarea
-              className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
               placeholder={ja ? '水泳（週2回）、フットサル' : 'Swimming, futsal'}
               value={String(payload.sports ?? '')}
               onChange={(e) => onFieldChange('sports', e.target.value)}
@@ -975,11 +975,11 @@ export const CvEditor: React.FC<CvEditorProps> = ({
 
           {/* Extracurricular Activities */}
           <label className="block space-y-1.5 md:col-span-2">
-            <span className="text-xs font-bold text-tron-ink">
+            <span className="text-xs font-bold text-slate-700">
               {ja ? '課外活動・他' : 'Extracurricular Activities'}
             </span>
             <textarea
-              className="w-full rounded-xl border border-tron-line px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs min-h-[70px] focus:border-blue-500 focus:outline-none"
               placeholder={ja ? '学生ハッカソン出場、留学生交流サークル運営' : 'Student hackathons, volunteer work'}
               value={String(payload.extracurricular ?? '')}
               onChange={(e) => onFieldChange('extracurricular', e.target.value)}

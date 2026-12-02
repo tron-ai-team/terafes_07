@@ -140,11 +140,11 @@ export const InterviewSetupPage: React.FC = () => {
       return;
     }
     if (!companyName.trim()) {
-      addToast('Please enter a company name.', 'warning');
+      addToast(uiLanguage === 'ja' ? '会社名を入力してください。' : 'Please enter a company name.', 'warning');
       return;
     }
     if (!jobPosition.trim()) {
-      addToast('Please enter a job position.', 'warning');
+      addToast(uiLanguage === 'ja' ? '希望職種を入力してください。' : 'Please enter a job position.', 'warning');
       return;
     }
 
@@ -221,7 +221,7 @@ export const InterviewSetupPage: React.FC = () => {
               </h2>
             </div>
 
-            <label className="block space-y-1.5">
+            {(companyAnalyses.length > 0 || selectedAnalysisId) && <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-tron-muted">
                 {uiLanguage === 'ja' ? '企業分析（任意）' : 'Company analysis (optional)'}
               </span>
@@ -245,10 +245,7 @@ export const InterviewSetupPage: React.FC = () => {
                   </option>
                 ))}
               </select>
-              <Link to="/career/company-analysis" className="text-xs font-semibold text-tron-ink-accent hover:underline">
-                {uiLanguage === 'ja' ? '企業分析を作成する' : 'Create company analysis'}
-              </Link>
-            </label>
+            </label>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FuturisticInput
@@ -489,8 +486,8 @@ export const InterviewSetupPage: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">{item.cnt} Questions</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${questionCount === item.cnt ? 'bg-tron-surface text-white' : 'bg-tron-selected text-tron-ink-accent'}`}>
+                      <span className="text-xs font-bold">{uiLanguage === 'ja' ? item.cnt + '問' : item.cnt + ' questions'}</span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${questionCount === item.cnt ? 'bg-white/15 text-white' : 'bg-tron-selected text-tron-ink-accent'}`}>
                         {item.time}
                       </span>
                     </div>
@@ -528,64 +525,65 @@ export const InterviewSetupPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Default candidate profile option */}
-                <div
+                <button
+                  type="button"
+                  aria-pressed={selectedCvId === 'default'}
                   onClick={() => setSelectedCvId('default')}
-                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
                     selectedCvId === 'default'
                       ? 'border-indigo-500 bg-tron-selected shadow-xs'
                       : 'border-tron-line bg-tron-surface hover:border-tron-line'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                  <span className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-tron-ink-accent" />
                       <span className="text-xs font-bold text-tron-ink">
-                        {user?.cvFileName ? user.cvFileName : 'Standard Candidate CV'}
+                        {user?.cvFileName || (uiLanguage === 'ja' ? '標準の候補者プロフィール' : 'Standard candidate profile')}
                       </span>
-                    </div>
+                    </span>
                     {selectedCvId === 'default' && (
                       <CheckCircle2 className="w-4 h-4 text-tron-ink-accent" />
                     )}
-                  </div>
-                  <p className="text-[11px] text-tron-muted mt-1">
-                    Java 17, Spring Boot, Microservices, JLPT N2 profile
-                  </p>
-                </div>
+                  </span>
+                </button>
 
                 {/* Uploaded CV documents */}
                 {userCvs.map((cvDoc) => (
-                  <div
+                  <button
                     key={cvDoc.id}
+                    type="button"
+                    aria-pressed={selectedCvId === String(cvDoc.id)}
                     onClick={() => setSelectedCvId(String(cvDoc.id))}
-                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                    className={`p-3.5 rounded-2xl border text-left transition-all ${
                       selectedCvId === String(cvDoc.id)
                         ? 'border-indigo-500 bg-tron-selected shadow-xs'
                         : 'border-tron-line bg-tron-surface hover:border-tron-line'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 truncate">
+                    <span className="flex items-center justify-between">
+                      <span className="flex min-w-0 items-center gap-2">
                         <FileText className="w-4 h-4 text-tron-ink-accent shrink-0" />
                         <span className="text-xs font-bold text-tron-ink truncate">
                           {cvDoc.filename}
                         </span>
-                      </div>
+                      </span>
                       {selectedCvId === String(cvDoc.id) && (
                         <CheckCircle2 className="w-4 h-4 text-tron-ink-accent shrink-0" />
                       )}
-                    </div>
-                    <p className="text-[11px] text-tron-muted mt-1">
+                    </span>
+                    <span className="mt-1 block text-[11px] text-tron-muted">
                       {cvDoc.sizeBytes ? `${(cvDoc.sizeBytes / 1024 / 1024).toFixed(2)} MB • ` : ''}
                       {cvDoc.status || 'Verified'}
-                    </p>
-                  </div>
+                    </span>
+                  </button>
                 ))}
               </div>
 
               {loadingCvs && (
                 <div className="text-xs text-tron-muted flex items-center gap-2">
                   <div className="w-3 h-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                  <span>Loading candidate CV records...</span>
+                  <span>{uiLanguage === 'ja' ? '履歴書を読み込み中…' : 'Loading CVs…'}</span>
                 </div>
               )}
             </div>

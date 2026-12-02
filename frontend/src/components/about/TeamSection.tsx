@@ -141,8 +141,10 @@ export const TeamSection: React.FC = () => {
                 {/* Expandable Key Responsibilities */}
                 <div className="pt-2 border-t border-tron-line">
                   <button
+                    type="button"
+                    aria-expanded={isExpanded}
                     onClick={() => toggleExpand(card.id)}
-                    className="w-full flex items-center justify-between text-xs font-semibold text-tron-ink hover:text-tron-ink-accent transition-colors py-1 cursor-pointer"
+                    className="flex min-h-10 w-full cursor-pointer items-center justify-between py-1 text-xs font-semibold text-tron-ink transition-colors hover:text-tron-ink-accent"
                   >
                     <span className="flex items-center gap-1.5">
                       <Icon className="w-3.5 h-3.5 text-tron-muted" />

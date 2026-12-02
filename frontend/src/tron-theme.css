@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --tron-canvas: 231 239 247;
-  --tron-surface: 245 249 253;
-  --tron-raised: 252 254 255;
-  --tron-well: 225 236 246;
-  --tron-line: 181 200 219;
-  --tron-ink: 17 36 58;
-  --tron-muted: 66 87 113;
+  --tron-canvas: 255 255 255;
+  --tron-surface: 255 255 255;
+  --tron-raised: 255 255 255;
+  --tron-well: 248 250 252;
+  --tron-line: 226 232 240;
+  --tron-ink: 15 23 42;
+  --tron-muted: 71 85 105;
   --tron-ink-accent: 0 74 163;
-  --tron-selected: 215 232 252;
+  --tron-selected: 235 245 255;
   --tron-focus: 0 97 190;
   --tron-primary: 0 77 176;
   --tron-success: 20 99 67;
@@ -18,7 +18,8 @@
   --tron-warning-bg: 251 237 206;
   --tron-danger-bg: 253 229 233;
   --tron-radius: 0.8rem;
-  --tron-shadow: 0 14px 40px rgb(23 49 76 / 0.18), 0 3px 10px rgb(23 49 76 / 0.1);
+  --tron-shadow: 0 12px 32px rgb(15 23 42 / 0.13), 0 2px 6px rgb(15 23 42 / 0.07);
+  --tron-backdrop: 30 41 59 / 0.30;
   --tron-change: 150ms ease;
 }
 
@@ -42,14 +43,15 @@
   --tron-warning-bg: 61 46 29;
   --tron-danger-bg: 68 37 52;
   --tron-shadow: 0 16px 48px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.28);
+  --tron-backdrop: 4 13 27 / 0.65;
 }
 
-body {
+:root, body {
   color: rgb(var(--tron-ink));
   background: rgb(var(--tron-canvas));
 }
 
-:where(button, input, textarea, select, a):focus-visible {
+:where(button, input, textarea, select, a, [tabindex='0']):focus-visible {
   outline: 2px solid rgb(var(--tron-focus));
   outline-offset: 3px;
 }
@@ -69,7 +71,7 @@ body {
   inset: 0;
   z-index: -1;
   background: url('/assets/tron-bg.jpg') center / cover no-repeat;
-  opacity: 0.075;
+  opacity: 0.035;
   pointer-events: none;
 }
 
@@ -94,6 +96,10 @@ body {
 .tron-main {
   padding-top: clamp(0.75rem, 2vw, 1.75rem);
   padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+}
+
+.tron-chat-main {
+  background: rgb(var(--tron-canvas));
 }
 
 .tron-skip {
@@ -198,7 +204,7 @@ body {
   overflow: auto;
 }
 
-.tron-dialog::backdrop { background: rgb(4 13 27 / 0.65); }
+.tron-dialog::backdrop { background: rgb(var(--tron-backdrop)); }
 
 .tron-drawer {
   inset: 0 auto 0 0;
@@ -228,7 +234,7 @@ body {
   }
 }
 .tron-landing-atmosphere {
-  opacity: 0.5;
+  opacity: 0.16;
   mask-image: linear-gradient(transparent, #000 22%, #000 68%, transparent);
 }
 

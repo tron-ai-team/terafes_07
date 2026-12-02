@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Target, Compass, Sparkles, Rocket, Quote, ArrowUpRight } from 'lucide-react';
+import { Target, Rocket, Quote } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const BrandPillarsGrid: React.FC = () => {
-  const { t } = useApp();
+  const { t, uiLocale } = useApp();
   const about = t.about;
   const tronInfo = about.meaningOfTron;
   const mission = about.mission;
@@ -63,7 +63,7 @@ export const BrandPillarsGrid: React.FC = () => {
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {/* ─── CARD 1: THE MEANING OF TRON ─── */}
-      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300">
+      <div className="tron-panel flex flex-col justify-between p-5 md:p-6">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-3">
@@ -76,7 +76,7 @@ export const BrandPillarsGrid: React.FC = () => {
             </h2>
           </div>
 
-          <p className="text-xs text-tron-muted leading-relaxed">
+          <p className="text-sm text-tron-muted leading-relaxed">
             {tronInfo.description}
           </p>
 
@@ -88,6 +88,8 @@ export const BrandPillarsGrid: React.FC = () => {
                 return (
                   <button
                     key={item.key}
+                    type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveLetter(item.key)}
                     onMouseEnter={() => setActiveLetter(item.key)}
                     className={`flex flex-col items-center justify-center py-3 px-1 rounded-2xl border transition-all duration-200 cursor-pointer ${
@@ -140,7 +142,7 @@ export const BrandPillarsGrid: React.FC = () => {
       </div>
 
       {/* ─── CARD 2: OUR MISSION ─── */}
-      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300">
+      <div className="tron-panel p-5 md:p-6">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-2.5">
@@ -158,7 +160,7 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
 
           {/* Main Mission Text */}
-          <p className="text-xs text-tron-muted leading-relaxed">
+          <p className="text-sm text-tron-muted leading-relaxed">
             {mission.description}
           </p>
 
@@ -170,7 +172,7 @@ export const BrandPillarsGrid: React.FC = () => {
           {/* Core Principles Chips */}
           <div className="pt-1">
             <div className="text-[11px] font-semibold text-tron-muted uppercase tracking-wider mb-2">
-              Core Principles
+              {uiLocale === 'ja' ? '基本方針' : 'Core principles'}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {mission.principles.map((principle, idx) => (
@@ -185,14 +187,10 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-tron-line flex items-center gap-1.5 text-[11px] text-tron-ink-accent font-medium">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Real preparation for real career moments</span>
-        </div>
       </div>
 
       {/* ─── CARD 3: OUR VISION ─── */}
-      <div className="relative rounded-3xl bg-tron-surface border border-tron-line p-6 md:p-7 flex flex-col justify-between hover:hover:border-blue-400/30 transition-all duration-300 md:col-span-2 lg:col-span-1">
+      <div className="tron-panel p-5 md:col-span-2 md:p-6 lg:col-span-1">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-2.5">
@@ -203,16 +201,13 @@ export const BrandPillarsGrid: React.FC = () => {
               <h2 className="text-base font-extrabold text-tron-ink tracking-tight font-display">
                 {vision.title}
               </h2>
-              <p className="text-[11px] font-mono text-tron-ink-accent">
-                Persistence & Growth
-              </p>
             </div>
           </div>
 
           {/* Primary Statement in Bold Quote */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-md">
+          <div className="rounded-2xl bg-tron-selected p-3.5 text-tron-ink-accent">
             <div className="flex items-start gap-2">
-              <Quote className="w-4 h-4 text-cyan-200 shrink-0 mt-0.5" />
+              <Quote className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="font-extrabold text-sm sm:text-base leading-snug tracking-tight font-display">
                 {vision.quote}
               </div>
@@ -220,7 +215,7 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
 
           {/* Vision Story */}
-          <p className="text-xs text-tron-muted leading-relaxed">
+          <p className="text-sm text-tron-muted leading-relaxed">
             {vision.story}
           </p>
 
@@ -230,7 +225,7 @@ export const BrandPillarsGrid: React.FC = () => {
               {vision.principles.map((item, idx) => (
                 <div
                   key={idx}
-                  className="px-2.5 py-1.5 rounded-xl bg-tron-selected border border-cyan-100 text-[11px] text-tron-ink-accent font-medium truncate"
+                  className="rounded-xl border border-tron-line bg-tron-well px-2.5 py-1.5 text-xs font-medium text-tron-ink"
                 >
                   • {item}
                 </div>
@@ -239,10 +234,6 @@ export const BrandPillarsGrid: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-tron-line flex items-center justify-between text-[11px] text-tron-muted">
-          <span>Technology with purpose</span>
-          <span className="font-semibold text-tron-ink-accent">Never Give Up</span>
-        </div>
       </div>
     </section>
   );

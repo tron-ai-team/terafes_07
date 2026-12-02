@@ -1,3 +1,4 @@
+import { createConversationId } from '../utils/conversationId';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { UserProfile } from '../types/user';
 import { InterviewConfig, InterviewAnalysisResult } from '../types/interview';
@@ -144,10 +145,6 @@ const defaultInterviewConfig: InterviewConfig = {
   aiProfile: 'SMART',
 };
 
-function chatId() {
-  return globalThis.crypto.randomUUID?.() ?? Date.now() + '-' + Math.random().toString(36).slice(2);
-}
-
 function mapChatMessages(messages: any[]): ChatMessage[] {
   return messages.map((message) => ({
     id: 'msg-' + message.id,
@@ -226,7 +223,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Chat Mode State
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
-  const [activeChatId, setActiveChatId] = useState(() => 'session-' + chatId());
+  const [activeChatId, setActiveChatId] = useState(() => createConversationId('session'));
   const [isChatSending, setIsChatSending] = useState(false);
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [historyRetry, setHistoryRetry] = useState(0);
@@ -516,7 +513,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoadingAuth(false);
     setChatSessions([]);
     setIsChatSending(false);
-    setActiveChatId('session-' + chatId());
+    setActiveChatId(createConversationId('session'));
     if (options?.toast) {
       addToast(options.toast, 'warning');
     }
@@ -731,7 +728,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setHttpAccessToken(null);
     setChatSessions([]);
     setIsChatSending(false);
-    setActiveChatId('session-' + chatId());
+    setActiveChatId(createConversationId('session'));
     addToast('Logged out successfully', 'info');
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
       window.location.href = '/';
@@ -740,7 +737,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Chat Actions
   const createNewChat = () => {
-    const newId = 'session-' + chatId();
+    const newId = createConversationId('session');
     const newSession: ChatSession = {
       id: newId,
       title: uiLocale === 'ja' ? '新規チャット' : 'New Conversation',
@@ -769,7 +766,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       if (preferenceOwner.current !== owner) return;
       setChatSessions((previous) => previous.filter((session) => session.id !== sessionId));
-      setActiveChatId((current) => current === sessionId ? 'session-' + chatId() : current);
+      setActiveChatId((current) => current === sessionId ? createConversationId('session') : current);
       setChatNotice(null);
       addToast(uiLocale === 'ja' ? 'チャットを削除しました。' : 'Chat deleted.', 'success');
     } catch {
@@ -817,7 +814,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!text || isChatSending || historyId) return false;
     const owner = preferenceOwner.current;
     const userMsg: ChatMessage = {
-      id: 'usr-' + chatId(),
+      id: createConversationId('usr'),
       role: 'user',
       content: text,
       createdAt: new Date().toISOString(),
@@ -895,7 +892,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (result.detail) {
         const aiMsg: ChatMessage = {
-          id: 'ai-' + chatId(),
+          id: createConversationId('ai'),
           role: 'assistant',
           content: result.detail,
           language: result.language,

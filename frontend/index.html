@@ -8,9 +8,14 @@
     <meta name="description" content="Chat, speak, and practice interviews in English or Japanese with TRON AI." />
     <script>
       (() => {
-        let theme;
-        try { theme = localStorage.getItem('tron_theme'); } catch {}
-        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        let theme = 'light';
+        try {
+          const explicit = localStorage.getItem('tron_theme_explicit');
+          const legacy = localStorage.getItem('tron_theme');
+          if (explicit === 'light' || explicit === 'dark' || explicit === 'system') theme = explicit;
+          else if (legacy === 'light' || legacy === 'dark') theme = legacy;
+        } catch {}
+        const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       })();

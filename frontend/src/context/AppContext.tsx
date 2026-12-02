@@ -16,6 +16,7 @@ import {
   AI_POOL_STORAGE_KEY,
   AiPoolId,
   normalizeToPool,
+  poolToBackendProfile,
   poolToLegacyMode,
 } from '../config/aiPools';
 import { requestAssistantReply } from '../services/chatClient';
@@ -952,7 +953,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsChatSending(true);
     setChatNotice(null);
 
-    const backendProfile = mapAiModeToBackendProfile(sessionProfile as AiMode);
+    const storedProfile = mapAiModeToBackendProfile(sessionProfile);
+    // Chat responses and saved sessions use legacy tiers. Send the matching public pool
+    // when it has the same server-side lock tier. QUALITY, CLOUD and AUTO have distinct locks.
+    const backendProfile = storedProfile === 'FAST' || storedProfile === 'SMART' || storedProfile === 'ULTRA'
+      ? poolToBackendProfile(storedProfile)
+      : storedProfile;
     try {
       const result = await requestAssistantReply({
         sessionId: targetSessionId!,

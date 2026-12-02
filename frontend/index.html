@@ -3,32 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/assets/tron-logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>TRON AI — Chat, Voice and Interview Practice</title>
-    <meta name="description" content="Chat, speak, and practice interviews in English or Japanese with TRON AI." />
-    <script>
-      (() => {
-        let theme = 'light';
-        try {
-          const explicit = localStorage.getItem('tron_theme_explicit');
-          const legacy = localStorage.getItem('tron_theme');
-          if (explicit === 'light' || explicit === 'dark' || explicit === 'system') theme = explicit;
-          else if (legacy === 'light' || legacy === 'dark') theme = legacy;
-        } catch {}
-        const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRON AI — Japanese AI Interview Simulator | 次世代AI面接シミュレーター</title>
+    <meta name="description" content="TRON AI provides state-of-the-art Japanese job interview practice powered by artificial intelligence. Real-time voice simulation, STAR feedback, and CV personalization." />
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="antialiased font-sans selection:bg-blue-500 selection:text-white min-h-screen">
+  <body class="bg-[#F8FCFF] text-slate-800 antialiased font-sans selection:bg-blue-500 selection:text-white min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

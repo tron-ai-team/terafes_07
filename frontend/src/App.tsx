@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AppProvider, useApp } from './context/AppContext';
+import { AppProvider } from './context/AppContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { RequireAuth } from './components/auth/RequireAuth';
 
@@ -10,35 +10,29 @@ import { LandingPage } from './pages/LandingPage';
 // Core Modes
 import { AuthPage } from './pages/AuthPage';
 import { ChatModePage } from './pages/ChatModePage';
+import { VoiceModePage } from './pages/VoiceModePage';
 
 // Career Center — core surfaces only in public routing
+import { CareerCenterPage } from './pages/CareerCenterPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { CVManagementPage } from './pages/CVManagementPage';
+import { InterviewSetupPage } from './pages/InterviewSetupPage';
+import { InterviewRoomPage } from './pages/InterviewRoomPage';
+import { FeedbackPage } from './pages/FeedbackPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { CandidateProfilePage } from './pages/CandidateProfilePage';
+import { CvBuilderPage } from './pages/CvBuilderPage';
 
 // Common Support & Settings Pages
+import { AboutPage } from './pages/AboutPage';
+import { HelpPage } from './pages/HelpPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { ConnectDevicePage } from './pages/ConnectDevicePage';
+import { AdminControlPage } from './pages/AdminControlPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { FeatureUnavailablePage } from './pages/FeatureUnavailablePage';
-
-const VoiceModePage = lazy(() => import('./pages/VoiceModePage').then((module) => ({ default: module.VoiceModePage })));
-const CareerCenterPage = lazy(() => import('./pages/CareerCenterPage').then((module) => ({ default: module.CareerCenterPage })));
-const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
-const CVManagementPage = lazy(() => import('./pages/CVManagementPage').then((module) => ({ default: module.CVManagementPage })));
-const InterviewSetupPage = lazy(() => import('./pages/InterviewSetupPage').then((module) => ({ default: module.InterviewSetupPage })));
-const InterviewRoomPage = lazy(() => import('./pages/InterviewRoomPage').then((module) => ({ default: module.InterviewRoomPage })));
-const FeedbackPage = lazy(() => import('./pages/FeedbackPage').then((module) => ({ default: module.FeedbackPage })));
-const HistoryPage = lazy(() => import('./pages/HistoryPage').then((module) => ({ default: module.HistoryPage })));
-const CandidateProfilePage = lazy(() => import('./pages/CandidateProfilePage').then((module) => ({ default: module.CandidateProfilePage })));
-const CvBuilderPage = lazy(() => import('./pages/CvBuilderPage').then((module) => ({ default: module.CvBuilderPage })));
-const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
-const HelpPage = lazy(() => import('./pages/HelpPage').then((module) => ({ default: module.HelpPage })));
-const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
-const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })));
-const ConnectDevicePage = lazy(() => import('./pages/ConnectDevicePage').then((module) => ({ default: module.ConnectDevicePage })));
-const AdminControlPage = lazy(() => import('./pages/AdminControlPage').then((module) => ({ default: module.AdminControlPage })));
-
-function RouteLoading() {
-  const { uiLocale } = useApp();
-  return <p role="status" className="p-4 text-sm text-tron-muted">{uiLocale === 'ja' ? '読み込み中…' : 'Loading…'}</p>;
-}
 
 /**
  * NOTE: Workspace / Desktop Agent / Job Finder / Company Analysis / Mentor / Interview Agent
@@ -50,7 +44,6 @@ export function App() {
   return (
     <BrowserRouter>
       <AppProvider>
-        <Suspense fallback={<RouteLoading />}>
         <Routes>
           {/* Public Root & Landing Page Routes */}
           <Route path="/" element={<LandingPage />} />
@@ -256,7 +249,6 @@ export function App() {
           {/* Genuine unknown paths → branded 404 (not Home redirect) */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-        </Suspense>
       </AppProvider>
     </BrowserRouter>
   );

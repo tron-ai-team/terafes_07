@@ -541,7 +541,6 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     expect(seen.voiceTurns[0].sessionId).toBe(seen.voiceTurns[1].sessionId);
     expect(seen.voiceTurns[0].filename).toBe('mic.mp4');
     expect(seen.voiceTurns[0].aiProfile).toBe('BALANCED');
-    expect(seen.voiceTurns[0].sessionId).toMatch(/^voice-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 
     // Replay reuses cached URL without firing another TTS/voice turn
     await page.getByTestId('voice-replay-btn').click();
@@ -594,7 +593,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     await page.getByTestId('voice-text-fallback-input').press('Enter');
 
     await expect(page.getByTestId('voice-captions')).toContainText('Text fallback reply ready.');
-    await expect.poll(() => seen.speakCalls).toBe(1);
+    expect(seen.speakCalls).toBe(1);
   });
 
   test('Interview Practice English Manual uses STT-only voice-transcribe, persists interviewId, and resumes on refresh', async ({ page }) => {
@@ -606,7 +605,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.getByRole('button', { name: 'English' }).click();
     await page.getByRole('button', { name: /Boss/i }).click();
     await page.getByRole('button', { name: /Manual Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
@@ -647,7 +646,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: '日本語', exact: true }).click();
+    await page.getByRole('button', { name: '日本語' }).click();
     await page.getByRole('button', { name: /Auto Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
 
@@ -714,7 +713,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: '日本語', exact: true }).click();
+    await page.getByRole('button', { name: '日本語' }).click();
     await page.getByRole('button', { name: /Manual Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
 

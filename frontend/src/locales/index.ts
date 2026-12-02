@@ -1,17 +1,26 @@
 import { SupportedLanguage, LanguageInfo, TranslationSchema } from './types';
 import { en } from './en';
 import { ja } from './ja';
+import { bn } from './bn';
+import { ne } from './ne';
+import { my } from './my';
 
 export * from './types';
 
 export const LANGUAGES: LanguageInfo[] = [
   { code: 'en', label: 'English', nativeName: 'English' },
   { code: 'ja', label: 'Japanese', nativeName: '日本語' },
+  { code: 'bn', label: 'Bengali', nativeName: 'বাংলা' },
+  { code: 'ne', label: 'Nepali', nativeName: 'नेपाली' },
+  { code: 'my', label: 'Burmese', nativeName: 'မြန်မာဘာသာ' },
 ];
 
-export const translations: Record<'en' | 'ja', TranslationSchema> = {
+export const translations: Record<SupportedLanguage, TranslationSchema> = {
   en,
   ja,
+  bn,
+  ne,
+  my,
 };
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'ja';
@@ -29,7 +38,9 @@ export function detectBrowserLanguage(): SupportedLanguage {
   }
   const browserLang = navigator.language.toLowerCase();
   if (browserLang.startsWith('ja')) return 'ja';
-  if (browserLang.startsWith('en')) return 'en';
+  if (browserLang.startsWith('bn')) return 'bn';
+  if (browserLang.startsWith('ne')) return 'ne';
+  if (browserLang.startsWith('my')) return 'my';
   return DEFAULT_LANGUAGE;
 }
 
@@ -45,5 +56,5 @@ export function getInitialLanguage(): SupportedLanguage {
 }
 
 export function getTranslation(lang: SupportedLanguage): TranslationSchema {
-  return translations[lang === 'ja' ? 'ja' : 'en'];
+  return translations[lang] || translations.en;
 }

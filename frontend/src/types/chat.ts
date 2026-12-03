@@ -47,6 +47,18 @@ export interface ChatSession {
   locked?: boolean;
 }
 
+export type ChatUsageStatus = 'loading' | 'ready' | 'unavailable';
+
+/** Server-authoritative daily Chat allowance shown in the sidebar account area. */
+export interface ChatUsageState {
+  status: ChatUsageStatus;
+  /** True when the backend enforces no daily Chat cap for registered users. */
+  unlimited: boolean;
+  remaining: number | null;
+  limit: number | null;
+  resetsAt?: string;
+}
+
 export interface ChatSendRequest {
   sessionId: string;
   messages: ChatMessage[];

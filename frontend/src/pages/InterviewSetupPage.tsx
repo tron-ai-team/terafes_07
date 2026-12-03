@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { GlassCard } from '../components/common/GlassCard';
 import { FuturisticInput } from '../components/common/FuturisticInput';
 import { NeonButton } from '../components/common/NeonButton';
 import {
-  Building2,
-  Briefcase,
-  Layers,
-  Globe2,
-  Mic,
-  Cpu,
-  Sparkles,
+  ArrowLeft,
   ArrowRight,
+  Briefcase,
+  Building2,
+  Check,
   CheckCircle2,
-  FileText,
   Clock,
-  Zap,
+  FileText,
+  Globe2,
+  Layers,
+  Loader2,
+  Mic,
+  Sparkles,
   Upload,
 } from 'lucide-react';
 import {
@@ -25,708 +25,952 @@ import {
   InterviewMode,
   InterviewLanguage,
   InterviewAnswerMode,
+  InterviewQuota,
 } from '../types/interview';
 import { resolveInterviewLanguage } from '../utils/languageResolver';
 import { authApi } from '../services/httpClient';
 import { tronApi } from '../services/api';
-import { careerCenterClient } from '../services/careerCenterClient';
-import type { CompanyAnalysis } from '../types/careerCenter';
+import { interviewUi } from '../locales/interviewUi';
+import {
+  CUSTOM_POSITION_ID,
+  INTERVIEW_INDUSTRIES,
+  OTHER_INDUSTRY_ID,
+  findIndustry,
+  findIndustryByLabel,
+  findOccupationByLabel,
+  labelFor,
+  occupationsFor,
+} from '../config/interviewCatalog';
 
+const TOTAL_STEPS = 5;
+const MAX_INSTRUCTIONS = 2000;
+
+const INTERVIEW_TYPES: InterviewType[] = [
+  'general',
+  'technical',
+  'company-specific',
+  'hr',
+  'behavioral',
+];
+
+const DIFFICULTIES: InterviewDifficulty[] = ['FRIENDLY', 'PROFESSIONAL', 'BOSS_BATTLE'];
+
+const normalizeDifficulty = (value?: InterviewDifficulty): InterviewDifficulty => {
+  switch ((value || '').toUpperCase()) {
+    case 'FRIENDLY':
+    case 'BEGINNER':
+      return 'FRIENDLY';
+    case 'BOSS_BATTLE':
+    case 'ADVANCED':
+      return 'BOSS_BATTLE';
+    default:
+      return 'PROFESSIONAL';
+  }
+};
+
+const toInterviewLanguage = (value?: string): InterviewLanguage =>
+  value === 'english' || value === 'en' ? 'english' : 'japanese';
+
+const isInterviewType = (value: unknown): value is InterviewType =>
+  INTERVIEW_TYPES.includes(value as InterviewType);
+
+interface OptionCardProps {
+  selected: boolean;
+  title: string;
+  desc: string;
+  onClick: () => void;
+  testId: string;
+  tone?: 'blue' | 'emerald' | 'amber';
+}
+
+const OptionCard: React.FC<OptionCardProps> = ({
+  selected,
+  title,
+  desc,
+  onClick,
+  testId,
+  tone = 'blue',
+}) => {
+  const selectedTone =
+    tone === 'emerald'
+      ? 'border-emerald-400 bg-emerald-50/60'
+      : tone === 'amber'
+        ? 'border-amber-400 bg-amber-50/50'
+        : 'border-[#008CFF] bg-blue-50/60';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      data-testid={testId}
+      className={`relative text-left rounded-xl border px-3.5 py-3 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+        selected ? `${selectedTone} shadow-2xs` : 'border-[#E2EEF8] bg-white hover:border-blue-200'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className={`text-sm font-bold ${selected ? 'text-slate-900' : 'text-slate-700'}`}>
+          {title}
+        </span>
+        {selected && (
+          <CheckCircle2 className="w-4 h-4 text-[#008CFF] shrink-0" aria-hidden />
+        )}
+      </div>
+      <p className="mt-1 text-[11px] leading-snug text-slate-500">{desc}</p>
+    </button>
+  );
+};
+
+const FieldLabel: React.FC<{ children: React.ReactNode; htmlFor?: string }> = ({
+  children,
+  htmlFor,
+}) => (
+  <label
+    htmlFor={htmlFor}
+    className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5"
+  >
+    {children}
+  </label>
+);
+
+const selectClass =
+  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition-all focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20';
+
+/**
+ * Interview setup wizard (LV-05).
+ *
+ * Five steps replace the former single-page form. Form values live in this component
+ * so they survive forward/back navigation, and no interview session is created until
+ * the final Start action navigates to the Interview Room.
+ */
 export const InterviewSetupPage: React.FC = () => {
   const navigate = useNavigate();
   const {
     interviewConfig,
     setInterviewConfig,
     selectedLanguage,
-    uiLocale,
     uiLanguage,
     addToast,
-    user,
   } = useApp();
+  const copy = interviewUi[uiLanguage].wizard;
+  const uiLocale = uiLanguage === 'ja' ? 'ja' : 'en';
 
-  const [companyName, setCompanyName] = useState(interviewConfig.companyName || 'LINEヤフー株式会社 (LY Corporation)');
-  const [jobPosition, setJobPosition] = useState(interviewConfig.jobPosition || 'Software Engineer (Backend)');
-  const [industry, setIndustry] = useState(interviewConfig.industry || 'IT / Webサービス');
-  const [jobDescription, setJobDescription] = useState(
-    interviewConfig.jobDescription || 'Java / Go / 分散システム開発およびAPI設計'
+  // ---- Restore any previously chosen configuration -------------------------------
+  const restoredIndustry = findIndustryByLabel(interviewConfig.industry);
+  const restoredIndustryId = restoredIndustry
+    ? restoredIndustry.id
+    : interviewConfig.industry && interviewConfig.industry.trim()
+      ? OTHER_INDUSTRY_ID
+      : '';
+  const restoredOccupation = findOccupationByLabel(
+    restoredIndustry?.id ?? '',
+    interviewConfig.jobPosition || ''
   );
-  const [interviewType, setInterviewType] = useState<InterviewType>(interviewConfig.type || 'technical');
-  const normalizeDifficulty = (value?: InterviewDifficulty): InterviewDifficulty => {
-    switch ((value || '').toUpperCase()) {
-      case 'FRIENDLY':
-      case 'BEGINNER':
-        return 'FRIENDLY';
-      case 'BOSS_BATTLE':
-      case 'ADVANCED':
-        return 'BOSS_BATTLE';
-      default:
-        return 'PROFESSIONAL';
-    }
-  };
+
+  const [step, setStep] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+
+  const [industryId, setIndustryId] = useState(restoredIndustryId);
+  const [customIndustry, setCustomIndustry] = useState(
+    restoredIndustry ? '' : interviewConfig.industry || ''
+  );
+  const [positionId, setPositionId] = useState(
+    restoredOccupation
+      ? restoredOccupation.en
+      : interviewConfig.jobPosition && interviewConfig.jobPosition.trim()
+        ? CUSTOM_POSITION_ID
+        : ''
+  );
+  const [customPosition, setCustomPosition] = useState(
+    restoredOccupation ? '' : interviewConfig.jobPosition || ''
+  );
+  const [companyName, setCompanyName] = useState(interviewConfig.companyName || '');
+
+  const [instructions, setInstructions] = useState(interviewConfig.jobDescription || '');
+
+  const [language, setLanguage] = useState<InterviewLanguage>(() =>
+    toInterviewLanguage(
+      interviewConfig.language || resolveInterviewLanguage(selectedLanguage)
+    )
+  );
+  const [interviewType, setInterviewType] = useState<InterviewType>(() =>
+    isInterviewType(interviewConfig.type) ? interviewConfig.type : 'general'
+  );
   const [difficulty, setDifficulty] = useState<InterviewDifficulty>(() =>
     normalizeDifficulty(interviewConfig.difficulty)
   );
-  const [mode, setMode] = useState<InterviewMode>(interviewConfig.mode || 'manual');
+
   const [answerMode, setAnswerMode] = useState<InterviewAnswerMode>(
     interviewConfig.answerMode || 'voice'
   );
-  const [language, setLanguage] = useState<InterviewLanguage>(
-    interviewConfig.language || resolveInterviewLanguage(selectedLanguage)
+  const [controlMode, setControlMode] = useState<InterviewMode>(
+    interviewConfig.mode || 'manual'
   );
-  const [questionCount, setQuestionCount] = useState<number>(interviewConfig.questionCount || 5);
-  const [quota, setQuota] = useState<{ dailyLimit: number; remainingSessions: number; resetAt?: string } | null>(null);
+  const [questionCount, setQuestionCount] = useState<number>(
+    [5, 10, 15].includes(interviewConfig.questionCount) ? interviewConfig.questionCount : 5
+  );
+
+  // ---- Candidate CVs (existing endpoint, unchanged contract) ---------------------
+  const [userCvs, setUserCvs] = useState<
+    Array<{ id: number | string; filename: string; sizeBytes?: number; status?: string }>
+  >([]);
+  const [loadingCvs, setLoadingCvs] = useState(true);
+  const [cvError, setCvError] = useState(false);
+  const [selectedCvId, setSelectedCvId] = useState<string>(() =>
+    interviewConfig.cvDocumentId ? String(interviewConfig.cvDocumentId) : 'none'
+  );
+
+  // ---- Daily interview quota (server authoritative) -----------------------------
+  const [quota, setQuota] = useState<InterviewQuota | null>(null);
+  const [quotaState, setQuotaState] = useState<'loading' | 'ready' | 'unavailable'>(
+    'loading'
+  );
 
   useEffect(() => {
     let mounted = true;
     tronApi
       .getInterviewQuota()
-      .then((q) => {
-        if (mounted) setQuota(q);
+      .then((result) => {
+        if (!mounted) return;
+        setQuota(result);
+        setQuotaState('ready');
       })
       .catch(() => {
-        if (mounted) setQuota(null);
+        if (!mounted) return;
+        setQuota(null);
+        setQuotaState('unavailable');
       });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // CV Documents state
-  const [userCvs, setUserCvs] = useState<any[]>([]);
-  const [selectedCvId, setSelectedCvId] = useState<string>('default');
-  const [loadingCvs, setLoadingCvs] = useState(false);
-  const [companyAnalyses, setCompanyAnalyses] = useState<CompanyAnalysis[]>([]);
-  const [selectedAnalysisId, setSelectedAnalysisId] = useState<string>(
-    interviewConfig.companyAnalysisId || ''
-  );
-
   useEffect(() => {
-    let isMounted = true;
-    async function fetchUserCvs() {
-      setLoadingCvs(true);
-      try {
-        const docs = await authApi.getCvDocuments();
-        if (isMounted && Array.isArray(docs)) {
-          setUserCvs(docs);
-          if (interviewConfig.cvDocumentId) {
-            setSelectedCvId(String(interviewConfig.cvDocumentId));
-          } else if (docs.length > 0 && !interviewConfig.cvFileName) {
-            setSelectedCvId(String(docs[0].id));
-          } else if (interviewConfig.cvFileName) {
-            const found = docs.find((d: any) => d.filename === interviewConfig.cvFileName);
-            if (found) {
-              setSelectedCvId(String(found.id));
-            }
-          }
-        }
-      } catch {
-        // Fallback to default candidate profile gracefully
-      } finally {
-        if (isMounted) setLoadingCvs(false);
-      }
-    }
-    async function fetchAnalyses() {
-      try {
-        const list = await careerCenterClient.listCompanyAnalyses();
-        if (isMounted) setCompanyAnalyses(Array.isArray(list) ? list : []);
-      } catch {
-        // optional
-      }
-    }
-    void fetchUserCvs();
-    void fetchAnalyses();
+    let mounted = true;
+    setLoadingCvs(true);
+    authApi
+      .getCvDocuments()
+      .then((docs) => {
+        if (!mounted) return;
+        setUserCvs(Array.isArray(docs) ? docs : []);
+        setCvError(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setUserCvs([]);
+        setCvError(true);
+      })
+      .finally(() => {
+        if (mounted) setLoadingCvs(false);
+      });
     return () => {
-      isMounted = false;
+      mounted = false;
     };
-  }, [interviewConfig.cvFileName, interviewConfig.cvDocumentId]);
+  }, []);
 
-  const getEstimatedDuration = (count: number) => {
-    if (count === 5) return '~10 min';
-    if (count === 10) return '~20 min';
-    return '~30 min';
-  };
+  // ---- Derived values -----------------------------------------------------------
+  const selectedIndustry = findIndustry(industryId);
+  const occupations = occupationsFor(industryId);
+  const isOtherIndustry = industryId === OTHER_INDUSTRY_ID;
+  const interviewLocale = language === 'english' ? 'en' : 'ja';
 
-  const getSelectedCvLabel = () => {
-    if (selectedCvId === 'default') {
-      return user?.cvFileName ? `${user.cvFileName} (Active Profile)` : 'Standard Candidate Profile (Java / Spring)';
+  const selectedOccupation = findOccupationByLabel(industryId, positionId);
+
+  const resolvedIndustry =
+    isOtherIndustry || !selectedIndustry
+      ? customIndustry.trim()
+      : labelFor(selectedIndustry, interviewLocale);
+  const resolvedPosition = isOtherIndustry
+    ? customPosition.trim()
+    : positionId === CUSTOM_POSITION_ID || !selectedOccupation
+      ? customPosition.trim()
+      : labelFor(selectedOccupation, interviewLocale);
+
+  const industryDisplay =
+    isOtherIndustry || !selectedIndustry
+      ? customIndustry.trim()
+      : labelFor(selectedIndustry, uiLocale);
+  const positionDisplay = isOtherIndustry
+    ? customPosition.trim()
+    : !selectedOccupation
+      ? customPosition.trim()
+      : labelFor(selectedOccupation, uiLocale);
+
+  const selectedCv = userCvs.find((cv) => String(cv.id) === selectedCvId);
+  const cvDisplay = selectedCv ? selectedCv.filename : copy.noneCv;
+
+  const estimatedMinutes = questionCount === 15 ? 30 : questionCount === 10 ? 20 : 10;
+
+  const quotaExhausted = quotaState === 'ready' && !!quota && quota.remainingSessions <= 0;
+
+  const quotaDisplay = (() => {
+    if (quotaState === 'loading') return copy.quotaLoading;
+    if (quotaState === 'unavailable' || !quota) return copy.quotaUnavailable;
+    return `${quota.remainingSessions}/${quota.dailyLimit}`;
+  })();
+
+  // ---- Navigation & validation ---------------------------------------------------
+  const validateStepOne = (): string | null => {
+    if (!industryId) return copy.industryRequired;
+    if (isOtherIndustry) {
+      if (!customIndustry.trim()) return copy.customIndustryRequired;
+      if (!customPosition.trim()) return copy.customPositionRequired;
+      return null;
     }
-    const found = userCvs.find((c) => String(c.id) === selectedCvId);
-    return found ? found.filename : (interviewConfig.cvFileName || 'Default Profile');
+    if (!positionId) return copy.positionRequired;
+    if (positionId === CUSTOM_POSITION_ID && !customPosition.trim()) {
+      return copy.customPositionRequired;
+    }
+    return null;
   };
+
+  const handleNext = () => {
+    const validationMessage = step === 1 ? validateStepOne() : null;
+    if (validationMessage) {
+      setError(validationMessage);
+      return;
+    }
+    setError(null);
+    setStep((current) => Math.min(TOTAL_STEPS, current + 1));
+  };
+
+  const handleBack = () => {
+    setError(null);
+    if (step === 1) {
+      navigate('/career/interview');
+      return;
+    }
+    setStep((current) => Math.max(1, current - 1));
+  };
+
+  const goToStep = (target: number) => {
+    if (target >= step) return;
+    setError(null);
+    setStep(target);
+  };
+
+  const submittingRef = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleStart = () => {
-    if (quota && quota.remainingSessions <= 0) {
-      addToast(
-        uiLanguage === 'ja'
-          ? '本日の面接回数の上限に達しました。明日また挑戦してください。'
-          : "You have reached today's interview limit. Please continue tomorrow.",
-        'warning'
-      );
+    if (submittingRef.current) return;
+    const validationMessage = validateStepOne();
+    if (validationMessage) {
+      setError(validationMessage);
+      setStep(1);
       return;
     }
-    if (!companyName.trim()) {
-      addToast('Please enter a company name.', 'warning');
-      return;
-    }
-    if (!jobPosition.trim()) {
-      addToast('Please enter a job position.', 'warning');
+    if (quotaExhausted) {
+      addToast(copy.toasts.quotaReached, 'warning');
       return;
     }
 
-    const resolvedLang: InterviewLanguage =
-      language === 'english' || language === 'en' ? 'english' : 'japanese';
-    const chosenCv = userCvs.find((c) => String(c.id) === selectedCvId);
-    const cvName = chosenCv ? chosenCv.filename : (user?.cvFileName || interviewConfig.cvFileName || 'Default_Candidate_Profile.pdf');
+    submittingRef.current = true;
+    setSubmitting(true);
+
     const cvDocumentId =
-      selectedCvId !== 'default' && Number.isFinite(Number(selectedCvId))
+      selectedCvId !== 'none' && Number.isFinite(Number(selectedCvId))
         ? Number(selectedCvId)
         : undefined;
-    const analysis = companyAnalyses.find((a) => a.id === selectedAnalysisId);
+    const cvFileName = selectedCv?.filename;
 
     setInterviewConfig((prev) => ({
       ...prev,
-      companyName: analysis?.companyName || companyName,
-      jobPosition,
-      industry,
-      jobDescription,
-      type: selectedAnalysisId ? 'company-specific' : interviewType,
+      companyName: companyName.trim(),
+      companyNameJa: companyName.trim(),
+      jobPosition: resolvedPosition,
+      jobPositionJa: resolvedPosition,
+      industry: resolvedIndustry,
+      jobDescription: instructions.trim().slice(0, MAX_INSTRUCTIONS),
+      type: interviewType,
       difficulty,
-      mode,
+      mode: controlMode,
       answerMode,
-      language: resolvedLang,
+      language,
       questionCount,
       aiProfile: 'SMART',
-      cvFileName: cvName,
+      cvFileName,
       cvDocumentId,
-      companyAnalysisId: selectedAnalysisId || undefined,
+      // Company analysis is no longer part of the setup flow; existing records stay intact.
+      companyAnalysisId: undefined,
       jobId: prev.jobId,
     }));
 
-    addToast(
-      uiLocale === 'ja' ? 'AI面接ルームを初期化中...' : 'Initializing AI Interview Room...',
-      'info'
-    );
-
+    addToast(copy.toasts.sessionStarting, 'info');
     navigate('/career/interview/room');
   };
 
-  return (
-    <div className="max-w-5xl mx-auto w-full space-y-6 select-none py-2">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 font-display tracking-tight">
-            {uiLanguage === 'ja' ? '面接シミュレーター設定' : 'AI Interview Setup'}
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {uiLanguage === 'ja'
-              ? '志望先企業と職種、難易度や面接形式をカスタマイズして、本番さながらのAI模擬面接を開始します。'
-              : 'Customize company details, difficulty, mode, and questions for realistic Japanese interview practice.'}
-          </p>
-        </div>
+  const headerTitle = copy.title;
 
-        <NeonButton
-          size="lg"
-          onClick={handleStart}
-          icon={<ArrowRight className="w-4 h-4" />}
-        >
-          {uiLanguage === 'ja' ? '面接を開始する' : 'START INTERVIEW'}
-        </NeonButton>
+  return (
+    <div
+      data-testid="interview-wizard"
+      className="max-w-3xl mx-auto w-full py-2 select-none space-y-4"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 font-display tracking-tight">
+            {headerTitle}
+          </h1>
+          <p className="text-xs md:text-sm text-slate-500 mt-1">{copy.subtitle}</p>
+        </div>
+        <div className="text-[11px] font-semibold text-slate-400 font-mono">
+          {copy.stepWord} {step} / {TOTAL_STEPS}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Form options */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Phase 6: Company Information Card */}
-          <GlassCard className="p-6 md:p-7 space-y-4">
-            <div className="flex items-center gap-2.5 pb-2 border-b border-blue-50">
-              <Building2 className="w-5 h-5 text-blue-500" />
-              <h2 className="text-base font-bold text-slate-800">
-                {uiLanguage === 'ja' ? '1. 企業情報・志望ポジション' : '1. Company & Role Target'}
-              </h2>
-            </div>
+      {/* Step progress — earlier steps stay reachable, future steps are locked. */}
+      <ol aria-label={copy.progressLabel} className="grid grid-cols-5 gap-1.5">
+        {copy.stepShort.map((shortTitle, index) => {
+          const target = index + 1;
+          const isCurrent = target === step;
+          const isDone = target < step;
+          return (
+            <li key={shortTitle}>
+              <button
+                type="button"
+                onClick={() => goToStep(target)}
+                disabled={!isDone}
+                aria-current={isCurrent ? 'step' : undefined}
+                data-testid={`wizard-step-tab-${target}`}
+                className={`w-full rounded-xl border px-1.5 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+                  isCurrent
+                    ? 'border-[#008CFF] bg-blue-50/70 text-[#0059A8]'
+                    : isDone
+                      ? 'border-blue-100 bg-white text-slate-600 hover:border-blue-300'
+                      : 'border-[#E9F1F9] bg-white/70 text-slate-400'
+                }`}
+              >
+                <span className="flex items-center justify-center gap-1">
+                  <span
+                    className={`inline-flex w-4 h-4 items-center justify-center rounded-full text-[9px] font-bold ${
+                      isCurrent
+                        ? 'bg-[#008CFF] text-white'
+                        : isDone
+                          ? 'bg-blue-100 text-[#0059A8]'
+                          : 'bg-slate-100 text-slate-400'
+                    }`}
+                  >
+                    {isDone ? <Check className="w-2.5 h-2.5" aria-hidden /> : target}
+                  </span>
+                  <span className="text-[10px] font-semibold truncate">{shortTitle}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
 
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-slate-600">
-                {uiLanguage === 'ja' ? '企業分析（任意）' : 'Company analysis (optional)'}
-              </span>
+      <section
+        aria-labelledby="wizard-step-heading"
+        className="rounded-2xl bg-white border border-[#E2EEF8] shadow-sm p-5 md:p-6"
+      >
+        <h2
+          id="wizard-step-heading"
+          className="text-sm font-bold text-slate-800 pb-3 mb-4 border-b border-blue-50"
+        >
+          {step}. {copy.stepTitles[step - 1]}
+        </h2>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"
+          >
+            {error}
+          </div>
+        )}
+
+        {/* ------------------------------ STEP 1 ------------------------------ */}
+        {step === 1 && (
+          <div className="space-y-4" data-testid="wizard-step-1">
+            <div>
+              <FieldLabel htmlFor="industry-select">{copy.industryLabel}</FieldLabel>
               <select
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
-                value={selectedAnalysisId}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setSelectedAnalysisId(id);
-                  const found = companyAnalyses.find((a) => a.id === id);
-                  if (found?.companyName) setCompanyName(found.companyName);
-                  if (id) setInterviewType('company-specific');
+                id="industry-select"
+                data-testid="industry-select"
+                className={selectClass}
+                value={industryId}
+                aria-invalid={!!error && !industryId}
+                onChange={(event) => {
+                  setIndustryId(event.target.value);
+                  setPositionId('');
+                  setCustomPosition('');
+                  setError(null);
                 }}
               >
-                <option value="">
-                  {uiLanguage === 'ja' ? 'なし（通常面接）' : 'None (standard interview)'}
-                </option>
-                {companyAnalyses.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {(a.companyName || a.id) + (a.status ? ` · ${a.status}` : '')}
+                <option value="">{copy.industryPlaceholder}</option>
+                {INTERVIEW_INDUSTRIES.map((industry) => (
+                  <option key={industry.id} value={industry.id}>
+                    {labelFor(industry, uiLocale)}
                   </option>
                 ))}
               </select>
-              <Link to="/career/company-analysis" className="text-xs font-semibold text-indigo-600 hover:underline">
-                {uiLanguage === 'ja' ? '企業分析を作成する' : 'Create company analysis'}
-              </Link>
-            </label>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FuturisticInput
-                label={uiLanguage === 'ja' ? '会社名 / 企業名' : 'Company Name'}
-                placeholder="e.g. LINEヤフー株式会社, Mercari, Sony"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                icon={<Building2 className="w-4 h-4" />}
-              />
-
-              <FuturisticInput
-                label={uiLanguage === 'ja' ? '希望職種 / ポジション' : 'Job Position'}
-                placeholder="e.g. Backend Engineer, Frontend Dev"
-                value={jobPosition}
-                onChange={(e) => setJobPosition(e.target.value)}
-                icon={<Briefcase className="w-4 h-4" />}
-              />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {isOtherIndustry && (
               <FuturisticInput
-                label={uiLanguage === 'ja' ? '業界 / カテゴリ' : 'Industry'}
-                placeholder="e.g. IT / Web, FinTech, E-Commerce"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
+                label={copy.customIndustryLabel}
+                placeholder={copy.customIndustryPlaceholder}
+                value={customIndustry}
+                data-testid="custom-industry-input"
                 icon={<Layers className="w-4 h-4" />}
+                onChange={(event) => {
+                  setCustomIndustry(event.target.value);
+                  setError(null);
+                }}
               />
+            )}
 
+            {!isOtherIndustry ? (
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5">
-                  {uiLocale === 'ja' ? '面接言語' : 'Interview Language'}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { id: 'japanese' as InterviewLanguage, label: '日本語', en: 'Japanese' },
-                    { id: 'english' as InterviewLanguage, label: 'English', en: '英語' },
-                  ].map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setLanguage(option.id)}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-bold transition-all ${language === option.id
-                          ? 'bg-blue-500/10 border-blue-500 text-blue-700'
-                          : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                        }`}
-                    >
-                      <Globe2 className="w-3.5 h-3.5" />
-                      <span>{option.label}</span>
-                    </button>
+                <FieldLabel htmlFor="position-select">{copy.positionLabel}</FieldLabel>
+                <select
+                  id="position-select"
+                  data-testid="position-select"
+                  className={selectClass}
+                  value={positionId}
+                  disabled={!industryId}
+                  aria-invalid={!!error && !positionId}
+                  onChange={(event) => {
+                    setPositionId(event.target.value);
+                    setCustomPosition('');
+                    setError(null);
+                  }}
+                >
+                  <option value="">
+                    {industryId ? copy.positionPlaceholder : copy.positionPlaceholderNoIndustry}
+                  </option>
+                  {occupations.map((occupation) => (
+                    <option key={occupation.en} value={occupation.en}>
+                      {labelFor(occupation, uiLocale)}
+                    </option>
                   ))}
-                  <p className="col-span-2 text-[10px] text-slate-400">
-                    {uiLocale === 'ja'
-                      ? '面接は日本語と英語のみ対応しています。'
-                      : 'Interview Practice supports Japanese and English only.'}
-                  </p>
-                </div>
+                  {industryId && (
+                    <option value={CUSTOM_POSITION_ID}>{copy.customPositionOption}</option>
+                  )}
+                </select>
               </div>
-            </div>
+            ) : (
+              <div>
+                <FieldLabel htmlFor="custom-position-input">{copy.customPositionLabel}</FieldLabel>
+                <FuturisticInput
+                  id="custom-position-input"
+                  placeholder={copy.customPositionPlaceholder}
+                  value={customPosition}
+                  data-testid="custom-position-input"
+                  icon={<Briefcase className="w-4 h-4" />}
+                  onChange={(event) => {
+                    setCustomPosition(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+            )}
+
+            {!isOtherIndustry && positionId === CUSTOM_POSITION_ID && (
+              <div>
+                <FieldLabel htmlFor="custom-position-select-input">
+                  {copy.customPositionLabel}
+                </FieldLabel>
+                <FuturisticInput
+                  id="custom-position-select-input"
+                  placeholder={copy.customPositionPlaceholder}
+                  value={customPosition}
+                  data-testid="custom-position-input"
+                  icon={<Briefcase className="w-4 h-4" />}
+                  onChange={(event) => {
+                    setCustomPosition(event.target.value);
+                    setError(null);
+                  }}
+                />
+              </div>
+            )}
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-1.5">
-                {uiLanguage === 'ja' ? '募集要項 / 主な業務内容' : 'Job Description / Tech Stack'}
-              </label>
+              <FieldLabel htmlFor="company-name-input">{copy.companyLabel}</FieldLabel>
+              <FuturisticInput
+                id="company-name-input"
+                placeholder={copy.companyPlaceholder}
+                value={companyName}
+                data-testid="company-name-input"
+                icon={<Building2 className="w-4 h-4" />}
+                onChange={(event) => setCompanyName(event.target.value)}
+              />
+              <p className="mt-1.5 text-[11px] text-slate-400">{copy.companyHelp}</p>
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------ STEP 2 ------------------------------ */}
+        {step === 2 && (
+          <div className="space-y-5" data-testid="wizard-step-2">
+            <div>
+              <FieldLabel htmlFor="instructions-input">{copy.instructionsLabel}</FieldLabel>
+              <p className="text-xs text-slate-500 mb-2">{copy.instructionsHelp}</p>
               <textarea
-                rows={2}
-                value={jobDescription}
-                onChange={(e) => setJobDescription(e.target.value)}
-                placeholder="e.g. Java 17, Spring Boot, PostgreSQL, AWS, High-concurrency transaction design"
-                className="w-full rounded-xl bg-white/95 border border-[#E2EEF8] p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 outline-none transition-all"
+                id="instructions-input"
+                data-testid="instructions-input"
+                rows={4}
+                maxLength={MAX_INSTRUCTIONS}
+                value={instructions}
+                onChange={(event) => setInstructions(event.target.value)}
+                placeholder={copy.instructionsPlaceholder}
+                className="w-full rounded-xl bg-white border border-[#E2EEF8] p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/20 resize-y"
               />
-            </div>
-          </GlassCard>
-
-          {/* Phase 7: Interview Configuration Card */}
-          <GlassCard className="p-6 md:p-7 space-y-5">
-            <div className="flex items-center gap-2.5 pb-2 border-b border-blue-50">
-              <Cpu className="w-5 h-5 text-cyan-500" />
-              <h2 className="text-base font-bold text-slate-800">
-                {uiLanguage === 'ja' ? '2. 面接形式・難易度・モード' : '2. Format, Difficulty & Mode'}
-              </h2>
-            </div>
-
-            {/* Interview Type Selector */}
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
-                {uiLanguage === 'ja' ? '面接タイプ' : 'Interview Type'}
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {[
-                  { id: 'general', title: '一般面接', en: 'General' },
-                  { id: 'technical', title: '技術面接', en: 'Technical' },
-                  { id: 'company-specific', title: '企業特化', en: 'Company-specific' },
-                  { id: 'hr', title: '人事面接', en: 'HR / Culture' },
-                  { id: 'behavioral', title: '行動面接', en: 'Behavioral' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setInterviewType(t.id as InterviewType)}
-                    className={`p-3 rounded-2xl text-left border transition-all ${
-                      interviewType === t.id
-                        ? 'bg-blue-500/10 border-blue-500 text-blue-700 shadow-sm'
-                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:border-blue-200'
-                    }`}
-                  >
-                    <div className="text-xs font-bold">{t.title}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{t.en}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Difficulty & Mode */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Difficulty */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
-                  {uiLanguage === 'ja' ? '難易度' : 'Difficulty Level'}
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'FRIENDLY', label: 'Friendly', ja: 'やさしい', en: 'Hints & support' },
-                    { id: 'PROFESSIONAL', label: 'Pro', ja: '実践的', en: 'Realistic' },
-                    { id: 'BOSS_BATTLE', label: 'Boss', ja: '上級', en: 'Challenging' },
-                  ].map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setDifficulty(d.id as InterviewDifficulty)}
-                      className={`py-2 px-2 rounded-xl text-center border transition-all ${
-                        difficulty === d.id
-                          ? 'bg-blue-500/10 border-blue-500 text-blue-700 font-bold shadow-2xs'
-                          : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="text-xs">{uiLanguage === 'ja' ? d.ja : d.label}</div>
-                      <div className="text-[9px] text-slate-400">{uiLanguage === 'ja' ? d.label : d.en}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mode */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
-                  {uiLanguage === 'ja' ? '面接モード' : 'Interview Mode'}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMode('manual')}
-                    className={`p-2.5 rounded-xl text-left border transition-all ${
-                      mode === 'manual'
-                        ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
-                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="text-xs font-bold">Manual Mode</div>
-                    <div className="text-[10px] text-slate-400">マニュアル録音</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setMode('auto')}
-                    className={`p-2.5 rounded-xl text-left border transition-all ${
-                      mode === 'auto'
-                        ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
-                        : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="text-xs font-bold">Auto Mode</div>
-                    <div className="text-[10px] text-slate-400">音声自動検知</div>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Answer method: text or voice (voice falls back to text) */}
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono mb-2">
-                {uiLanguage === 'ja' ? '回答方法' : 'Answer Method'}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAnswerMode('text')}
-                  className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'text'
-                      ? 'bg-blue-500/10 border-blue-500 text-blue-800 shadow-2xs'
-                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <div className="text-xs font-bold">Text</div>
-                  <div className="text-[10px] text-slate-400">
-                    {uiLanguage === 'ja' ? 'キーボードで回答' : 'Type your answer'}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAnswerMode('voice')}
-                  className={`p-2.5 rounded-xl text-left border transition-all ${answerMode === 'voice'
-                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-800 shadow-2xs'
-                      : 'bg-white border-[#E2EEF8] text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <div className="text-xs font-bold">Voice</div>
-                  <div className="text-[10px] text-slate-400">
-                    {uiLanguage === 'ja' ? 'マイクで回答（失敗時はテキスト）' : 'Microphone (text fallback)'}
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* Question count selector with explicit duration breakdown */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
-                  {uiLanguage === 'ja' ? '質問数 & 想定所要時間' : 'Question Count & Duration Breakdown'}
-                </label>
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-blue-600">
-                  <Clock className="w-3.5 h-3.5" />
-                  {uiLanguage === 'ja' ? `目安: ${getEstimatedDuration(questionCount)}` : `Est: ${getEstimatedDuration(questionCount)}`}
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] text-slate-400">{copy.instructionsNote}</p>
+                <span className="text-[10px] font-mono text-slate-400">
+                  {instructions.length}/{MAX_INSTRUCTIONS}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { cnt: 5, time: '~10m', labelJa: 'スピード演習', labelEn: 'Quick Drill' },
-                  { cnt: 10, time: '~20m', labelJa: '標準模擬面接', labelEn: 'Standard Round' },
-                  { cnt: 15, time: '~30m', labelJa: '徹底本番演習', labelEn: 'In-Depth Full' },
-                ].map((item) => (
-                  <button
-                    key={item.cnt}
-                    type="button"
-                    onClick={() => setQuestionCount(item.cnt)}
-                    className={`py-3 px-3 rounded-2xl text-left border transition-all ${
-                      questionCount === item.cnt
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25'
-                        : 'bg-white border-[#E2EEF8] text-slate-700 hover:bg-blue-50/50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">{item.cnt} Questions</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${questionCount === item.cnt ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'}`}>
-                        {item.time}
-                      </span>
-                    </div>
-                    <div className={`text-[10px] mt-1 ${questionCount === item.cnt ? 'text-blue-100' : 'text-slate-400'}`}>
-                      {uiLanguage === 'ja' ? item.labelJa : item.labelEn}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* CV Selection Card */}
-          <GlassCard className="p-6 md:p-7 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-blue-50">
-              <div className="flex items-center gap-2.5">
-                <FileText className="w-5 h-5 text-indigo-500" />
-                <h2 className="text-base font-bold text-slate-800">
-                  {uiLanguage === 'ja' ? '3. 連携CV / 職務経歴書' : '3. Linked Candidate CV Profile'}
-                </h2>
-              </div>
-              <Link
-                to="/career/cv"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>{uiLanguage === 'ja' ? '履歴書を管理' : 'Manage CVs'}</span>
-              </Link>
             </div>
 
-            <div className="space-y-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
-                {uiLanguage === 'ja' ? '面接に連携する履歴書を選択' : 'Select CV for Question Personalization'}
-              </label>
+            <div>
+              <div className="flex items-center justify-between">
+                <FieldLabel>{copy.cvLabel}</FieldLabel>
+                <Link
+                  to="/career/cv"
+                  className="text-xs font-semibold text-[#006FCC] hover:underline flex items-center gap-1"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {copy.cvManage}
+                </Link>
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Default candidate profile option */}
-                <div
-                  onClick={() => setSelectedCvId('default')}
-                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                    selectedCvId === 'default'
-                      ? 'border-indigo-500 bg-indigo-50/40 shadow-xs'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label={copy.cvLabel}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedCvId === 'none'}
+                  data-testid="cv-none-option"
+                  onClick={() => setSelectedCvId('none')}
+                  className={`rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+                    selectedCvId === 'none'
+                      ? 'border-[#008CFF] bg-blue-50/60'
+                      : 'border-[#E2EEF8] bg-white hover:border-blue-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-indigo-600" />
-                      <span className="text-xs font-bold text-slate-800">
-                        {user?.cvFileName ? user.cvFileName : 'Standard Candidate CV'}
-                      </span>
-                    </div>
-                    {selectedCvId === 'default' && (
-                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <FileText className="w-4 h-4 text-slate-400" />
+                      {copy.cvNoneTitle}
+                    </span>
+                    {selectedCvId === 'none' && (
+                      <CheckCircle2 className="w-4 h-4 text-[#008CFF] shrink-0" aria-hidden />
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Java 17, Spring Boot, Microservices, JLPT N2 profile
-                  </p>
-                </div>
+                  <p className="mt-1 text-[11px] text-slate-500">{copy.cvNoneDesc}</p>
+                </button>
 
-                {/* Uploaded CV documents */}
-                {userCvs.map((cvDoc) => (
-                  <div
-                    key={cvDoc.id}
-                    onClick={() => setSelectedCvId(String(cvDoc.id))}
-                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                      selectedCvId === String(cvDoc.id)
-                        ? 'border-indigo-500 bg-indigo-50/40 shadow-xs'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                {userCvs.map((cv) => (
+                  <button
+                    key={cv.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedCvId === String(cv.id)}
+                    data-testid={`cv-option-${cv.id}`}
+                    onClick={() => setSelectedCvId(String(cv.id))}
+                    className={`rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+                      selectedCvId === String(cv.id)
+                        ? 'border-[#008CFF] bg-blue-50/60'
+                        : 'border-[#E2EEF8] bg-white hover:border-blue-200'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 truncate">
-                        <FileText className="w-4 h-4 text-indigo-600 shrink-0" />
-                        <span className="text-xs font-bold text-slate-800 truncate">
-                          {cvDoc.filename}
-                        </span>
-                      </div>
-                      {selectedCvId === String(cvDoc.id) && (
-                        <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-xs font-bold text-slate-800 min-w-0">
+                        <FileText className="w-4 h-4 text-[#006FCC] shrink-0" />
+                        <span className="truncate">{cv.filename}</span>
+                      </span>
+                      {selectedCvId === String(cv.id) && (
+                        <CheckCircle2 className="w-4 h-4 text-[#008CFF] shrink-0" aria-hidden />
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1">
-                      {cvDoc.sizeBytes ? `${(cvDoc.sizeBytes / 1024 / 1024).toFixed(2)} MB • ` : ''}
-                      {cvDoc.status || 'Verified'}
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      {cv.sizeBytes ? `${(cv.sizeBytes / 1024 / 1024).toFixed(2)} MB · ` : ''}
+                      {cv.status || 'PDF'}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
 
               {loadingCvs && (
-                <div className="text-xs text-slate-400 flex items-center gap-2">
-                  <div className="w-3 h-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                  <span>Loading candidate CV records...</span>
-                </div>
+                <p className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
+                  <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+                  {copy.cvLoading}
+                </p>
+              )}
+              {!loadingCvs && cvError && (
+                <p className="mt-2 text-[11px] text-slate-400">{copy.cvUnavailable}</p>
               )}
             </div>
-          </GlassCard>
-        </div>
-
-        {/* Right Col: Summary Card & Session Readiness */}
-        <div className="space-y-6">
-          <GlassCard className="p-6 space-y-5">
-            <h3 className="font-display font-bold text-base text-slate-900 border-b border-blue-50 pb-3 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-500" />
-              {uiLanguage === 'ja' ? 'セッション構成サマリー' : 'Interview Summary'}
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Target Company:</span>
-                <span className="font-semibold text-slate-800 text-right truncate max-w-[150px]">
-                  {companyName}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Target Role:</span>
-                <span className="font-semibold text-slate-800 text-right truncate max-w-[150px]">
-                  {jobPosition}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Interview Type:</span>
-                <span className="font-semibold text-blue-600 uppercase tracking-wide">
-                  {interviewType}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Difficulty:</span>
-                <span className="font-semibold text-slate-800 capitalize">
-                  {difficulty}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Questions & Time:</span>
-                <span className="font-bold text-slate-900">
-                  {questionCount} Qs ({getEstimatedDuration(questionCount)})
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Control Mode:</span>
-                <span className="font-semibold text-cyan-600 uppercase">
-                  {mode}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-400">Active CV:</span>
-                <span className="font-semibold text-emerald-600 flex items-center gap-1 truncate max-w-[150px]" title={getSelectedCvLabel()}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{getSelectedCvLabel()}</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Difficulty owns AI depth; internal providers/models are never shown. */}
-            <div className="pt-3 pb-1 border-t border-slate-100 flex items-center justify-between">
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 font-mono">
-                  {uiLanguage === 'ja' ? 'AI面接の深さ' : 'AI Interview Depth'}
-                </label>
-                <div className="text-[10px] text-slate-400">
-                  {difficulty === 'BOSS_BATTLE'
-                    ? (uiLanguage === 'ja' ? '高難度の深掘り' : 'Advanced deep follow-ups')
-                    : difficulty === 'FRIENDLY'
-                      ? (uiLanguage === 'ja' ? 'ヒント付きのやさしい進行' : 'Supportive with hints')
-                      : (uiLanguage === 'ja' ? '実践的なバランス進行' : 'Balanced, realistic pace')}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {uiLanguage === 'ja' ? '本日の残り' : "Today's remaining"}
-                </div>
-                <div className={`text-sm font-black ${quota && quota.remainingSessions <= 0 ? 'text-red-500' : 'text-blue-600'}`}>
-                  {quota ? `${quota.remainingSessions} / ${quota.dailyLimit}` : '—'}
-                </div>
-              </div>
-            </div>
-
-            {/* Launch CTA */}
-            <NeonButton
-              size="lg"
-              onClick={handleStart}
-              className="w-full shadow-lg shadow-blue-500/30"
-              icon={<ArrowRight className="w-4 h-4" />}
-            >
-              {quota && quota.remainingSessions <= 0
-                ? (uiLanguage === 'ja' ? '本日の上限に達しました' : 'DAILY LIMIT REACHED')
-                : (uiLanguage === 'ja' ? '面接を開始する' : 'START INTERVIEW')}
-            </NeonButton>
-          </GlassCard>
-
-          {/* Tips card */}
-          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100/80 text-slate-600 text-xs space-y-2">
-            <div className="font-bold text-blue-800 flex items-center gap-1.5">
-              <span>💡</span>
-              <span>Japanese Interview Tip:</span>
-            </div>
-            <p className="leading-relaxed">
-              In Japanese interviews, clearly state your conclusion first (結論ファースト) followed by the STAR reason and concrete results.
-            </p>
           </div>
-        </div>
+        )}
+
+        {/* ------------------------------ STEP 3 ------------------------------ */}
+        {step === 3 && (
+          <div className="space-y-5" data-testid="wizard-step-3">
+            <div>
+              <FieldLabel>{copy.languageLabel}</FieldLabel>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { value: 'english' as InterviewLanguage, name: copy.english, testId: 'language-en' },
+                  { value: 'japanese' as InterviewLanguage, name: copy.japanese, testId: 'language-ja' },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setLanguage(option.value)}
+                    aria-pressed={language === option.value}
+                    data-testid={option.testId}
+                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+                      language === option.value
+                        ? 'border-[#008CFF] bg-blue-50/70 text-[#0059A8]'
+                        : 'border-[#E2EEF8] bg-white text-slate-600 hover:border-blue-200'
+                    }`}
+                  >
+                    <Globe2 className="w-4 h-4" aria-hidden />
+                    {option.name}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-400">{copy.languageHelp}</p>
+            </div>
+
+            <div>
+              <FieldLabel>{copy.typeLabel}</FieldLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {copy.types.map((type, index) => (
+                  <OptionCard
+                    key={type.title}
+                    selected={interviewType === INTERVIEW_TYPES[index]}
+                    title={type.title}
+                    desc={type.desc}
+                    testId={`interview-type-${INTERVIEW_TYPES[index]}`}
+                    onClick={() => setInterviewType(INTERVIEW_TYPES[index])}
+                  />
+                ))}
+              </div>
+              {interviewType === 'company-specific' && (
+                <p className="mt-2 text-[11px] text-slate-400">{copy.companySpecificNote}</p>
+              )}
+            </div>
+
+            <div>
+              <FieldLabel>{copy.difficultyLabel}</FieldLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {copy.difficulties.map((item, index) => (
+                  <OptionCard
+                    key={item.title}
+                    selected={difficulty === DIFFICULTIES[index]}
+                    title={item.title}
+                    desc={item.desc}
+                    testId={`difficulty-${DIFFICULTIES[index]}`}
+                    tone={index === 0 ? 'emerald' : index === 2 ? 'amber' : 'blue'}
+                    onClick={() => setDifficulty(DIFFICULTIES[index])}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------ STEP 4 ------------------------------ */}
+        {step === 4 && (
+          <div className="space-y-5" data-testid="wizard-step-4">
+            <div>
+              <FieldLabel>{copy.methodLabel}</FieldLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <OptionCard
+                  selected={answerMode === 'text'}
+                  title={copy.textTitle}
+                  desc={copy.textDesc}
+                  testId="answer-mode-text"
+                  onClick={() => setAnswerMode('text')}
+                />
+                <OptionCard
+                  selected={answerMode === 'voice'}
+                  title={copy.voiceTitle}
+                  desc={copy.voiceDesc}
+                  testId="answer-mode-voice"
+                  onClick={() => setAnswerMode('voice')}
+                />
+              </div>
+            </div>
+
+            {answerMode === 'voice' && (
+              <div data-testid="voice-control-modes">
+                <FieldLabel>{copy.controlLabel}</FieldLabel>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <OptionCard
+                    selected={controlMode === 'auto'}
+                    title={copy.autoTitle}
+                    desc={copy.autoDesc}
+                    testId="voice-control-auto"
+                    onClick={() => setControlMode('auto')}
+                  />
+                  <OptionCard
+                    selected={controlMode === 'manual'}
+                    title={copy.manualTitle}
+                    desc={copy.manualDesc}
+                    testId="voice-control-manual"
+                    onClick={() => setControlMode('manual')}
+                  />
+                </div>
+                <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <Mic className="w-3.5 h-3.5" aria-hidden />
+                  {answerMode === 'voice' ? copy.voiceDesc : copy.textDesc}
+                </p>
+              </div>
+            )}
+
+            <div>
+              <FieldLabel>{copy.lengthLabel}</FieldLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {copy.lengths.map((length) => (
+                  <button
+                    key={length.count}
+                    type="button"
+                    onClick={() => setQuestionCount(length.count)}
+                    aria-pressed={questionCount === length.count}
+                    data-testid={`question-count-${length.count}`}
+                    className={`rounded-xl border px-3 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF] focus-visible:ring-offset-1 ${
+                      questionCount === length.count
+                        ? 'border-[#008CFF] bg-blue-50/60'
+                        : 'border-[#E2EEF8] bg-white hover:border-blue-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-slate-800">
+                        {length.count} {copy.questionWord}
+                      </span>
+                      {questionCount === length.count && (
+                        <CheckCircle2 className="w-4 h-4 text-[#008CFF]" aria-hidden />
+                      )}
+                    </div>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                      <Clock className="w-3 h-3" aria-hidden />
+                      {length.desc}
+                      <span className="text-slate-400">({copy.estimate})</span>
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------ STEP 5 ------------------------------ */}
+        {step === 5 && (
+          <div className="space-y-4" data-testid="wizard-step-5">
+            <dl className="divide-y divide-slate-100 text-xs">
+              {[
+                { label: copy.summaryIndustry, value: industryDisplay || copy.notProvided, testId: 'summary-industry' },
+                { label: copy.summaryPosition, value: positionDisplay || copy.notProvided, testId: 'summary-position' },
+                { label: copy.summaryCompany, value: companyName.trim() || copy.notProvided, testId: 'summary-company' },
+                { label: copy.summaryInstructions, value: instructions.trim() || copy.notProvided, testId: 'summary-instructions' },
+                { label: copy.summaryCv, value: cvDisplay, testId: 'summary-cv' },
+                {
+                  label: copy.summaryLanguage,
+                  value: language === 'english' ? copy.english : copy.japanese,
+                  testId: 'summary-language',
+                },
+                { label: copy.summaryType, value: copy.types[INTERVIEW_TYPES.indexOf(interviewType)].title, testId: 'summary-type' },
+                { label: copy.summaryDifficulty, value: copy.difficulties[DIFFICULTIES.indexOf(difficulty)].title, testId: 'summary-difficulty' },
+                {
+                  label: copy.summaryMethod,
+                  value: answerMode === 'voice' ? copy.voiceTitle : copy.textTitle,
+                  testId: 'summary-method',
+                },
+                ...(answerMode === 'voice'
+                  ? [
+                      {
+                        label: copy.summaryControl,
+                        value: controlMode === 'auto' ? copy.autoTitle : copy.manualTitle,
+                        testId: 'summary-control',
+                      },
+                    ]
+                  : []),
+                {
+                  label: copy.summaryQuestions,
+                  value: `${questionCount} ${copy.questionWord}`,
+                  testId: 'summary-questions',
+                },
+                {
+                  label: copy.summaryDuration,
+                  value: `${estimatedMinutes} ${copy.minutes} (${copy.estimate})`,
+                  testId: 'summary-duration',
+                },
+                { label: copy.summaryRemaining, value: quotaDisplay, testId: 'summary-quota' },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-start justify-between gap-4 py-2"
+                  data-testid={row.testId}
+                >
+                  <dt className="text-slate-500 shrink-0">{row.label}</dt>
+                  <dd
+                    className={`font-semibold text-right ${
+                      row.testId === 'summary-quota' && quotaExhausted
+                        ? 'text-amber-600'
+                        : 'text-slate-800'
+                    } ${row.testId === 'summary-instructions' ? 'whitespace-pre-wrap break-words' : ''}`}
+                  >
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {quotaExhausted && (
+              <p role="status" className="text-xs font-medium text-amber-700">
+                {copy.quotaExhausted}
+              </p>
+            )}
+            {quotaState === 'unavailable' && (
+              <p role="status" className="text-xs text-slate-500">
+                {copy.quotaUnavailable}
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Wizard navigation */}
+      <div className="flex items-center justify-between gap-3">
+        <NeonButton
+          variant="secondary"
+          size="md"
+          data-testid="wizard-back-btn"
+          onClick={handleBack}
+          icon={<ArrowLeft className="w-4 h-4" />}
+        >
+          {copy.back}
+        </NeonButton>
+
+        {step < TOTAL_STEPS ? (
+          <NeonButton
+            size="md"
+            data-testid="wizard-next-btn"
+            onClick={handleNext}
+            icon={<ArrowRight className="w-4 h-4" />}
+          >
+            {copy.next}
+          </NeonButton>
+        ) : (
+          <NeonButton
+            size="md"
+            data-testid="wizard-start-btn"
+            onClick={handleStart}
+            disabled={submitting || quotaExhausted}
+            isLoading={submitting}
+            className="px-6 shadow-md shadow-blue-500/25"
+            icon={<Sparkles className="w-4 h-4" />}
+          >
+            {quotaExhausted ? copy.startBlocked : copy.start}
+          </NeonButton>
+        )}
       </div>
     </div>
   );
 };
-

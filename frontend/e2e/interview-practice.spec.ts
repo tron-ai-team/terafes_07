@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Interview Practice browser journey (LV-03/LV-04 UI) against a live local stack.
+ * Interview Practice browser journey (LV-03/LV-04/LV-05 UI) against a live local stack.
  *
  * Requires: backend on 127.0.0.1:8080 with working provider credentials, and the
  * Vite dev server on 127.0.0.1:5174 (E2E_BASE_URL) so /api is proxied.
@@ -22,18 +22,43 @@ async function signUp(page: Page): Promise<string> {
   return email;
 }
 
+/** Walks the LV-05 five-step wizard up to Review & Start. */
+async function completeSetupWizard(page: Page): Promise<void> {
+  await page.goto('/career/interview/setup');
+  // A full navigation drops the in-memory access token; the refresh cookie must restore
+  // the session before the authenticated wizard renders.
+  await expect(page.getByTestId('interview-wizard')).toBeVisible({ timeout: 45_000 });
+
+  await page.getByTestId('industry-select').selectOption('it-software');
+  await page.getByTestId('position-select').selectOption('Backend Engineer');
+  await page.getByTestId('company-name-input').fill('TRON AI Labs');
+
+  await page.getByTestId('wizard-next-btn').click();
+  await expect(page.getByTestId('wizard-step-2')).toBeVisible();
+  await page
+    .getByTestId('instructions-input')
+    .fill('Ask me about Java, Spring Boot and teamwork, with follow-up questions.');
+
+  await page.getByTestId('wizard-next-btn').click();
+  await expect(page.getByTestId('wizard-step-3')).toBeVisible();
+  await page.getByTestId('interview-type-technical').click();
+  await page.getByTestId('difficulty-PROFESSIONAL').click();
+
+  await page.getByTestId('wizard-next-btn').click();
+  await expect(page.getByTestId('wizard-step-4')).toBeVisible();
+  await page.getByTestId('answer-mode-text').click();
+
+  await page.getByTestId('wizard-next-btn').click();
+  await expect(page.getByTestId('wizard-step-5')).toBeVisible();
+}
+
 test('interviewee completes a scored interview in the browser', async ({ page }) => {
   test.setTimeout(240_000);
   await signUp(page);
+  await completeSetupWizard(page);
 
-  await page.goto('/career/interview/setup');
-  // A full navigation drops the in-memory access token; the refresh cookie must restore
-  // the session before the authenticated setup form renders.
-  const company = page.getByPlaceholder(/LINE/);
-  await expect(company).toBeVisible({ timeout: 45_000 });
-  const startButton = page.getByRole('button', { name: /START INTERVIEW|面接を開始/ }).last();
-  await company.fill('TRON AI Labs');
-  await page.getByPlaceholder(/Backend Engineer/).fill('Backend Engineer');
+  const startButton = page.getByTestId('wizard-start-btn');
+  await expect(startButton).toBeEnabled({ timeout: 30_000 });
   await startButton.click();
 
   await page.waitForURL(/interview\/room/, { timeout: 90_000 });
@@ -101,13 +126,12 @@ test('interviewee completes a scored interview in the browser', async ({ page })
   expect(body.length).toBeGreaterThan(200);
 });
 
-test('interview setup and room stay inside 320–1440 px viewports', async ({ page }) => {
+test('interview setup wizard and room stay inside 320–1440 px viewports', async ({ page }) => {
   test.setTimeout(180_000);
   await signUp(page);
-  await page.goto('/career/interview/setup');
-  await expect(page.getByPlaceholder(/LINE/)).toBeVisible({ timeout: 45_000 });
-  const startButton = page.getByRole('button', { name: /START INTERVIEW|面接を開始/ }).last();
+  await completeSetupWizard(page);
 
+  const startButton = page.getByTestId('wizard-start-btn');
   const widths = [320, 390, 768, 1024, 1440];
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });

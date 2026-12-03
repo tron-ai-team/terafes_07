@@ -1,35 +1,31 @@
 import { SupportedLanguage, LanguageInfo, TranslationSchema } from './types';
 import { en } from './en';
 import { ja } from './ja';
-import { bn } from './bn';
-import { ne } from './ne';
-import { my } from './my';
 
 export * from './types';
 
 export const LANGUAGES: LanguageInfo[] = [
   { code: 'en', label: 'English', nativeName: 'English' },
   { code: 'ja', label: 'Japanese', nativeName: '日本語' },
-  { code: 'bn', label: 'Bengali', nativeName: 'বাংলা' },
-  { code: 'ne', label: 'Nepali', nativeName: 'नेपाली' },
-  { code: 'my', label: 'Burmese', nativeName: 'မြန်မာဘာသာ' },
 ];
 
 export const translations: Record<SupportedLanguage, TranslationSchema> = {
   en,
   ja,
-  bn,
-  ne,
-  my,
 };
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'ja';
 
 export const LANGUAGE_STORAGE_KEY = 'tron_selected_language';
 export const LEGACY_LANGUAGE_STORAGE_KEY = 'tron_lang';
+export const LEGACY_UI_LANGUAGE_STORAGE_KEY = 'tron_ui_language';
 
 export function isSupportedLanguage(lang: unknown): lang is SupportedLanguage {
-  return typeof lang === 'string' && LANGUAGES.some((l) => l.code === lang);
+  return lang === 'en' || lang === 'ja';
+}
+
+export function normalizeLanguagePreference(lang: unknown): SupportedLanguage {
+  return lang === 'ja' ? 'ja' : 'en';
 }
 
 export function detectBrowserLanguage(): SupportedLanguage {
@@ -38,17 +34,32 @@ export function detectBrowserLanguage(): SupportedLanguage {
   }
   const browserLang = navigator.language.toLowerCase();
   if (browserLang.startsWith('ja')) return 'ja';
-  if (browserLang.startsWith('bn')) return 'bn';
-  if (browserLang.startsWith('ne')) return 'ne';
-  if (browserLang.startsWith('my')) return 'my';
   return DEFAULT_LANGUAGE;
 }
 
 export function getInitialLanguage(): SupportedLanguage {
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
-    if (saved && isSupportedLanguage(saved)) {
-      return saved;
+    try {
+      const saved =
+        localStorage.getItem(LANGUAGE_STORAGE_KEY) ||
+        localStorage.getItem(LEGACY_UI_LANGUAGE_STORAGE_KEY) ||
+        localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
+      if (saved) {
+        if (isSupportedLanguage(saved)) {
+          return saved;
+        }
+        // Safely normalize previously saved unsupported interface language preferences to English
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+        if (localStorage.getItem(LEGACY_UI_LANGUAGE_STORAGE_KEY)) {
+          localStorage.setItem(LEGACY_UI_LANGUAGE_STORAGE_KEY, 'en');
+        }
+        if (localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY)) {
+          localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, 'en');
+        }
+        return 'en';
+      }
+    } catch {
+      // ignore storage errors
     }
     return detectBrowserLanguage();
   }

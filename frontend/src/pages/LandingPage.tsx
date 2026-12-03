@@ -72,15 +72,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ defaultSection }) => {
       {/* ── SUBTLE CONTRAST GRADIENTS (Preserves bright TRON AI aesthetic without dimming the robot or globe) ── */}
       {/* Left side gentle scrim: guarantees crystal-clear headline & body contrast */}
       <div
-        className="absolute inset-y-0 left-0 w-full lg:w-[48%] pointer-events-none z-[1]"
+        className="absolute inset-y-0 left-0 w-full lg:w-[44%] pointer-events-none z-[1]"
         style={{
           background:
-            "linear-gradient(to right, rgba(238, 250, 255, 0.72) 0%, rgba(238, 250, 255, 0.42) 50%, rgba(238, 250, 255, 0.08) 85%, transparent 100%)",
+            "linear-gradient(to right, rgba(238, 250, 255, 0.84) 0%, rgba(238, 250, 255, 0.58) 46%, rgba(238, 250, 255, 0.14) 82%, transparent 100%)",
         }}
       />
-      {/* Bottom subtle floor gradient: anchors the Quick Launch bar and bottom dock */}
+      {/* Bottom subtle floor gradient (mobile dock only) */}
       <div
-        className="absolute inset-x-0 bottom-0 h-28 pointer-events-none z-[1]"
+        className="lg:hidden absolute inset-x-0 bottom-0 h-28 pointer-events-none z-[1]"
         style={{
           background:
             "linear-gradient(to top, rgba(238, 250, 255, 0.65) 0%, rgba(238, 250, 255, 0.15) 60%, transparent 100%)",
@@ -88,20 +88,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ defaultSection }) => {
       />
 
       {/* ── FOREGROUND USER INTERFACE LAYER ── */}
-      <div className="landing-content relative z-10 flex flex-col min-h-screen min-h-[100dvh] justify-between">
+      <div className="landing-content relative z-10 flex flex-col min-h-screen min-h-[100dvh] justify-between lg:justify-start">
         {/* Floating Translucent Futuristic Navigation */}
         <LandingNavbar onSignIn={handleSignIn} onGetStarted={handleGetStarted} />
 
         {/* Main Single-Viewport Cinematic Experience */}
-        <main className="w-full flex-1 flex flex-col justify-between min-w-0">
+        <main className="w-full flex-1 flex flex-col justify-between lg:justify-start min-w-0">
           <HeroSection
             onStartForFree={handleGetStarted}
             onOpenDemos={() => navigate("/career/interview")}
           />
         </main>
 
-        {/* Secondary Bottom Dock Navigation */}
-        <LandingSecondaryNav onOpenDemos={() => navigate("/career/interview")} />
+        {/* Secondary Bottom Dock Navigation (preserved on mobile/tablet only) */}
+        <div className="lg:hidden">
+          <LandingSecondaryNav onOpenDemos={() => navigate("/career/interview")} />
+        </div>
       </div>
 
       {/* Interactive Platform Demo Modal */}

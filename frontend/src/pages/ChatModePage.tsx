@@ -1,23 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { TronLogo } from '../components/common/TronLogo';
-import { GlassCard } from '../components/common/GlassCard';
 import { MarkdownContent } from '../components/common/MarkdownContent';
 import { AiProfileSelector } from '../components/common/AiProfileSelector';
 import { normalizeToPool } from '../config/aiPools';
-import {
-  Send,
-  ArrowUp,
-  Loader2,
-  Copy,
-  Check,
-  Sparkles,
-  AlertCircle,
-  MessageCircle,
-  HelpCircle,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { ArrowUp, Loader2, Copy, Check, AlertCircle } from 'lucide-react';
 
 export const ChatModePage: React.FC = () => {
   const {
@@ -25,10 +12,7 @@ export const ChatModePage: React.FC = () => {
     isChatSending,
     chatNotice,
     sendChatMessage,
-    createNewChat,
     uiLanguage,
-    searchMode,
-    setSearchMode,
     addToast,
     backendStatus,
     chatSessions,
@@ -39,7 +23,9 @@ export const ChatModePage: React.FC = () => {
   } = useApp();
 
   const activeSession = chatSessions.find((s) => s.id === activeChatId) || chatSessions[0];
-  const isLocked = (activeSession?.messages && activeSession.messages.length > 0) || !!activeSession?.locked;
+  // The synthetic onboarding note is never real conversation history.
+  const visibleMessages = activeChatMessages.filter((m) => m.id !== 'msg-welcome-ai');
+  const isLocked = visibleMessages.length > 0 || !!activeSession?.locked;
   // Unlocked sessions follow the globally synced pool; locked sessions keep their own.
   const currentProfile = isLocked ? activeSession?.aiProfile || selectedAiPool : selectedAiPool;
 
@@ -48,32 +34,9 @@ export const ChatModePage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const starterPrompts = [
-    {
-      title: 'Python / Algorithm Coding',
-      subtitle: 'Complete Python solutions with docstrings and tests',
-      prompt: 'Write a Python script that checks if a string is a palindrome, with type annotations and doctests.',
-    },
-    {
-      title: 'FastAPI Backend Architecture',
-      subtitle: 'Modern REST API endpoints and data validation',
-      prompt: 'Show how to create a high-performance FastAPI service with health check and validation.',
-    },
-    {
-      title: 'Japanese Self-Introduction',
-      subtitle: '自己紹介の添削と面接改善アドバイス',
-      prompt: 'Please review my Japanese self-introduction for a software engineer role in Tokyo.',
-    },
-    {
-      title: 'STAR Method Framing',
-      subtitle: '技術課題（STAR）の論理的回答構築',
-      prompt: 'How should I explain a database race condition using the STAR methodology?',
-    },
-  ];
-
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [activeChatMessages.length, isChatSending]);
+  }, [visibleMessages.length, isChatSending]);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -124,14 +87,8 @@ export const ChatModePage: React.FC = () => {
     return 'Message TRON AI... (Enter to send, Shift+Enter for new line)';
   };
 
-  const cycleSearchMode = () => {
-    const nextMode = searchMode === 'off' ? 'auto' : searchMode === 'auto' ? 'on' : 'off';
-    setSearchMode(nextMode);
-    addToast(`Web Search mode: ${nextMode.toUpperCase()}`, 'info');
-  };
-
   return (
-    <div className="relative flex-1 flex flex-col justify-between max-w-4xl mx-auto w-full h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none">
+    <div className="relative flex-1 flex flex-col max-w-4xl mx-auto w-full min-w-0 h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none">
       {/* Backend connection banner if offline */}
       {backendStatus === 'offline' && (
         <div className="mb-2 p-2.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-800 text-xs flex items-center justify-between gap-2 shadow-xs shrink-0">
@@ -154,63 +111,48 @@ export const ChatModePage: React.FC = () => {
         </div>
       )}
 
-      {/* Chat Session Header */}
-      <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-white/70 border border-[#E2EEF8] backdrop-blur-md mb-2 shrink-0">
+      {/* Chat Session Header — hidden on the empty welcome screen */}
+      {visibleMessages.length > 0 && (
+      <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-white/70 border border-[#E2EEF8] backdrop-blur-md mb-2 shrink-0 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold text-slate-700 truncate max-w-[240px] md:max-w-md">
             {activeSession?.title || 'New Conversation'}
           </span>
         </div>
         {isLocked && (
-          <span className="text-[10px] text-slate-400 font-medium hidden sm:inline-flex items-center gap-1">
-            <span>Session locked</span>
+          <span className="text-[10px] text-slate-400 font-medium hidden sm:inline-flex items-center gap-1 shrink-0">
+            <span>{uiLanguage === 'ja' ? 'セッション固定' : 'Session locked'}</span>
           </span>
         )}
       </div>
+      )}
 
       {/* Main Chat Conversation Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
-        {activeChatMessages.length === 0 ? (
-          /* Empty State: Centered Hero with Prompt Starters */
-          <div className="h-full flex flex-col items-center justify-center text-center my-auto px-4 py-6">
-            <TronLogo size="xl" showGlow className="mb-3" />
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-4 chat-scroll-area">
+        {visibleMessages.length === 0 ? (
+          /* Empty state: original animated logo + concise welcome only */
+          <div className="h-full min-h-[18rem] flex flex-col items-center justify-center text-center px-4 py-6">
+            <TronLogo size="xl" showGlow className="mb-4" />
             <h1 className="font-display text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
               TRON AI <span className="text-[#008CFF]">Chat</span>
             </h1>
-            <p className="mt-1 text-xs md:text-sm text-slate-500 max-w-md leading-relaxed">
+            <p className="mt-2 text-sm md:text-base font-semibold text-slate-700">
               {uiLanguage === 'ja'
-                ? '日本語・英語・シンハラ語・ベンガル語・ネパール語・ミャンマー語での技術相談、コード生成、面接アドバイスに対応します。'
-                : 'Full-length code generation, Japanese career guidance, and multi-language AI intelligence.'}
+                ? '今日は何をお手伝いしましょうか？'
+                : 'How can I help you today?'}
             </p>
-
-            {/* Starter Suggestion Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl mt-8 text-left">
-              {starterPrompts.map((s, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setInput(s.prompt);
-                    textareaRef.current?.focus();
-                  }}
-                  className="p-3.5 rounded-2xl bg-white/80 border border-[#E2EEF8] hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm transition-all text-left group"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-slate-800 group-hover:text-blue-600 transition-colors">
-                      {s.title}
-                    </span>
-                    <Sparkles className="w-3.5 h-3.5 text-blue-400 group-hover:text-blue-600" />
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">{s.subtitle}</p>
-                </button>
-              ))}
-            </div>
+            <p className="mt-2 text-xs md:text-sm text-slate-500 max-w-md leading-relaxed">
+              {uiLanguage === 'ja'
+                ? '学習、プログラミング、キャリア相談、日常の質問をAIがサポートします。'
+                : 'Your AI assistant for learning, coding, career guidance and everyday questions.'}
+            </p>
           </div>
         ) : (
           /* Message List Thread */
-          activeChatMessages.map((msg) => (
+          visibleMessages.map((msg) => (
             <div
               key={msg.id}
-              className={`flex gap-3 max-w-3xl ${
+              className={`flex gap-3 max-w-3xl min-w-0 ${
                 msg.role === 'user' ? 'ml-auto justify-end' : 'mr-auto justify-start'
               }`}
             >
@@ -221,7 +163,7 @@ export const ChatModePage: React.FC = () => {
               )}
 
               <div
-                className={`group relative p-4 rounded-2xl text-xs leading-relaxed max-w-[90%] md:max-w-[85%] ${
+                className={`group relative p-4 rounded-2xl text-xs leading-relaxed min-w-0 max-w-[90%] md:max-w-[85%] overflow-hidden ${
                   msg.role === 'user'
                     ? 'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-sm shadow-blue-500/20'
                     : 'bg-white/95 border border-[#E2EEF8] text-slate-800 shadow-xs'
@@ -281,7 +223,9 @@ export const ChatModePage: React.FC = () => {
             <TronLogo size="sm" showGlow />
             <div className="p-3.5 rounded-2xl bg-white border border-[#E2EEF8] flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-              <span>TRON AI is generating response (up to 1,536 tokens)...</span>
+              <span>
+                {uiLanguage === 'ja' ? 'TRON AIが回答を生成しています…' : 'TRON AI is generating a response…'}
+              </span>
             </div>
           </div>
         )}
@@ -302,9 +246,7 @@ export const ChatModePage: React.FC = () => {
           onSubmit={handleSubmit}
           className="relative flex items-center rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#D6E6F7] shadow-lg shadow-blue-500/8 px-2 sm:px-4 py-1.5 sm:py-2 transition-all focus-within:border-[#008CFF] focus-within:ring-2 focus-within:ring-blue-500/20 gap-1 sm:gap-2"
         >
-          {/* File attachment hidden until real chat ingestion is wired end-to-end */}
-
-          {/* AI Model Selector (ChatGPT style) */}
+          {/* Quick / Balanced / Deep selector */}
           <AiProfileSelector
             selectedProfile={currentProfile}
             onChange={(p) => {
@@ -319,24 +261,6 @@ export const ChatModePage: React.FC = () => {
             compact
             className="shrink-0"
           />
-
-          {/* Search Mode Pill Control */}
-          <button
-            type="button"
-            onClick={cycleSearchMode}
-            className={`px-1.5 sm:px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 transition-all border shrink-0 ${
-              searchMode === 'on'
-                ? 'bg-blue-500 text-white border-blue-600 shadow-xs'
-                : searchMode === 'auto'
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                : 'bg-slate-100 text-slate-400 border-slate-200'
-            }`}
-            title={`Web Search Mode: ${searchMode.toUpperCase()} (Click to toggle Off / Auto / On)`}
-          >
-            <Search className="w-3 h-3" />
-            <span className="hidden sm:inline">Search:</span>
-            <span>{searchMode.toUpperCase()}</span>
-          </button>
 
           {/* Textarea Input */}
           <textarea
@@ -364,8 +288,10 @@ export const ChatModePage: React.FC = () => {
           </button>
         </form>
 
-        <p className="text-center text-[10px] text-slate-400 mt-2">
-          TRON AI Chat supports up to 1,536 coding tokens. Code fences and syntax highlighting are rendered automatically.
+        <p className="text-center text-[10px] sm:text-[11px] text-slate-400 mt-2 px-2 leading-relaxed">
+          {uiLanguage === 'ja'
+            ? 'TRON AIは大規模言語モデルを使用しており、リアルタイムのウェブ検索には対応していません。回答が不正確な場合や、情報が古い場合があります。'
+            : 'TRON AI uses large language models without live web search. Responses may be inaccurate or outdated.'}
         </p>
       </div>
     </div>

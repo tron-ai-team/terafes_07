@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserProfile } from '../types/user';
 import { InterviewConfig, InterviewAnalysisResult } from '../types/interview';
-import { ChatMessage, ChatSession, SearchMode } from '../types/chat';
+import { ChatMessage, ChatSession, ChatUsageState, SearchMode } from '../types/chat';
 import { AiProfile, AiProfileDefinition, AiMode, UltraCreditsInfo } from '../types/aiProfile';
 import {
   AI_MODE_STORAGE_KEY,
@@ -41,7 +41,13 @@ import {
   LANGUAGE_STORAGE_KEY,
   LEGACY_LANGUAGE_STORAGE_KEY,
 } from '../utils/languageResolver';
-import { getTranslation, TranslationSchema } from '../locales';
+import {
+  getTranslation,
+  TranslationSchema,
+  getInitialLanguage,
+  LEGACY_LANGUAGE_STORAGE_KEY as LOCALES_LEGACY_LANGUAGE_STORAGE_KEY,
+  normalizeLanguagePreference,
+} from '../locales';
 
 export type { SupportedLanguage, UILocale };
 
@@ -96,6 +102,9 @@ interface AppContextType {
   deleteChat: (sessionId: string) => void;
   /** Returns true when an assistant reply was stored; false on validation/send failure. */
   sendChatMessage: (content: string) => Promise<boolean>;
+  /** Server-authoritative daily Chat allowance for the signed-in user. */
+  chatUsage: ChatUsageState;
+  refreshChatUsage: () => Promise<void>;
 
   // Backend Connectivity Status
   backendStatus: 'checking' | 'connected' | 'offline';
@@ -123,16 +132,20 @@ interface AppContextType {
   loadAiProfiles: () => Promise<void>;
 }
 
+/**
+ * A new interview is never prefilled with a specific company or example role.
+ * The candidate chooses industry, position and optional details in the wizard (LV-05).
+ */
 const defaultInterviewConfig: InterviewConfig = {
-  companyName: 'LINEヤフー株式会社 (LY Corporation)',
-  companyNameJa: 'LINEヤフー株式会社',
-  jobPosition: 'Software Engineer (Backend)',
-  jobPositionJa: 'ソフトウェアエンジニア (バックエンド)',
-  jobDescription: 'Java / Go / 分散システム開発およびAPI設計',
-  industry: 'IT / Webサービス',
+  companyName: '',
+  companyNameJa: '',
+  jobPosition: '',
+  jobPositionJa: '',
+  jobDescription: '',
+  industry: '',
   language: 'japanese',
-  type: 'technical',
-  difficulty: 'intermediate',
+  type: 'general',
+  difficulty: 'PROFESSIONAL',
   mode: 'manual',
   questionCount: 5,
   aiProfile: 'SMART',
@@ -140,24 +153,17 @@ const defaultInterviewConfig: InterviewConfig = {
 
 const initialSampleChatSession: ChatSession = {
   id: 'session-default-1',
-  title: 'Welcome to TRON AI',
+  title: 'New Conversation',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   aiProfile: 'SMART',
-  // Welcome tip only — not locked so users can pick FAST/SMART/CLOUD before first real send.
+  // Empty by design: the Chat screen owns the welcome composition until a real
+  // message is sent, so this synthetic session never counts as conversation history.
   locked: false,
-  messages: [
-    {
-      id: 'msg-welcome-ai',
-      role: 'assistant',
-      content:
-        'Hello! I am TRON AI. Choose Quick, Balanced, or Deep, then send a message to start a real conversation. This welcome note is not a model reply.',
-      createdAt: new Date().toISOString(),
-    },
-  ],
+  messages: [],
 };
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -165,19 +171,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [selectedLanguage, setSelectedLanguageState] = useState<SupportedLanguage>(() => {
-    try {
-      const saved =
-        localStorage.getItem(LANGUAGE_STORAGE_KEY) ||
-        localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
-      if (saved && isSupportedLanguage(saved)) {
-        return saved;
-      }
-    } catch {
-      // ignore
-    }
-    return 'ja';
-  });
+  const [selectedLanguage, setSelectedLanguageState] = useState<SupportedLanguage>(() =>
+    getInitialLanguage()
+  );
 
   const languageResolution = resolveLanguage(selectedLanguage);
   const uiLocale = languageResolution.uiLocale;
@@ -190,7 +186,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [selectedLanguage]);
 
-  const [searchMode, setSearchMode] = useState<SearchMode>('auto');
+  // LLM-only chat: search grounding is off and the composer exposes no search control.
+  const [searchMode, setSearchMode] = useState<SearchMode>('off');
   const [interviewConfig, setInterviewConfig] = useState<InterviewConfig>(() => ({
     ...defaultInterviewConfig,
     language: resolveInterviewLanguage(selectedLanguage),
@@ -203,6 +200,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeChatId, setActiveChatId] = useState<string | null>('session-default-1');
   const [isChatSending, setIsChatSending] = useState(false);
   const [chatNotice, setChatNotice] = useState<string | null>(null);
+  const [chatUsage, setChatUsage] = useState<ChatUsageState>({
+    status: 'loading',
+    unlimited: false,
+    remaining: null,
+    limit: null,
+  });
 
   // Backend Health Status
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
@@ -329,6 +332,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem(ULTRA_CREDITS_STORAGE_KEY, JSON.stringify(DEFAULT_ULTRA_CREDITS));
     } catch {}
   }, []);
+
+  /**
+   * Reads the daily Chat allowance from the backend — the only authoritative source.
+   * Never fabricates a balance: an unreachable or unrecognised payload is 'unavailable'.
+   */
+  const refreshChatUsage = useCallback(async () => {
+    if (!accessToken) {
+      setChatUsage({ status: 'unavailable', unlimited: false, remaining: null, limit: null });
+      return;
+    }
+    setChatUsage((prev) => ({ ...prev, status: 'loading' }));
+    try {
+      const usage = await authApi.getChatUsage();
+      const rawLimit = usage?.dailyLimit ?? usage?.limit;
+      const limit =
+        typeof rawLimit === 'number' && Number.isFinite(rawLimit) && rawLimit > 0
+          ? Math.floor(rawLimit)
+          : null;
+
+      if (usage?.unlimited === true) {
+        setChatUsage({ status: 'ready', unlimited: true, remaining: null, limit: null });
+        return;
+      }
+
+      if (limit !== null) {
+        const rawRemaining =
+          typeof usage?.remaining === 'number' && Number.isFinite(usage.remaining)
+            ? Math.floor(usage.remaining)
+            : limit;
+        // Clamp so a stale/odd payload can never show a negative balance.
+        const remaining = Math.max(0, Math.min(limit, rawRemaining));
+        setChatUsage({
+          status: 'ready',
+          unlimited: false,
+          remaining,
+          limit,
+        });
+        return;
+      }
+
+      setChatUsage({ status: 'unavailable', unlimited: false, remaining: null, limit: null });
+    } catch {
+      setChatUsage({ status: 'unavailable', unlimited: false, remaining: null, limit: null });
+    }
+  }, [accessToken]);
+
+  // Refresh on reload, sign-in, sign-out and account switching.
+  useEffect(() => {
+    void refreshChatUsage();
+  }, [refreshChatUsage]);
 
   const loadAiProfiles = useCallback(async () => {
     try {
@@ -465,20 +518,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setSelectedLanguage = useCallback(
     (lang: SupportedLanguage) => {
-      setSelectedLanguageState(lang);
+      const normalized = normalizeLanguagePreference(lang);
+      setSelectedLanguageState(normalized);
       try {
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-        localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, lang);
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+        localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, normalized);
+        localStorage.setItem(LOCALES_LEGACY_LANGUAGE_STORAGE_KEY, normalized);
       } catch {}
 
       // Keep default interview config in sync with global selection
       setInterviewConfig((prev) => ({
         ...prev,
-        language: resolveInterviewLanguage(lang),
+        language: resolveInterviewLanguage(normalized),
       }));
 
       if (user && accessToken) {
-        void authApi.updateSettings({ preferredLanguage: lang }).catch(() => {});
+        void authApi.updateSettings({ preferredLanguage: normalized }).catch(() => {});
       }
     },
     [user, accessToken]
@@ -560,8 +615,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loadUserData = useCallback(async () => {
     try {
       const settings = await authApi.getSettings();
-      if (settings.preferredLanguage && isSupportedLanguage(settings.preferredLanguage)) {
-        setSelectedLanguageState(settings.preferredLanguage);
+      if (settings.preferredLanguage) {
+        const normalized = isSupportedLanguage(settings.preferredLanguage)
+          ? settings.preferredLanguage
+          : 'en';
+        setSelectedLanguageState(normalized);
+        try {
+          localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+          localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, normalized);
+          localStorage.setItem(LOCALES_LEGACY_LANGUAGE_STORAGE_KEY, normalized);
+        } catch {}
       }
       if (settings.preferredAiProfile) {
         const upper = settings.preferredAiProfile.toUpperCase();
@@ -832,6 +895,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setHttpAccessToken(null);
     setChatSessions([initialSampleChatSession]);
     setActiveChatId('session-default-1');
+    setChatUsage({ status: 'unavailable', unlimited: false, remaining: null, limit: null });
     addToast('Logged out successfully', 'info');
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
       window.location.href = '/';
@@ -964,7 +1028,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sessionId: targetSessionId!,
         messages: [...priorMessages, userMsg],
         language: aiLanguage,
-        searchMode: searchMode,
+        // LLM-only chat: always OFF so a request can never trigger live web search.
+        searchMode: 'off',
         aiProfile: backendProfile,
       });
 
@@ -1009,6 +1074,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               : s
           )
         );
+        // The request was accepted — refresh the authoritative daily allowance.
+        void refreshChatUsage();
         return true;
       }
 
@@ -1061,6 +1128,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectChat,
         deleteChat,
         sendChatMessage,
+        chatUsage,
+        refreshChatUsage,
         backendStatus,
         backendMessage,
         checkBackendHealth,

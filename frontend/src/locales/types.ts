@@ -1,7 +1,7 @@
 import type { AboutSectionTranslation } from './aboutTranslations';
 export type { AboutSectionTranslation };
 
-export type SupportedLanguage = 'en' | 'ja' | 'bn' | 'ne' | 'my';
+export type SupportedLanguage = 'en' | 'ja';
 
 export interface LanguageInfo {
   code: SupportedLanguage;

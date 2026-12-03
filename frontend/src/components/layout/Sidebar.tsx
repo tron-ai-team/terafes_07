@@ -50,6 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     createNewChat,
     selectChat,
     deleteChat,
+    chatUsage,
   } = useApp();
 
   const handleNavClick = () => {
@@ -84,20 +85,62 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navigate('/career/interview/setup');
   };
 
+  // ---- Daily Chat allowance (server-authoritative; never a client-side counter) ----
+  const hasFiniteChatAllowance =
+    chatUsage.status === 'ready' &&
+    !chatUsage.unlimited &&
+    chatUsage.remaining !== null &&
+    (chatUsage.limit ?? 0) > 0;
+  const hasExhaustedChatAllowance = hasFiniteChatAllowance && (chatUsage.remaining ?? 0) <= 0;
+
+  const chatUsageLabel = (() => {
+    if (hasFiniteChatAllowance) {
+      return uiLanguage === 'ja'
+        ? `本日の残り: ${chatUsage.remaining}/${chatUsage.limit}`
+        : `Daily Limit: ${chatUsage.remaining}/${chatUsage.limit}`;
+    }
+    if (chatUsage.status === 'ready' && chatUsage.unlimited) {
+      return uiLanguage === 'ja' ? '本日の残り: 無制限' : 'Daily Limit: Unlimited';
+    }
+    if (chatUsage.status === 'loading') {
+      return uiLanguage === 'ja' ? '本日の残り: …' : 'Daily Limit: …';
+    }
+    return uiLanguage === 'ja' ? '本日の残り: —' : 'Daily Limit: —';
+  })();
+
+  const chatUsageTitle = (() => {
+    if (chatUsage.status === 'loading') {
+      return uiLanguage === 'ja' ? '利用状況を読み込み中' : 'Loading daily chat allowance…';
+    }
+    if (chatUsage.status === 'unavailable') {
+      return uiLanguage === 'ja'
+        ? '利用状況を取得できませんでした'
+        : 'Daily chat allowance unavailable';
+    }
+    if (chatUsage.unlimited) {
+      return uiLanguage === 'ja'
+        ? '登録ユーザーのチャットは現在、1日の上限が設定されていません'
+        : 'Registered chat has no enforced daily cap right now';
+    }
+    return uiLanguage === 'ja'
+      ? `本日のチャット残り回数（1日の上限 ${chatUsage.limit}）`
+      : `Remaining chat requests today (daily limit ${chatUsage.limit})`;
+  })();
+
   return (
     <aside
       className={`
-        fixed inset-y-0 left-0 z-50 flex flex-col justify-between
+        fixed inset-y-0 left-0 z-50 flex flex-col
         bg-white/95 backdrop-blur-2xl border-r border-[#E2EEF8] shadow-xl md:shadow-sm
         transition-transform duration-300 ease-in-out select-none
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-        md:static md:translate-x-0
+        md:static md:translate-x-0 md:h-[100dvh] md:max-h-[100dvh] md:overflow-hidden
         ${collapsed ? 'md:w-20' : 'md:w-64'}
         w-72 max-w-[85vw]
       `}
     >
-      {/* Top Header with TRON AI logo & collapse button */}
-      <div className="flex-1 flex flex-col min-h-0">
+      {/* Fixed top block: TRON AI logo & collapse button */}
+      <div className="shrink-0">
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-blue-50/80 shrink-0">
           <Link
             to="/"
@@ -134,8 +177,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* MODE SPECIFIC PRIMARY ACTION */}
-        <div className="p-3 shrink-0">
+      </div>
+
+      {/* Fixed primary action (New Chat etc.) */}
+      <div className="p-3 shrink-0">
           {isChatMode && (
             <button
               onClick={handleStartNewChat}
@@ -201,8 +246,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* MODE SPECIFIC NAVIGATION BODY */}
-        <div className="flex-1 overflow-y-auto px-2.5 py-1 space-y-3.5">
+      {/* Independently scrollable conversation / mode body */}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-1 space-y-3.5">
           {/* ================= 1. CHAT MODE SIDEBAR ================= */}
           {isChatMode && (
             <div>
@@ -272,11 +317,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="p-3 rounded-2xl bg-cyan-50/50 border border-cyan-100/70 text-xs">
                   <div className="font-bold text-slate-800 flex items-center gap-1.5 mb-1">
                     <Radio className="w-3.5 h-3.5 text-cyan-600" />
-                    {!collapsed && <span>Full-Duplex Voice</span>}
+                    {!collapsed && (
+                      <span>{uiLanguage === 'ja' ? 'ターン制音声対話' : 'Turn-based Voice'}</span>
+                    )}
                   </div>
                   {!collapsed && (
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Speak directly in English or Japanese. TRON AI responds with real-time speech synthesis.
+                      {uiLanguage === 'ja'
+                        ? '英語または日本語で話すと、TRON AIが音声を聞き取り、文字起こしをしてから音声で回答します。'
+                        : 'Speak in English or Japanese. TRON AI captures your speech, transcribes it, then replies with voice.'}
                     </p>
                   )}
                 </div>
@@ -284,7 +333,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {!collapsed && (
                   <div className="px-2.5 py-2 text-[11px] text-slate-400 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                    <span>Microphone API Ready</span>
+                    <span>{uiLanguage === 'ja' ? 'マイク準備完了' : 'Microphone ready'}</span>
                   </div>
                 )}
               </div>
@@ -424,76 +473,107 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
-          {/* COMMON NAVIGATION FOOTER */}
-          <div className="pt-3 border-t border-slate-100 space-y-0.5">
-            {[
-              {
-                title: t.nav.home,
-                path: '/',
-                icon: <Compass className="w-4 h-4" />,
-              },
-              {
-                title: t.sidebar.about,
-                path: '/about',
-                icon: <Info className="w-4 h-4" />,
-              },
-              {
-                title: t.sidebar.help,
-                path: '/help',
-                icon: <HelpCircle className="w-4 h-4" />,
-              },
-              {
-                title: t.sidebar.settings,
-                path: '/settings',
-                icon: <Settings className="w-4 h-4" />,
-              },
-              ...((user?.role === 'ADMIN' || user?.role === 'OWNER')
-                ? [
-                  {
-                    title: t.sidebar.admin,
-                    path: '/admin',
-                    icon: <Shield className="w-4 h-4" />,
-                  },
-                ]
-                : []),
-            ].map((item) => {
-              const isActive = location.pathname === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={handleNavClick}
-                  className={`
-                    flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all
-                    ${isActive
-                      ? 'bg-blue-500/10 text-blue-600 font-semibold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                    }
-                    ${collapsed ? 'justify-center px-0' : ''}
-                  `}
-                  title={collapsed ? item.title : undefined}
-                >
-                  <span className={isActive ? 'text-blue-600' : 'text-slate-400'}>{item.icon}</span>
-                  {!collapsed && <span>{item.title}</span>}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
       </div>
+
+      {/* Fixed navigation — always visible above the account area */}
+      <nav
+        aria-label={uiLanguage === 'ja' ? 'メインナビゲーション' : 'Main navigation'}
+        className="shrink-0 border-t border-[#E2EEF8] px-2.5 py-2 space-y-0.5"
+      >
+        {[
+          {
+            title: t.nav.home,
+            path: '/',
+            icon: <Compass className="w-4 h-4" />,
+          },
+          {
+            title: t.sidebar.about,
+            path: '/about',
+            icon: <Info className="w-4 h-4" />,
+          },
+          {
+            title: t.sidebar.help,
+            path: '/help',
+            icon: <HelpCircle className="w-4 h-4" />,
+          },
+          {
+            title: t.sidebar.settings,
+            path: '/settings',
+            icon: <Settings className="w-4 h-4" />,
+          },
+          ...((user?.role === 'ADMIN' || user?.role === 'OWNER')
+            ? [
+              {
+                title: t.sidebar.admin,
+                path: '/admin',
+                icon: <Shield className="w-4 h-4" />,
+              },
+            ]
+            : []),
+        ].map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={handleNavClick}
+              className={`
+                flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all
+                ${isActive
+                  ? 'bg-blue-500/10 text-blue-600 font-semibold'
+                  : 'text-slate-500 hover:text-blue-600 hover:bg-blue-50/60'
+                }
+                ${collapsed ? 'justify-center px-0' : ''}
+              `}
+              title={collapsed ? item.title : undefined}
+            >
+              <span className={isActive ? 'text-blue-600' : 'text-slate-400'}>{item.icon}</span>
+              {!collapsed && <span>{item.title}</span>}
+            </Link>
+          );
+        })}
+      </nav>
 
       {/* Bottom Section: Auth or User Profile */}
       <div className="p-3.5 border-t border-blue-50/80 shrink-0">
         {isAuthenticated && user ? (
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between gap-3'}`}>
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
                 {user.name.charAt(0).toUpperCase()}
               </div>
               {!collapsed && (
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-slate-800 truncate">{user.name}</div>
-                  <div className="text-[10px] text-blue-600 font-medium">JLPT {user.jlptLevel || 'N2'}</div>
+                  <div
+                    className={`text-[10px] font-medium truncate ${
+                      hasExhaustedChatAllowance ? 'text-red-500' : 'text-blue-600'
+                    }`}
+                    title={chatUsageTitle}
+                  >
+                    {chatUsageLabel}
+                  </div>
+                  {hasFiniteChatAllowance && (
+                    <div
+                      className="mt-1 h-1 w-full rounded-full bg-slate-200 overflow-hidden"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={chatUsage.limit ?? 0}
+                      aria-valuenow={chatUsage.remaining ?? 0}
+                      aria-label={chatUsageLabel}
+                    >
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          hasExhaustedChatAllowance ? 'bg-red-400' : 'bg-[#008CFF]'
+                        }`}
+                        style={{
+                          width: `${Math.round(
+                            ((chatUsage.remaining ?? 0) / Math.max(1, chatUsage.limit ?? 1)) * 100
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -605,7 +605,8 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: 'English' }).click();
+    // Scoped to main: the header [A][あ] interface-language control also exposes "English"/"日本語".
+    await page.locator('main').getByRole('button', { name: 'English' }).click();
     await page.getByRole('button', { name: /Boss/i }).click();
     await page.getByRole('button', { name: /Manual Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
@@ -646,7 +647,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: '日本語' }).click();
+    await page.locator('main').getByRole('button', { name: '日本語' }).click();
     await page.getByRole('button', { name: /Auto Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
 
@@ -713,7 +714,7 @@ test.describe('TRON AI Bilingual Voice E2E (mocked audio/API)', () => {
     });
 
     await page.goto('/career/interview/setup');
-    await page.getByRole('button', { name: '日本語' }).click();
+    await page.locator('main').getByRole('button', { name: '日本語' }).click();
     await page.getByRole('button', { name: /Manual Mode/i }).click();
     await page.locator('main').getByRole('button', { name: /START INTERVIEW/i }).first().click();
 

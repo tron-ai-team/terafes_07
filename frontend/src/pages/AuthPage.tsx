@@ -368,16 +368,6 @@ export const AuthPage: React.FC = () => {
             {mode === 'signup' ? 'Sign In' : 'Create Account'}
           </button>
         </p>
-
-        {/* Guest Mode */}
-        <div className="mt-4 pt-3 border-t border-slate-100">
-          <Link
-            to="/dashboard"
-            className="text-[11px] text-slate-400 hover:text-slate-700 transition-colors"
-          >
-            Continue as Guest / ゲストとして体験する →
-          </Link>
-        </div>
       </div>
     </div>
   );

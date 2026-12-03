@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { Zap, Brain, Rocket, ChevronDown, Check, Lock, Sparkles } from 'lucide-react';
+import { ChevronDown, Lock, Sparkles } from 'lucide-react';
 import { AiProfile } from '../../types/aiProfile';
-import { AI_POOLS, getAiPool, normalizeToPool } from '../../config/aiPools';
+import { getAiPool, normalizeToPool, AiPoolId } from '../../config/aiPools';
+import { AI_POOL_PANEL_CLASS, AiPoolOptionList, aiPoolIcon } from './AiPoolOptionList';
 
 export interface AiProfileSelectorProps {
   selectedProfile: AiProfile;
@@ -16,18 +17,13 @@ export interface AiProfileSelectorProps {
   className?: string;
   label?: string;
   disabledTooltip?: string;
+  /** Renders the panel copy and option descriptions in Japanese. */
+  japanese?: boolean;
 }
 
-const poolIcon = (poolId: string, className = 'w-3.5 h-3.5') => {
-  const accent = getAiPool(poolId).accent.icon;
-  if (poolId === 'QUICK') return <Zap className={`${className} ${accent}`} aria-hidden="true" />;
-  if (poolId === 'DEEP') return <Rocket className={`${className} ${accent}`} aria-hidden="true" />;
-  return <Brain className={`${className} ${accent}`} aria-hidden="true" />;
-};
-
 /**
- * Public AI selector. Renders only QUICK / BALANCED / DEEP with an opaque,
- * high-contrast panel so page content can never show through the menu.
+ * Public AI selector for the Chat composer. Renders only QUICK / BALANCED / DEEP
+ * on a solid white panel that matches the TRON White & Blue interface.
  */
 export const AiProfileSelector: React.FC<AiProfileSelectorProps> = ({
   selectedProfile,
@@ -39,6 +35,7 @@ export const AiProfileSelector: React.FC<AiProfileSelectorProps> = ({
   align = 'left',
   className = '',
   disabledTooltip = 'Start a new session to choose another AI experience.',
+  japanese = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -77,13 +74,13 @@ export const AiProfileSelector: React.FC<AiProfileSelectorProps> = ({
   if (locked) {
     return (
       <div
-        className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-white text-slate-800 shadow-sm select-none cursor-default dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 ${activeDef.accent.pill} ${className}`}
+        className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-white text-[#071638] shadow-2xs select-none cursor-default ${activeDef.accent.pill} ${className}`}
         title={disabledTooltip}
         aria-label={`${activeDef.displayName} AI experience (locked: ${disabledTooltip})`}
       >
-        {poolIcon(selectedPoolId, 'w-3.5 h-3.5')}
+        {aiPoolIcon(selectedPoolId, 'w-3.5 h-3.5')}
         <span className="truncate max-w-[7rem]">{activeDef.displayName}</span>
-        <Lock className="w-3 h-3 text-slate-400 dark:text-slate-500 ml-0.5 shrink-0" aria-hidden="true" />
+        <Lock className="w-3 h-3 text-slate-400 ml-0.5 shrink-0" aria-hidden="true" />
       </div>
     );
   }
@@ -103,19 +100,18 @@ export const AiProfileSelector: React.FC<AiProfileSelectorProps> = ({
         aria-label={`Select AI experience. Currently selected: ${activeDef.displayName}`}
         className={`
           group inline-flex items-center gap-1.5 ${compact ? 'px-2 sm:px-2.5' : 'px-3'} py-1.5 rounded-full
-          text-xs font-bold border-2 bg-white text-slate-900 shadow-sm transition-all duration-200
-          hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF]/50
-          dark:bg-slate-900 dark:text-slate-100
+          text-xs font-bold border bg-white text-[#071638] shadow-2xs transition-all duration-200
+          hover:border-blue-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008CFF]/50
           ${isOpen ? `${activeDef.accent.outline} ring-2` : activeDef.accent.pill}
         `}
       >
-        {poolIcon(selectedPoolId)}
+        {aiPoolIcon(selectedPoolId)}
         <span className={`truncate ${compact ? 'max-w-[5.5rem] sm:max-w-[8rem]' : 'max-w-[9rem]'}`}>
           {activeDef.displayName}
         </span>
         <ChevronDown
           className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#008CFF]' : 'text-slate-500 dark:text-slate-400'
+            isOpen ? 'rotate-180 text-[#008CFF]' : 'text-slate-400'
           }`}
           aria-hidden="true"
         />
@@ -128,70 +124,34 @@ export const AiProfileSelector: React.FC<AiProfileSelectorProps> = ({
           aria-label="Available AI experiences"
           className={`
             absolute ${align === 'right' ? 'right-0' : 'left-0'} z-[120]
-            w-[19rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border-2 border-slate-200 p-1.5
-            bg-white text-slate-900 shadow-2xl shadow-slate-900/25
-            dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:shadow-black/60
+            w-[19rem] max-w-[calc(100vw-1.5rem)]
+            ${AI_POOL_PANEL_CLASS}
             animate-in fade-in-0 zoom-in-95 duration-150
             ${placementClass}
           `}
         >
-          <div className="flex items-center justify-between px-2.5 py-1.5 mb-1 border-b border-slate-200 dark:border-slate-700">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              AI Experience
+          <div className="flex items-center justify-between px-2.5 py-1.5 mb-1 border-b border-[#E2EEF8]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {japanese ? 'AI体験' : 'AI Experience'}
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600">
               <Sparkles className="w-3 h-3" aria-hidden="true" />
               TRON AI
             </span>
           </div>
 
-          <div className="space-y-1 max-h-[min(60vh,20rem)] overflow-y-auto overscroll-contain pr-0.5">
-            {AI_POOLS.map((pool) => {
-              const isSelected = pool.id === selectedPoolId;
-              return (
-                <button
-                  key={pool.id}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(pool.id as AiProfile);
-                    setIsOpen(false);
-                  }}
-                  className={`
-                    w-full flex items-start justify-between gap-2 p-2.5 rounded-xl text-left transition-colors
-                    ${
-                      isSelected
-                        ? `border ${pool.accent.selectedRow}`
-                        : 'border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }
-                  `}
-                >
-                  <span className="flex items-start gap-2.5 min-w-0">
-                    <span className="mt-0.5 shrink-0">{poolIcon(pool.id, 'w-4 h-4')}</span>
-                    <span className="min-w-0">
-                      <span className="block text-xs font-extrabold truncate">{pool.displayName}</span>
-                      {showDescriptions && (
-                        <span className="block text-[11px] leading-snug mt-0.5 text-slate-600 dark:text-slate-300">
-                          {pool.description}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  {isSelected && (
-                    <span
-                      className={`mt-0.5 shrink-0 w-5 h-5 rounded-full text-white flex items-center justify-center ${pool.accent.check}`}
-                    >
-                      <Check className="w-3 h-3" aria-hidden="true" />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <AiPoolOptionList
+            selectedPoolId={selectedPoolId}
+            showDescriptions={showDescriptions}
+            japanese={japanese}
+            onSelect={(pool: AiPoolId) => {
+              onChange(pool as AiProfile);
+              setIsOpen(false);
+            }}
+          />
 
-          <div className="mt-1.5 pt-1.5 px-2 border-t border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 dark:text-slate-400">
-            Locked once a conversation starts
+          <div className="mt-1.5 pt-1.5 px-2 border-t border-[#E2EEF8] text-[10px] text-slate-400">
+            {japanese ? '会話を開始するとロックされます' : 'Locked once a conversation starts'}
           </div>
         </div>
       )}

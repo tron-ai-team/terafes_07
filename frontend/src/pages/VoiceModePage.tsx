@@ -3,12 +3,15 @@ import { useApp } from '../context/AppContext';
 import { TronLogo } from '../components/common/TronLogo';
 import { HUDCircle } from '../components/common/HUDCircle';
 import { AiProfileSelector } from '../components/common/AiProfileSelector';
+import { aiPoolIcon } from '../components/common/AiPoolOptionList';
+import { AI_POOL_ORDER, getAiPool } from '../config/aiPools';
 import { AiProfile } from '../types/aiProfile';
 import { tronApi } from '../services/api';
 import { requestAssistantReply } from '../services/chatClient';
 import {
   TronAudioRecorder,
   MicrophoneAccessError,
+  MicrophoneErrorCode,
   classifyMicrophoneError,
 } from '../utils/audioRecorder';
 import { TronAudioPlayer, normalizeVoiceLanguage } from '../utils/voicePlayback';
@@ -34,6 +37,7 @@ import {
   AlertCircle,
   Globe2,
   Keyboard,
+  Sparkles,
 } from 'lucide-react';
 
 type VoiceStage = 'idle' | 'calibrating' | 'listening' | 'transcribing' | 'thinking' | 'speaking' | 'ready' | 'error';
@@ -57,6 +61,10 @@ interface VoiceCaptionItem {
 export const VoiceModePage: React.FC = () => {
   const { uiLanguage, selectedLanguage, addToast, aiProfiles, selectedAiPool } = useApp();
 
+  // The interface language drives every control/status label. It is independent from the
+  // voice conversation language (STT/TTS), which is chosen separately on this page.
+  const jaUi = uiLanguage === 'ja';
+
   // Official Voice Mode supports English (en) and Japanese (ja) only
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLang>(() =>
     normalizeVoiceLanguage(selectedLanguage)
@@ -73,16 +81,7 @@ export const VoiceModePage: React.FC = () => {
   const [isSpeechDetected, setIsSpeechDetected] = useState(false);
   const [silenceCountdown, setSilenceCountdown] = useState<number | null>(null);
   const [audioMeterLevels, setAudioMeterLevels] = useState<number[]>([15, 25, 45, 30, 20, 50, 35, 25]);
-  const [captions, setCaptions] = useState<VoiceCaptionItem[]>(() => [
-    {
-      id: 'welcome',
-      speaker: 'ai',
-      text:
-        normalizeVoiceLanguage(selectedLanguage) === 'ja'
-          ? '音声会話の準備が整いました。「音声通話を開始」をタップしてください。'
-          : 'Voice conversation ready. Tap "Start Voice" to speak with TRON AI.',
-    },
-  ]);
+  const [captions, setCaptions] = useState<VoiceCaptionItem[]>([]);
   const [showCaptions, setShowCaptions] = useState(true);
   const [processingStatus, setProcessingStatus] = useState<string | null>(null);
   const [speakingStatus, setSpeakingStatus] = useState<string | null>(null);
@@ -131,6 +130,7 @@ export const VoiceModePage: React.FC = () => {
   const voiceLanguageRef = useRef<VoiceLang>(voiceLanguage);
   const selectedProfileRef = useRef<AiProfile>(selectedProfile);
   const isSubmittingTurnRef = useRef(false);
+  const jaUiRef = useRef(jaUi);
 
   // VAD refs
   const hasSpokenRef = useRef(false);
@@ -166,6 +166,10 @@ export const VoiceModePage: React.FC = () => {
   useEffect(() => {
     selectedProfileRef.current = selectedProfile;
   }, [selectedProfile]);
+
+  useEffect(() => {
+    jaUiRef.current = jaUi;
+  }, [jaUi]);
 
   const clearTimers = useCallback(() => {
     if (restartTimerRef.current) {
@@ -258,7 +262,7 @@ export const VoiceModePage: React.FC = () => {
       if (document.visibilityState === 'hidden' && isActiveRef.current) {
         stopVoiceSession();
         addToast(
-          voiceLanguageRef.current === 'ja'
+          jaUiRef.current
             ? 'タブが非表示になったため音声セッションを停止しました。'
             : 'Voice session stopped because the browser tab was backgrounded.',
           'info'
@@ -455,7 +459,7 @@ export const VoiceModePage: React.FC = () => {
             !isSubmittingTurnRef.current
           ) {
             addToast(
-              voiceLanguageRef.current === 'ja'
+              jaUiRef.current
                 ? '最大録音時間に達したため送信します。'
                 : 'Maximum recording duration reached. Sending audio now.',
               'info'
@@ -493,7 +497,7 @@ export const VoiceModePage: React.FC = () => {
       setMicError(micErr);
       setShowTextFallback(true);
       setStage('ready');
-      addToast(micErr.message, 'warning');
+      addToast(localizeMicrophoneError(micErr, jaUiRef.current), 'warning');
       return false;
     }
   }, [addToast, clearTimers, resetVad, setStage, setupWaveformMeterAndVad, teardownAnalyser]);
@@ -567,7 +571,7 @@ export const VoiceModePage: React.FC = () => {
       }
 
       if (browserFallbackAllowed !== false && replyText && isBrowserSpeechSupported()) {
-        appendCaption('system', browserSpeechFallbackLabel(voiceLanguageRef.current));
+        appendCaption('system', browserSpeechFallbackLabel(jaUiRef.current ? 'ja' : 'en'));
         setSpeakingStatus(
           language === 'ja'
             ? 'ブラウザ音声で話しています（フォールバック）...'
@@ -584,7 +588,7 @@ export const VoiceModePage: React.FC = () => {
       }
 
       if (replyText) {
-        appendCaption('system', browserSpeechFallbackLabel(voiceLanguageRef.current));
+        appendCaption('system', browserSpeechFallbackLabel(jaUiRef.current ? 'ja' : 'en'));
       }
       if (voiceModeRef.current === 'auto') {
         restartTimerRef.current = setTimeout(() => {
@@ -616,7 +620,7 @@ export const VoiceModePage: React.FC = () => {
 
       setStage('transcribing');
       setProcessingStatus(
-        voiceLanguageRef.current === 'ja'
+        jaUiRef.current
           ? '音声を書き起こしています...'
           : 'Transcribing your voice...'
       );
@@ -632,7 +636,7 @@ export const VoiceModePage: React.FC = () => {
 
         setStage('thinking');
         setProcessingStatus(
-          voiceLanguageRef.current === 'ja'
+          jaUiRef.current
             ? 'TRON AI が応答を生成しています...'
             : 'TRON AI is thinking...'
         );
@@ -659,8 +663,8 @@ export const VoiceModePage: React.FC = () => {
         }
 
         const replyLang = normalizeVoiceLanguage(response.language || lang);
-        setProcessingStatus(formatProcessingStatus(response, replyLang));
-        const speakLabel = formatSpeakingStatus(response, replyLang);
+        setProcessingStatus(formatProcessingStatus(response, jaUiRef.current ? 'ja' : 'en'));
+        const speakLabel = formatSpeakingStatus(response, jaUiRef.current ? 'ja' : 'en');
 
         if (response.transcript) {
           appendCaption('user', response.transcript);
@@ -684,7 +688,7 @@ export const VoiceModePage: React.FC = () => {
 
         if (err instanceof MicrophoneAccessError && err.code === 'empty_recording') {
           addToast(
-            voiceLanguageRef.current === 'ja'
+            jaUiRef.current
               ? '音声が検出されませんでした。もう少しはっきりと話してください。'
               : 'Recorded audio was empty. Please speak clearly into your microphone.',
             'warning'
@@ -694,14 +698,14 @@ export const VoiceModePage: React.FC = () => {
           const status = (err as { status?: number })?.status;
           if (status === 422 || msg.includes('No Japanese speech') || msg.includes('No speech')) {
             addToast(
-              voiceLanguageRef.current === 'ja'
+              jaUiRef.current
                 ? '音声を十分に認識できませんでした。もう一度お試しください。'
                 : 'No clear speech was detected. Please speak closer to your microphone.',
               'warning'
             );
           } else if (!msg.toLowerCase().includes('abort')) {
             addToast(
-              voiceLanguageRef.current === 'ja'
+              jaUiRef.current
                 ? `音声エラー: ${msg}`
                 : `Voice turn error: ${msg}`,
               'error'
@@ -748,7 +752,7 @@ export const VoiceModePage: React.FC = () => {
 
     const lang = voiceLanguageRef.current;
     addToast(
-      lang === 'ja'
+      jaUiRef.current
         ? voiceModeRef.current === 'auto'
           ? 'ハンズフリー自動音声通話を開始しました。'
           : '手動音声通話を開始しました。話し終わったら「話し終わった」を押してください。'
@@ -833,7 +837,7 @@ export const VoiceModePage: React.FC = () => {
         if (sessionGenerationRef.current === gen) {
           setHasReplayableAudio(false);
           addToast(
-            voiceLanguageRef.current === 'ja'
+            jaUiRef.current
               ? '音声クリップの期限が切れたため再生できません。'
               : 'Audio clip expired and is no longer available for replay.',
             'info'
@@ -925,7 +929,7 @@ export const VoiceModePage: React.FC = () => {
           language: lang,
           browserFallbackAllowed: true,
           speakingLabel:
-            lang === 'ja' ? 'TRON AI が音声で回答中...' : 'TRON AI is speaking...',
+            jaUiRef.current ? 'TRON AI が音声で回答中...' : 'TRON AI is speaking...',
           gen,
         });
       } catch {
@@ -951,7 +955,7 @@ export const VoiceModePage: React.FC = () => {
     setVoiceMode(nextMode);
     voiceModeRef.current = nextMode;
     addToast(
-      voiceLanguageRef.current === 'ja'
+      jaUiRef.current
         ? nextMode === 'auto'
           ? '自動モードに切り替えました（ハンズフリー）'
           : '手動モードに切り替えました'
@@ -976,7 +980,7 @@ export const VoiceModePage: React.FC = () => {
       });
     }
     addToast(
-      voiceLanguageRef.current === 'ja'
+      jaUiRef.current
         ? nextMuted
           ? 'マイクをミュートしました'
           : 'マイクのミュートを解除しました'
@@ -988,7 +992,7 @@ export const VoiceModePage: React.FC = () => {
   };
 
   const getStatusText = () => {
-    const ja = voiceLanguage === 'ja';
+    const ja = jaUi;
     switch (voiceStage) {
       case 'calibrating':
         return ja ? 'マイクを調整中... しばらくお待ちください' : 'Calibrating microphone...';
@@ -1058,6 +1062,21 @@ export const VoiceModePage: React.FC = () => {
       ? 'error'
       : 'idle';
 
+  const showGuide = !isActive && !hasStartedSession;
+  const guideSteps = jaUi
+    ? [
+        { icon: <Radio className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: '自動または手動モードを選択します。' },
+        { icon: <Globe2 className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: '会話する言語を選択します。' },
+        { icon: <Sparkles className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: 'Quick、Balanced、DeepからAIモードを選択します。' },
+        { icon: <Mic className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: '音声会話を開始します。' },
+      ]
+    : [
+        { icon: <Radio className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: 'Choose Auto or Manual mode.' },
+        { icon: <Globe2 className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: 'Select your conversation language.' },
+        { icon: <Sparkles className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: 'Choose Quick, Balanced or Deep.' },
+        { icon: <Mic className="w-3 h-3 text-[#008CFF]" aria-hidden="true" />, text: 'Start speaking.' },
+      ];
+
   return (
     <div className="relative flex-1 flex flex-col justify-between items-center max-w-4xl mx-auto w-full min-h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none py-3 sm:py-4 px-2 sm:px-4 text-center overflow-x-hidden">
       {/* Top Bar: Mode Toggle + Language Selector (EN / JA) + Status Pill */}
@@ -1075,7 +1094,7 @@ export const VoiceModePage: React.FC = () => {
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
-            <span>{voiceLanguage === 'ja' ? '自動' : 'Auto'}</span>
+            <span>{jaUi ? '自動' : 'Auto'}</span>
           </button>
           <button
             type="button"
@@ -1088,33 +1107,39 @@ export const VoiceModePage: React.FC = () => {
             }`}
           >
             <Hand className="w-3.5 h-3.5" />
-            <span>{voiceLanguage === 'ja' ? '手動' : 'Manual'}</span>
+            <span>{jaUi ? '手動' : 'Manual'}</span>
           </button>
         </div>
 
-        {/* Bilingual EN / JA Language Toggle (locked once session starts) */}
+        {/* Conversation language — separate from the interface language */}
         <div
-          className="flex items-center p-1 rounded-full bg-white/90 border border-[#E2EEF8] shadow-2xs"
+          className="flex items-center gap-1 p-1 rounded-full bg-white/90 border border-[#E2EEF8] shadow-2xs"
           title={
             hasStartedSession
-              ? voiceLanguage === 'ja'
-                ? '会話中は言語が固定されます。変更するには終了してください。'
-                : 'Language is locked during a voice session. End the session to switch.'
-              : undefined
+              ? jaUi
+                ? '会話中は言語が固定されます。変更するにはセッションを終了してください。'
+                : 'Conversation language is locked during a voice session. End the session to switch.'
+              : jaUi
+                ? '会話の言語です。画面の表示言語とは別に設定できます。'
+                : 'Conversation language. It is separate from the interface language.'
           }
         >
-          <Globe2 className="w-3.5 h-3.5 text-slate-400 ml-2 mr-1" />
+          <span className="flex items-center gap-1 pl-2 pr-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <Globe2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{jaUi ? '会話' : 'Conversation'}</span>
+          </span>
           {(['en', 'ja'] as const).map((lang) => (
             <button
               key={lang}
               type="button"
               data-testid={`voice-lang-${lang}`}
+              aria-pressed={voiceLanguage === lang}
               disabled={hasStartedSession || isActive}
               onClick={() => setVoiceLanguage(lang)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all min-h-[34px] ${
                 voiceLanguage === lang
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 disabled:opacity-40'
+                  ? 'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#071638] hover:bg-blue-50 disabled:opacity-40'
               }`}
             >
               {lang === 'en' ? 'English' : '日本語'}
@@ -1136,30 +1161,51 @@ export const VoiceModePage: React.FC = () => {
           <span>
             {isActive
               ? voiceStage === 'calibrating'
-                ? voiceLanguage === 'ja'
+                ? jaUi
                   ? '調整中'
                   : 'Calibrating'
                 : voiceMode === 'auto'
-                ? voiceLanguage === 'ja'
+                ? jaUi
                   ? '自動VAD稼働中'
                   : 'Auto VAD Active'
-                : voiceLanguage === 'ja'
+                : jaUi
                 ? '手動セッション中'
                 : 'Manual Session'
-              : voiceLanguage === 'ja'
+              : jaUi
               ? '待機中'
               : 'Standby'}
           </span>
         </div>
       </div>
 
+      {/* Mode explanation — follows the selected voice mode */}
+      <p
+        data-testid="voice-mode-explanation"
+        className="mt-1.5 max-w-2xl px-2 text-[11px] leading-snug text-slate-500"
+      >
+        <span className="font-bold text-blue-600">
+          {jaUi ? (voiceMode === 'auto' ? '自動モード：' : '手動モード：') : voiceMode === 'auto' ? 'Auto mode: ' : 'Manual mode: '}
+        </span>
+        {voiceMode === 'auto'
+          ? jaUi
+            ? '自然に話してください。話し終えると、TRON AIが自動的に音声を処理して回答します。'
+            : 'Speak naturally. When you pause, TRON AI automatically processes your speech and responds.'
+          : jaUi
+            ? '録音を開始し、話し終わったら録音を停止してください。'
+            : 'Start recording, speak, and stop recording when you finish.'}
+      </p>
+
       {/* Centerpiece: Glowing TRON AI Logo inside animated concentric HUD circles */}
-      <div className="relative flex flex-col items-center justify-center my-auto py-2">
+      <div className="relative flex flex-col items-center justify-center my-auto py-1 sm:py-2">
         <div className="relative flex items-center justify-center">
           <HUDCircle
             size={300}
             animate={isActive && voiceStage !== 'ready'}
-            className="w-[190px] h-[190px] sm:w-[250px] sm:h-[250px] md:w-[300px] md:h-[300px]"
+            className={
+              showGuide
+                ? 'w-[160px] h-[160px] sm:w-[210px] sm:h-[210px] md:w-[250px] md:h-[250px]'
+                : 'w-[190px] h-[190px] sm:w-[250px] sm:h-[250px] md:w-[300px] md:h-[300px]'
+            }
           />
           <div className="absolute inset-0 flex items-center justify-center">
             <TronLogo size="hero" state={hudState} showGlow />
@@ -1199,14 +1245,14 @@ export const VoiceModePage: React.FC = () => {
               <>
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-amber-700 font-bold">
-                  {voiceLanguage === 'ja' ? 'マイク調整中...' : 'Calibrating microphone...'}
+                  {jaUi ? 'マイク調整中...' : 'Calibrating microphone...'}
                 </span>
               </>
             ) : isSpeechDetected ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-emerald-700 font-bold">
-                  {voiceLanguage === 'ja' ? '音声検出中' : 'Speech Detected'}
+                  {jaUi ? '音声検出中' : 'Speech Detected'}
                 </span>
                 {silenceCountdown !== null && (
                   <span className="text-amber-600 font-mono text-[10px]">
@@ -1218,7 +1264,7 @@ export const VoiceModePage: React.FC = () => {
               <>
                 <span className="w-2 h-2 rounded-full bg-cyan-400" />
                 <span>
-                  {voiceLanguage === 'ja' ? '発話を待っています...' : 'Listening for speech...'}
+                  {jaUi ? '発話を待っています...' : 'Listening for speech...'}
                 </span>
               </>
             )}
@@ -1235,7 +1281,7 @@ export const VoiceModePage: React.FC = () => {
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00DFFF] to-[#008CFF] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm min-h-[40px]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>{voiceLanguage === 'ja' ? '応答音声を再生' : 'Play AI Reply'}</span>
+              <span>{jaUi ? '応答音声を再生' : 'Play AI Reply'}</span>
             </button>
             <button
               type="button"
@@ -1244,7 +1290,7 @@ export const VoiceModePage: React.FC = () => {
               className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 font-bold text-xs flex items-center gap-1.5 min-h-[40px]"
             >
               <SkipForward className="w-3.5 h-3.5" />
-              <span>{voiceLanguage === 'ja' ? 'スキップして続ける' : 'Skip & Continue'}</span>
+              <span>{jaUi ? 'スキップして続ける' : 'Skip & Continue'}</span>
             </button>
           </div>
         )}
@@ -1257,22 +1303,88 @@ export const VoiceModePage: React.FC = () => {
           >
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-              <span>{micError.message}</span>
+              <span>{localizeMicrophoneError(micError, jaUi)}</span>
             </div>
             <button
               type="button"
               onClick={() => void startRecordingTurn()}
               className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs shrink-0 min-h-[36px]"
             >
-              {voiceLanguage === 'ja' ? 'マイク再試行' : 'Retry Mic'}
+              {jaUi ? 'マイク再試行' : 'Retry Mic'}
             </button>
           </div>
         )}
       </div>
 
+      {/* Idle-only four-step guide — hidden as soon as a voice session starts */}
+      {showGuide && (
+        <section
+          data-testid="voice-guide"
+          aria-labelledby="voice-guide-title"
+          className="mt-2 w-full max-w-3xl rounded-2xl border border-[#E2EEF8] bg-white/90 px-4 py-3 text-left shadow-sm backdrop-blur-xl"
+        >
+          <h2
+            id="voice-guide-title"
+            className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#071638]"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#008CFF]" aria-hidden="true" />
+            {jaUi ? 'TRON AI Voiceの使い方' : 'How to use TRON AI Voice'}
+          </h2>
+
+          <ol className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 lg:grid-cols-4">
+            {guideSteps.map((step, index) => (
+              <li key={step.text} className="flex items-start gap-1.5">
+                <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[9px] font-extrabold text-[#008CFF]">
+                  {index + 1}
+                </span>
+                <span className="flex items-start gap-1 text-[11px] leading-snug text-slate-600">
+                  <span className="mt-0.5 shrink-0">{step.icon}</span>
+                  <span>{step.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-2.5 space-y-1.5 border-t border-[#E2EEF8] pt-2.5">
+            <p data-testid="voice-language-guidance" className="text-[11px] leading-snug text-slate-600">
+              <span className="font-bold text-blue-600">{jaUi ? '会話の言語：' : 'Conversation language: '}</span>
+              {voiceLanguage === 'en'
+                ? jaUi
+                  ? '英語で話してください。TRON AIは英語で聞き取り、英語で回答します。'
+                  : 'Speak English — TRON AI listens and replies in English.'
+                : jaUi
+                  ? '日本語で話してください。TRON AIは日本語で聞き取り、日本語で回答します。'
+                  : 'Speak Japanese — TRON AI listens and replies in Japanese.'}
+            </p>
+
+            <div data-testid="voice-experience-guide" className="grid gap-1 sm:grid-cols-3">
+              {AI_POOL_ORDER.map((poolId) => {
+                const pool = getAiPool(poolId);
+                return (
+                  <div key={poolId} className="flex items-start gap-1.5 text-[10.5px] leading-snug text-slate-500">
+                    <span className="mt-0.5 shrink-0">{aiPoolIcon(poolId, 'w-3.5 h-3.5')}</span>
+                    <span>
+                      <span className="font-extrabold text-[#071638]">{pool.displayName}</span>
+                      {' — '}
+                      {jaUi ? pool.descriptionJa : pool.description}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="text-[10px] leading-snug text-slate-400">
+              {jaUi
+                ? '画面の表示言語は、ヘッダーの [A][あ] で別に切り替えられます。'
+                : 'The interface language is set separately by the [A][あ] control in the header.'}
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* Live Captions & Optional Text Fallback */}
       <div className="w-full max-w-xl mx-auto space-y-3">
-        {showCaptions && (
+        {hasStartedSession && showCaptions && (
           <div
             data-testid="voice-captions"
             className="p-3.5 sm:p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-[#E2EEF8] shadow-sm max-h-36 overflow-y-auto text-xs text-left space-y-2"
@@ -1288,7 +1400,15 @@ export const VoiceModePage: React.FC = () => {
                       : 'text-amber-600'
                   }`}
                 >
-                  {c.speaker === 'ai' ? 'TRON AI:' : c.speaker === 'user' ? 'YOU:' : 'NOTICE:'}
+                  {c.speaker === 'ai'
+                    ? 'TRON AI:'
+                    : c.speaker === 'user'
+                    ? jaUi
+                      ? 'あなた:'
+                      : 'YOU:'
+                    : jaUi
+                    ? 'お知らせ:'
+                    : 'NOTICE:'}
                 </span>
                 <span className="text-slate-700 leading-relaxed">{c.text}</span>
               </div>
@@ -1304,7 +1424,7 @@ export const VoiceModePage: React.FC = () => {
               value={fallbackInput}
               onChange={(e) => setFallbackInput(e.target.value)}
               placeholder={
-                voiceLanguage === 'ja'
+                jaUi
                   ? 'テキストで質問を入力...'
                   : 'Type your message instead of using microphone...'
               }
@@ -1320,7 +1440,7 @@ export const VoiceModePage: React.FC = () => {
               ) : (
                 <Send className="w-4 h-4" />
               )}
-              <span>{voiceLanguage === 'ja' ? '送信' : 'Send'}</span>
+              <span>{jaUi ? '送信' : 'Send'}</span>
             </button>
           </form>
         )}
@@ -1335,6 +1455,12 @@ export const VoiceModePage: React.FC = () => {
                 locked={true}
                 availableProfiles={aiProfiles}
                 placement="top"
+                japanese={jaUi}
+                disabledTooltip={
+                  jaUi
+                    ? 'セッションを終了すると変更できます。'
+                    : 'End the session to choose another AI experience.'
+                }
                 className="shrink-0"
               />
 
@@ -1348,7 +1474,15 @@ export const VoiceModePage: React.FC = () => {
                     ? 'bg-amber-500 text-white border-amber-600 shadow-md'
                     : 'bg-white text-slate-700 border-[#E2EEF8] hover:bg-slate-50'
                 }`}
-                title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
+                title={
+                  isMuted
+                    ? jaUi
+                      ? 'マイクのミュートを解除'
+                      : 'Unmute microphone'
+                    : jaUi
+                    ? 'マイクをミュート'
+                    : 'Mute microphone'
+                }
               >
                 {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
@@ -1363,7 +1497,7 @@ export const VoiceModePage: React.FC = () => {
                 >
                   <Send className="w-4 h-4" />
                   <span>
-                    {voiceLanguage === 'ja'
+                    {jaUi
                       ? voiceMode === 'auto'
                         ? '今すぐ送信'
                         : '話し終わった (送信)'
@@ -1383,7 +1517,7 @@ export const VoiceModePage: React.FC = () => {
                   className="px-6 py-3 rounded-full bg-gradient-to-r from-[#00DFFF] to-[#008CFF] hover:brightness-105 text-white font-extrabold text-sm shadow-lg shadow-blue-500/25 flex items-center gap-2 transition-all active:scale-95 min-h-[44px]"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>{voiceLanguage === 'ja' ? '次のターンを録音' : 'Record Next Turn'}</span>
+                  <span>{jaUi ? '次のターンを録音' : 'Record Next Turn'}</span>
                 </button>
               )}
 
@@ -1392,10 +1526,10 @@ export const VoiceModePage: React.FC = () => {
                   <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                   <span>
                     {voiceStage === 'transcribing'
-                      ? voiceLanguage === 'ja'
+                      ? jaUi
                         ? '音声認識中...'
                         : 'Transcribing...'
-                      : voiceLanguage === 'ja'
+                      : jaUi
                       ? 'AI応答を生成中...'
                       : 'Thinking...'}
                   </span>
@@ -1410,7 +1544,7 @@ export const VoiceModePage: React.FC = () => {
                   className="px-5 py-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center gap-2 min-h-[44px] hover:bg-emerald-100"
                 >
                   <Volume2 className="w-4 h-4 text-emerald-600 animate-pulse" />
-                  <span>{voiceLanguage === 'ja' ? '停止して続ける' : 'Stop Speaking'}</span>
+                  <span>              <span>{jaUi ? '読み上げを停止' : 'Stop Speaking'}</span></span>
                 </button>
               )}
 
@@ -1421,7 +1555,7 @@ export const VoiceModePage: React.FC = () => {
                   data-testid="voice-replay-btn"
                   onClick={() => void handleReplayLastResponse()}
                   className="p-3 rounded-full border bg-white text-slate-700 border-[#E2EEF8] hover:bg-slate-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
-                  title={voiceLanguage === 'ja' ? '直前の応答を再生' : 'Replay last AI response'}
+                  title={jaUi ? '直前の応答を再生' : 'Replay last AI response'}
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -1435,7 +1569,7 @@ export const VoiceModePage: React.FC = () => {
                 className="px-5 py-3 rounded-full bg-red-500 hover:bg-red-600 text-white font-bold text-xs shadow-md shadow-red-500/25 flex items-center gap-1.5 transition-all active:scale-95 min-h-[44px]"
               >
                 <Square className="w-4 h-4 fill-current" />
-                <span>{voiceLanguage === 'ja' ? '終了' : 'End'}</span>
+                <span>                  {jaUi ? 'セッション終了' : 'End Session'}</span>
               </button>
 
               {/* Captions Toggle */}
@@ -1447,7 +1581,7 @@ export const VoiceModePage: React.FC = () => {
                     ? 'bg-blue-50 text-blue-600 border-blue-200'
                     : 'bg-white text-slate-400 border-[#E2EEF8]'
                 }`}
-                title="Toggle Captions"
+                title={jaUi ? '字幕の表示切替' : 'Toggle captions'}
               >
                 <MessageSquare className="w-4 h-4" />
               </button>
@@ -1461,7 +1595,7 @@ export const VoiceModePage: React.FC = () => {
                     ? 'bg-blue-50 text-blue-600 border-blue-200'
                     : 'bg-white text-slate-500 border-[#E2EEF8]'
                 }`}
-                title={voiceLanguage === 'ja' ? 'テキスト入力切替' : 'Toggle text fallback'}
+                title={jaUi ? 'テキスト入力切替' : 'Toggle text fallback'}
               >
                 <Keyboard className="w-4 h-4" />
               </button>
@@ -1485,6 +1619,7 @@ export const VoiceModePage: React.FC = () => {
                 locked={hasStartedSession || isActive}
                 availableProfiles={aiProfiles}
                 placement="top"
+                japanese={jaUi}
                 compact
               />
               <button
@@ -1495,7 +1630,7 @@ export const VoiceModePage: React.FC = () => {
               >
                 <Mic className="w-5 h-5" />
                 <span>
-                  {voiceLanguage === 'ja'
+                  {jaUi
                     ? voiceMode === 'auto'
                       ? '自動音声通話を開始'
                       : '手動音声通話を開始'
@@ -1513,22 +1648,15 @@ export const VoiceModePage: React.FC = () => {
 };
 
 function formatProcessingStatus(
-  response: {
+  _response: {
     engineModel?: string;
     provider?: string;
     aiProfile?: string;
   },
   lang: VoiceLang
 ): string {
-  const engine = (response.engineModel || '').trim();
-  if (engine) {
-    return lang === 'ja' ? `TRON AI が処理中（${engine}）...` : `TRON AI is thinking with ${engine}...`;
-  }
-  const profile = (response.aiProfile || '').trim();
-  if (profile) {
-    return lang === 'ja' ? `TRON AI が処理中（${profile}）...` : `TRON AI is thinking (${profile})...`;
-  }
-  return lang === 'ja' ? 'TRON AI が考えています...' : 'TRON AI is thinking...';
+  // Provider and internal model identifiers never reach the interface.
+  return lang === 'ja' ? 'TRON AI が応答を作成しています...' : 'TRON AI is preparing a response...';
 }
 
 function formatSpeakingStatus(
@@ -1547,4 +1675,51 @@ function formatSpeakingStatus(
       : 'Speaking with browser speech (fallback)...';
   }
   return lang === 'ja' ? 'TRON AI が話しています...' : 'TRON AI is speaking...';
+}
+
+const MICROPHONE_ERROR_TEXT: Record<MicrophoneErrorCode, { en: string; ja: string }> = {
+  permission_denied: {
+    en: 'Microphone permission was denied. Allow microphone access in your browser settings, or type your message instead.',
+    ja: 'マイクの使用が許可されていません。ブラウザ設定でマイクを許可するか、テキスト入力をご利用ください。',
+  },
+  not_found: {
+    en: 'No microphone was detected. Connect a microphone or type your message instead.',
+    ja: 'マイクが見つかりません。マイクを接続するか、テキスト入力をご利用ください。',
+  },
+  device_busy: {
+    en: 'The microphone is busy in another app. Close other audio apps and retry.',
+    ja: 'マイクが他のアプリで使用中です。他の音声アプリを閉じて再試行してください。',
+  },
+  not_supported: {
+    en: 'Voice recording is not supported in this browser.',
+    ja: 'このブラウザでは音声録音を利用できません。',
+  },
+  insecure_context: {
+    en: 'Microphone access requires an HTTPS connection.',
+    ja: 'マイクの使用にはHTTPS接続が必要です。',
+  },
+  already_recording: {
+    en: 'Recording is already in progress.',
+    ja: 'すでに録音中です。',
+  },
+  empty_recording: {
+    en: 'No audio was captured. Please speak clearly and try again.',
+    ja: '音声が検出されませんでした。はっきりと話して、もう一度お試しください。',
+  },
+  recording_too_large: {
+    en: 'Recording exceeded the upload limit. Please keep your answer shorter.',
+    ja: '録音が上限を超えました。短く話してください。',
+  },
+  unknown: {
+    en: 'Unable to access the microphone.',
+    ja: 'マイクにアクセスできません。',
+  },
+};
+
+function localizeMicrophoneError(error: MicrophoneAccessError, japanese: boolean): string {
+  if (error.code === 'unknown' && error.message) {
+    return error.message;
+  }
+  const entry = MICROPHONE_ERROR_TEXT[error.code];
+  return japanese ? entry.ja : entry.en;
 }

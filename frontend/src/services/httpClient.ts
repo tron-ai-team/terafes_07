@@ -574,6 +574,26 @@ export const authApi = {
     return await res.json();
   },
 
+  /**
+   * Server-authoritative daily Chat allowance for the signed-in user.
+   * Current backend returns { unlimited: true } for registered chat, or
+   * { dailyLimit, remaining, resetsAt } once a finite policy is enforced.
+   */
+  async getChatUsage(): Promise<{
+    unlimited?: boolean;
+    dailyLimit?: number;
+    limit?: number;
+    remaining?: number;
+    resetsAt?: string;
+  }> {
+    const res = await apiFetch('/api/v1/chat/usage');
+    if (!res.ok) {
+      const detail = await parseErrorDetail(res);
+      throw new ApiError(res.status, detail);
+    }
+    return await res.json();
+  },
+
   /** Provider health snapshots (no secrets). */
   async getAiProviders(): Promise<any> {
     const res = await apiFetch('/api/v1/ai/providers');

@@ -10,7 +10,7 @@
 
 import type { SupportedLanguage } from '../locales/types';
 export type { SupportedLanguage };
-export type UILocale = 'en' | 'ja' | 'bn' | 'ne' | 'my';
+export type UILocale = 'en' | 'ja';
 
 export interface LanguageDefinition {
   code: SupportedLanguage;
@@ -29,12 +29,9 @@ export interface LanguageResolution {
 }
 
 /**
- * Canonical list of supported languages with strict native naming:
+ * Canonical list of supported public interface languages:
  * - English
  * - 日本語
- * - বাংলা
- * - नेपाली
- * - မြန်မာဘာသာ
  */
 export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
   {
@@ -51,27 +48,6 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     uiLocale: 'ja',
     aiLanguage: 'ja',
   },
-  {
-    code: 'bn',
-    label: 'Bengali',
-    nativeName: 'বাংলা',
-    uiLocale: 'bn',
-    aiLanguage: 'bn',
-  },
-  {
-    code: 'ne',
-    label: 'Nepali',
-    nativeName: 'नेपाली',
-    uiLocale: 'ne',
-    aiLanguage: 'ne',
-  },
-  {
-    code: 'my',
-    label: 'Burmese',
-    nativeName: 'မြန်မာဘာသာ',
-    uiLocale: 'my',
-    aiLanguage: 'my',
-  },
 ] as const;
 
 /**
@@ -84,11 +60,11 @@ export const LEGACY_LANGUAGE_STORAGE_KEY = 'tron_ui_language';
  * Type guard for supported language codes
  */
 export function isSupportedLanguage(lang: unknown): lang is SupportedLanguage {
-  return typeof lang === 'string' && SUPPORTED_LANGUAGES.some((l) => l.code === lang);
+  return lang === 'en' || lang === 'ja';
 }
 
 /**
- * Centralized Language Resolver
+ * Centralized Language Resolver (normalizes unsupported codes to English)
  */
 export function resolveLanguage(code?: string | null): LanguageResolution {
   const match = SUPPORTED_LANGUAGES.find((l) => l.code === code);

@@ -23,8 +23,6 @@ data/
 .DS_Store
 
 # Secrets and local env (never commit filled values)
-.env
-.env.*
 !.env.example
 !**/.env.example
 backend/backend-spring/.env
@@ -56,6 +54,6 @@ _v4_golden_evidence/
 # IDE
 .idea/
 *.iml
-.vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+config.bat

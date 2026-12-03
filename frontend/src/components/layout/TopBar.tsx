@@ -1,19 +1,16 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useApp, AppMode } from '../../context/AppContext';
-import { SUPPORTED_LANGUAGES, SupportedLanguage } from '../../utils/languageResolver';
 import { TronLogo } from '../common/TronLogo';
+import { LanguageSegmentedControl } from '../common/LanguageSegmentedControl';
 import {
   MessageCircle,
   Mic,
   FileText,
   Sparkles,
   User,
-  Globe,
   Wifi,
   WifiOff,
-  ChevronDown,
-  Check,
   Menu,
 } from 'lucide-react';
 import { GlobalAiModeSelector } from '../common/GlobalAiModeSelector';
@@ -29,41 +26,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
     user,
     isAuthenticated,
     t,
-    selectedLanguage,
-    setSelectedLanguage,
     uiLocale,
     activeMode,
     setActiveMode,
     backendStatus,
     backendMessage,
   } = useApp();
-
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const langMenuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  // Close dropdown on outside click or Escape key
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
-        setLangMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && langMenuOpen) {
-        setLangMenuOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [langMenuOpen]);
 
   // Core product modes only (Workspace / unfinished career tools hidden from public nav)
   type CoreNavMode = 'chat' | 'voice' | 'interview' | 'cv';
@@ -116,48 +84,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
       case 'cv':
         navigate('/career/cv-builder');
         break;
-    }
-  };
-
-  const currentLangObj =
-    SUPPORTED_LANGUAGES.find((l) => l.code === selectedLanguage) || SUPPORTED_LANGUAGES[0];
-
-  const handleButtonKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setLangMenuOpen(true);
-      setTimeout(() => {
-        const activeIdx = SUPPORTED_LANGUAGES.findIndex((l) => l.code === selectedLanguage);
-        const targetIdx = activeIdx >= 0 ? activeIdx : 0;
-        optionRefs.current[targetIdx]?.focus();
-      }, 50);
-    }
-  };
-
-  const handleOptionKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    langCode: SupportedLanguage,
-    index: number
-  ) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const nextIdx = (index + 1) % SUPPORTED_LANGUAGES.length;
-      optionRefs.current[nextIdx]?.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prevIdx = (index - 1 + SUPPORTED_LANGUAGES.length) % SUPPORTED_LANGUAGES.length;
-      optionRefs.current[prevIdx]?.focus();
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      optionRefs.current[0]?.focus();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      optionRefs.current[SUPPORTED_LANGUAGES.length - 1]?.focus();
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setSelectedLanguage(langCode);
-      setLangMenuOpen(false);
-      buttonRef.current?.focus();
     }
   };
 
@@ -300,68 +226,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
         {/* Global AI Mode Selector (AUTO | FAST | SMART | ULTRA PRO MAX) */}
         <GlobalAiModeSelector compact />
 
-        {/* Single Global Experience Language Selector */}
-        <div className="relative" ref={langMenuRef}>
-          <button
-            ref={buttonRef}
-            type="button"
-            id="tron-global-language-button"
-            onClick={() => setLangMenuOpen(!langMenuOpen)}
-            onKeyDown={handleButtonKeyDown}
-            aria-label="Select Experience Language"
-            aria-haspopup="listbox"
-            aria-expanded={langMenuOpen}
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/80 border border-[#E2EEF8] text-xs font-semibold text-slate-700 hover:text-blue-600 hover:border-blue-200 shadow-2xs transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500"
-            title={`TRON AI Experience Language: ${currentLangObj.nativeName}`}
-          >
-            <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-            <span className="font-medium hidden sm:inline">{currentLangObj.nativeName}</span>
-            <span className="font-bold sm:hidden uppercase text-[10px]">{currentLangObj.code}</span>
-            <ChevronDown
-              className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${langMenuOpen ? 'rotate-180' : ''
-                }`}
-            />
-          </button>
-
-          {langMenuOpen && (
-            <div
-              role="listbox"
-              id="tron-global-language-menu"
-              aria-label="Experience Language Options"
-              className="absolute right-0 mt-2 w-44 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#D6E6F7] shadow-xl py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100"
-            >
-              <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                Language / 言語
-              </div>
-              {SUPPORTED_LANGUAGES.map((l, index) => (
-                <button
-                  key={l.code}
-                  id={`tron-lang-option-${l.code}`}
-                  ref={(el) => {
-                    optionRefs.current[index] = el;
-                  }}
-                  role="option"
-                  type="button"
-                  aria-selected={selectedLanguage === l.code}
-                  tabIndex={0}
-                  onClick={() => {
-                    setSelectedLanguage(l.code);
-                    setLangMenuOpen(false);
-                    buttonRef.current?.focus();
-                  }}
-                  onKeyDown={(e) => handleOptionKeyDown(e, l.code, index)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2 text-left hover:bg-blue-50/80 transition-colors focus:outline-hidden focus-visible:bg-blue-50 focus-visible:ring-1 focus-visible:ring-blue-400 ${selectedLanguage === l.code
-                      ? 'font-bold text-blue-600 bg-blue-50/50'
-                      : 'text-slate-700 font-medium'
-                    }`}
-                >
-                  <span className="text-xs">{l.nativeName}</span>
-                  {selectedLanguage === l.code && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Experience language: same [A] [あ] segmented control as the Home Page */}
+        <LanguageSegmentedControl id="tron-global-language-switcher" />
 
         {/* Profile Avatar Button */}
         <button

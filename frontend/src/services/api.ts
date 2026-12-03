@@ -131,15 +131,17 @@ export const tronApi = {
     remainingSessions?: number;
     quotaResetAt?: string;
   }> {
+    // Never invent a company, role or industry for a new interview (LV-05): the setup
+    // wizard collects them, and an omitted company simply keeps the interview neutral.
     const fullConfig: InterviewConfig = {
-      companyName: config.companyName || 'LINEヤフー株式会社 (LY Corporation)',
-      companyNameJa: config.companyNameJa || config.companyName || 'LINEヤフー株式会社',
-      jobPosition: config.jobPosition || 'Software Engineer (Backend)',
-      jobPositionJa: config.jobPositionJa || config.jobPosition || 'ソフトウェアエンジニア (バックエンド)',
-      jobDescription: config.jobDescription || 'Java / Go / 分散システム開発およびAPI設計',
-      industry: config.industry || 'IT / Webサービス',
+      companyName: config.companyName?.trim() || '',
+      companyNameJa: (config.companyNameJa || config.companyName || '').trim(),
+      jobPosition: config.jobPosition?.trim() || '',
+      jobPositionJa: (config.jobPositionJa || config.jobPosition || '').trim(),
+      jobDescription: config.jobDescription || '',
+      industry: config.industry || '',
       language: config.language || 'japanese',
-      type: config.type || 'technical',
+      type: config.type || 'general',
       difficulty: config.difficulty || 'intermediate',
       mode: config.mode || 'manual',
       answerMode: config.answerMode || 'voice',

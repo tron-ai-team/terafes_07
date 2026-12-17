@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { apiFetch, parseErrorDetail } from '../services/httpClient';
+import { AdminUsageManagementSection } from '../components/admin/AdminUsageManagementSection';
 import { Navigate } from 'react-router-dom';
 import { Shield, RefreshCw, Pause, Play, Users, Activity, Server } from 'lucide-react';
 
@@ -252,6 +253,8 @@ export const AdminControlPage: React.FC = () => {
           {JSON.stringify(hybrid, null, 2)}
         </pre>
       </section>
+
+      <AdminUsageManagementSection users={users} />
 
       <section className="rounded-xl border border-slate-200 bg-white/80 p-5">
         <h2 className="font-semibold text-slate-800 mb-3">Users</h2>

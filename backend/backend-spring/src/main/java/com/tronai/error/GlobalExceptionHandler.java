@@ -192,16 +192,19 @@ public class GlobalExceptionHandler {
         log.info("Rate limit reached: retryAfter={}s", ex.getRetryAfterSeconds());
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
-                .body(new ErrorResponse(ex.getMessage(), "RATE_LIMITED"));
+                .body(new ErrorResponse(ex.getMessage(), "RATE_LIMITED", null, ex.getRetryAfterSeconds()));
     }
 
     @ExceptionHandler(com.tronai.usage.UsageQuotaExceededException.class)
     public ResponseEntity<ErrorResponse> handleUsageQuota(com.tronai.usage.UsageQuotaExceededException ex) {
-        log.info("Usage quota reached: limit={} remaining={}", ex.getLimit(), ex.getRemaining());
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+        log.info("Usage quota reached: code={} limit={} remaining={}", ex.getErrorCode(), ex.getLimit(), ex.getRemaining());
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header("X-Quota-Limit", String.valueOf(ex.getLimit()))
-                .header("X-Quota-Remaining", String.valueOf(ex.getRemaining()))
-                .body(new ErrorResponse(ex.getMessage(), "QUOTA_EXCEEDED"));
+                .header("X-Quota-Remaining", String.valueOf(ex.getRemaining()));
+        if (ex.getResetAt() != null && !ex.getResetAt().isBlank()) {
+            builder.header("X-Quota-Reset-At", ex.getResetAt());
+        }
+        return builder.body(new ErrorResponse(ex.getMessage(), ex.getErrorCode(), ex.getResetAt(), null));
     }
 
     @ExceptionHandler(com.tronai.ai.pool.AiSecretStorageUnavailableException.class)

@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class Cp03eRirekishoReconstructionIT {
 
-    private static final Path EVIDENCE = Path.of("c:/Users/engrm/OneDrive/Desktop/Group7/evidence/cp03e");
+    private static final Path EVIDENCE = Path.of("target/evidence/cp03e");
 
     @Test
     void generateFilledPdfAndCompareGeometry() throws Exception {

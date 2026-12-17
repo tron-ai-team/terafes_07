@@ -25,10 +25,23 @@ public class VoiceController {
     private static final int MAX_AUDIO_UPLOAD_BYTES = 10 * 1024 * 1024;
     private final VoiceService voiceService;
     private final AudioStoreService audioStoreService;
+    private final com.tronai.usage.UsagePolicyService usagePolicyService;
+    private final com.tronai.usage.ApiProtectionService apiProtectionService;
 
-    public VoiceController(VoiceService voiceService, AudioStoreService audioStoreService) {
+    @org.springframework.beans.factory.annotation.Autowired
+    public VoiceController(
+            VoiceService voiceService,
+            AudioStoreService audioStoreService,
+            com.tronai.usage.UsagePolicyService usagePolicyService,
+            com.tronai.usage.ApiProtectionService apiProtectionService) {
         this.voiceService = voiceService;
         this.audioStoreService = audioStoreService;
+        this.usagePolicyService = usagePolicyService;
+        this.apiProtectionService = apiProtectionService;
+    }
+
+    public VoiceController(VoiceService voiceService, AudioStoreService audioStoreService) {
+        this(voiceService, audioStoreService, null, null);
     }
 
     @PostMapping(value = "/api/v1/voice/turn", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -42,7 +55,8 @@ public class VoiceController {
             @RequestParam(value = "aiProfile", required = false) String aiProfile,
             @RequestParam(value = "ai_profile", required = false) String aiProfileSnake,
             @RequestParam(value = "searchMode", required = false) String searchMode,
-            @RequestParam(value = "search_mode", required = false) String searchModeSnake) {
+            @RequestParam(value = "search_mode", required = false) String searchModeSnake,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
 
         if (file == null || file.isEmpty()) {
             throw new VoiceException(HttpStatus.BAD_REQUEST, "The audio file is empty");
@@ -68,6 +82,23 @@ public class VoiceController {
                 ? sessionId
                 : ((sessionIdSnake != null && !sessionIdSnake.isBlank()) ? sessionIdSnake : voiceSessionId);
         String resolvedSearchMode = (searchMode != null && !searchMode.isBlank()) ? searchMode : searchModeSnake;
+
+        Long userId = com.tronai.auth.SecurityUtils.getCurrentUser().map(u -> u.getId()).orElse(null);
+        if (userId != null && usagePolicyService != null && apiProtectionService != null) {
+            try (var ignored = apiProtectionService.acquireAiConcurrency("USER:" + userId)) {
+                var res = usagePolicyService.reserveFeature(
+                        userId, com.tronai.usage.UsagePolicyService.FEATURE_VOICE, idempotencyKey);
+                try {
+                    V1VoiceTurnResponse response = voiceService.handleVoiceTurn(
+                            bytes, filename, contentType, resolvedSessionId, language, profile, resolvedSearchMode);
+                    usagePolicyService.settleReservation(res, false);
+                    return ResponseEntity.ok(response);
+                } catch (RuntimeException ex) {
+                    usagePolicyService.releaseReservation(res);
+                    throw ex;
+                }
+            }
+        }
 
         V1VoiceTurnResponse response = voiceService.handleVoiceTurn(
                 bytes, filename, contentType, resolvedSessionId, language, profile, resolvedSearchMode);

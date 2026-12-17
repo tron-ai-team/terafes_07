@@ -20,6 +20,7 @@ export const ChatModePage: React.FC = () => {
     updateSessionProfile,
     selectedAiPool,
     setSelectedAiPool,
+    chatUsage,
   } = useApp();
 
   const activeSession = chatSessions.find((s) => s.id === activeChatId) || chatSessions[0];
@@ -88,7 +89,7 @@ export const ChatModePage: React.FC = () => {
   };
 
   return (
-    <div className="relative flex-1 flex flex-col max-w-4xl mx-auto w-full min-w-0 h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none">
+    <div className="relative flex-1 flex flex-col max-w-4xl mx-auto w-full min-w-0 h-[calc(100dvh-5.25rem)] md:h-[calc(100dvh-6rem)] select-none">
       {/* Backend connection banner if offline */}
       {backendStatus === 'offline' && (
         <div className="mb-2 p-2.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-800 text-xs flex items-center justify-between gap-2 shadow-xs shrink-0">
@@ -131,7 +132,7 @@ export const ChatModePage: React.FC = () => {
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-4 chat-scroll-area">
         {visibleMessages.length === 0 ? (
           /* Empty state: original animated logo + concise welcome only */
-          <div className="h-full min-h-[18rem] flex flex-col items-center justify-center text-center px-4 py-6">
+          <div className="h-full min-h-[8rem] sm:min-h-[18rem] flex flex-col items-center justify-center text-center px-4 py-2 sm:py-6">
             <TronLogo size="xl" showGlow className="mb-4" />
             <h1 className="font-display text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
               TRON AI <span className="text-[#008CFF]">Chat</span>
@@ -163,7 +164,7 @@ export const ChatModePage: React.FC = () => {
               )}
 
               <div
-                className={`group relative p-4 rounded-2xl text-xs leading-relaxed min-w-0 max-w-[90%] md:max-w-[85%] overflow-hidden ${
+                className={`group relative p-3.5 sm:p-4 rounded-2xl text-xs leading-relaxed min-w-0 max-w-[90%] md:max-w-[85%] overflow-hidden break-words ${
                   msg.role === 'user'
                     ? 'bg-gradient-to-r from-[#008CFF] to-[#0066FF] text-white shadow-sm shadow-blue-500/20'
                     : 'bg-white/95 border border-[#E2EEF8] text-slate-800 shadow-xs'
@@ -196,7 +197,7 @@ export const ChatModePage: React.FC = () => {
 
                   <button
                     onClick={() => handleCopy(msg.id, msg.content)}
-                    className="flex items-center gap-1 opacity-0 group-hover:opacity-100 hover:underline transition-opacity ml-3"
+                    className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:underline transition-opacity ml-3"
                     title="Copy full message"
                   >
                     {copiedId === msg.id ? (
@@ -242,6 +243,33 @@ export const ChatModePage: React.FC = () => {
 
       {/* Bottom Floating Input Bar */}
       <div className="shrink-0 pt-2">
+        {chatUsage.status === 'ready' && !chatUsage.unlimited && chatUsage.limit !== null && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-1.5 text-[11px] text-slate-500">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className={`font-semibold ${
+                (chatUsage.remaining ?? 0) <= 0 ? 'text-rose-600' : 'text-slate-600'
+              }`}>
+                {uiLanguage === 'ja'
+                  ? `チャット残り ${chatUsage.remaining}/${chatUsage.limit}`
+                  : `Chats: ${chatUsage.remaining}/${chatUsage.limit}`}
+              </span>
+              {chatUsage.credits && (
+                <span className={`font-semibold ${
+                  chatUsage.credits.remaining <= 0 ? 'text-rose-600' : 'text-blue-600'
+                }`}>
+                  · {uiLanguage === 'ja'
+                    ? `クレジット ${chatUsage.credits.remaining}/${chatUsage.credits.limit}`
+                    : `Credits: ${chatUsage.credits.remaining}/${chatUsage.credits.limit}`}
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] text-slate-400">
+              {uiLanguage === 'ja'
+                ? `${currentProfile}: ${chatUsage.creditCosts?.[currentProfile] ?? (currentProfile === 'QUICK' ? 1 : currentProfile === 'DEEP' ? 5 : 2)}cr`
+                : `${currentProfile}: ${chatUsage.creditCosts?.[currentProfile] ?? (currentProfile === 'QUICK' ? 1 : currentProfile === 'DEEP' ? 5 : 2)} cr`}
+            </span>
+          </div>
+        )}
         <form
           onSubmit={handleSubmit}
           className="relative flex items-center rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#D6E6F7] shadow-lg shadow-blue-500/8 px-2 sm:px-4 py-1.5 sm:py-2 transition-all focus-within:border-[#008CFF] focus-within:ring-2 focus-within:ring-blue-500/20 gap-1 sm:gap-2"
@@ -262,7 +290,7 @@ export const ChatModePage: React.FC = () => {
             className="shrink-0"
           />
 
-          {/* Textarea Input */}
+          {/* Textarea Input (16px on mobile to prevent iOS Safari auto-zoom) */}
           <textarea
             ref={textareaRef}
             rows={1}
@@ -270,7 +298,7 @@ export const ChatModePage: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={getPlaceholderText()}
-            className="flex-1 min-w-0 bg-transparent border-none outline-none px-1 sm:px-2 text-xs md:text-sm text-slate-800 placeholder:text-slate-400 resize-none max-h-32"
+            className="flex-1 min-w-0 bg-transparent border-none outline-none px-1 sm:px-2 text-base sm:text-sm text-slate-800 placeholder:text-slate-400 resize-none max-h-32"
           />
 
           {/* Submit Button */}
@@ -288,7 +316,7 @@ export const ChatModePage: React.FC = () => {
           </button>
         </form>
 
-        <p className="text-center text-[10px] sm:text-[11px] text-slate-400 mt-2 px-2 leading-relaxed">
+        <p className="text-center text-[10px] sm:text-[11px] text-slate-400 mt-2 px-2 leading-relaxed [@media(max-height:520px)]:hidden">
           {uiLanguage === 'ja'
             ? 'TRON AIは大規模言語モデルを使用しており、リアルタイムのウェブ検索には対応していません。回答が不正確な場合や、情報が古い場合があります。'
             : 'TRON AI uses large language models without live web search. Responses may be inaccurate or outdated.'}

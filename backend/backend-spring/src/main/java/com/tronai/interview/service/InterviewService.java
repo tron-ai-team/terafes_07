@@ -118,7 +118,8 @@ public class InterviewService {
             config = new InterviewConfigDto();
         }
 
-        int maxQuestions = Math.max(1, interviewProperties.getMaxQuestions());
+        int policyMaxQ = Math.max(1, usagePolicyService.policy().getInterviewMaxQuestions());
+        int maxQuestions = Math.min(Math.max(1, interviewProperties.getMaxQuestions()), policyMaxQ);
         int questionCount = config.getQuestionCount() != null
                 ? config.getQuestionCount()
                 : Math.min(interviewProperties.getDefaultQuestions(), maxQuestions);

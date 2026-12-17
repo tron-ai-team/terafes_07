@@ -235,7 +235,14 @@ export function App() {
                 </RequireAuth>
               }
             />
-            <Route path="/admin" element={<AdminControlPage />} />
+            <Route
+              path="/admin"
+              element={
+                <RequireAuth featureName="Admin Control Center" featureNameJa="管理センター">
+                  <AdminControlPage />
+                </RequireAuth>
+              }
+            />
             <Route
               path="/profile"
               element={

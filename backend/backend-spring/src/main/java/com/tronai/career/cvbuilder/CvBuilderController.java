@@ -23,9 +23,21 @@ public class CvBuilderController {
                     + "base-uri 'none'; form-action 'none'; frame-ancestors 'self'; script-src 'none'";
 
     private final CvBuilderService service;
+    private final com.tronai.usage.UsagePolicyService usagePolicyService;
+    private final com.tronai.usage.ApiProtectionService apiProtectionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CvBuilderController(
+            CvBuilderService service,
+            com.tronai.usage.UsagePolicyService usagePolicyService,
+            com.tronai.usage.ApiProtectionService apiProtectionService) {
+        this.service = service;
+        this.usagePolicyService = usagePolicyService;
+        this.apiProtectionService = apiProtectionService;
+    }
 
     public CvBuilderController(CvBuilderService service) {
-        this.service = service;
+        this(service, null, null);
     }
 
     @GetMapping("/templates")
@@ -94,10 +106,27 @@ public class CvBuilderController {
     }
 
     @PostMapping("/drafts/{id}/magic-fill")
-    public ResponseEntity<Map<String, Object>> magicFill(@PathVariable String id,
-                                                         @RequestBody(required = false) Map<String, Object> body) {
-        return ResponseEntity.ok(service.magicFill(
-                SecurityUtils.getRequiredUserId(), id, body == null ? Map.of() : body));
+    public ResponseEntity<Map<String, Object>> magicFill(
+            @PathVariable String id,
+            @RequestBody(required = false) Map<String, Object> body,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        Long userId = SecurityUtils.getRequiredUserId();
+        Map<String, Object> payload = body == null ? Map.of() : body;
+        if (usagePolicyService == null || apiProtectionService == null) {
+            return ResponseEntity.ok(service.magicFill(userId, id, payload));
+        }
+        try (var ignored = apiProtectionService.acquireAiConcurrency("USER:" + userId)) {
+            var res = usagePolicyService.reserveFeature(
+                    userId, com.tronai.usage.UsagePolicyService.FEATURE_CV_AI, idempotencyKey);
+            try {
+                Map<String, Object> result = service.magicFill(userId, id, payload);
+                usagePolicyService.settleReservation(res, false);
+                return ResponseEntity.ok(result);
+            } catch (RuntimeException ex) {
+                usagePolicyService.releaseReservation(res);
+                throw ex;
+            }
+        }
     }
 
     @PostMapping("/drafts/{id}/magic-fill/decide")
@@ -190,8 +219,26 @@ public class CvBuilderController {
     }
 
     @PostMapping("/drafts/{id}/ai-assist")
-    public ResponseEntity<Map<String, Object>> aiAssist(@PathVariable String id, @RequestBody Map<String, Object> body) {
-        return ResponseEntity.ok(service.aiAssist(SecurityUtils.getRequiredUserId(), id, body));
+    public ResponseEntity<Map<String, Object>> aiAssist(
+            @PathVariable String id,
+            @RequestBody Map<String, Object> body,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        Long userId = SecurityUtils.getRequiredUserId();
+        if (usagePolicyService == null || apiProtectionService == null) {
+            return ResponseEntity.ok(service.aiAssist(userId, id, body));
+        }
+        try (var ignored = apiProtectionService.acquireAiConcurrency("USER:" + userId)) {
+            var res = usagePolicyService.reserveFeature(
+                    userId, com.tronai.usage.UsagePolicyService.FEATURE_CV_AI, idempotencyKey);
+            try {
+                Map<String, Object> result = service.aiAssist(userId, id, body);
+                usagePolicyService.settleReservation(res, false);
+                return ResponseEntity.ok(result);
+            } catch (RuntimeException ex) {
+                usagePolicyService.releaseReservation(res);
+                throw ex;
+            }
+        }
     }
 
     @PostMapping("/drafts/{id}/suggestions/{sid}/accept")
@@ -210,13 +257,26 @@ public class CvBuilderController {
     }
 
     @PostMapping("/drafts/{id}/export")
-    public ResponseEntity<Map<String, Object>> export(@PathVariable String id,
-                                                      @RequestParam(defaultValue = "pdf") String format) {
+    public ResponseEntity<Map<String, Object>> export(
+            @PathVariable String id,
+            @RequestParam(defaultValue = "pdf") String format,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        Long userId = SecurityUtils.getRequiredUserId();
+        com.tronai.usage.UsagePolicyService.UsageReservation res = usagePolicyService != null
+                ? usagePolicyService.reserveFeature(
+                        userId, com.tronai.usage.UsagePolicyService.FEATURE_PDF_EXPORT, idempotencyKey)
+                : null;
         try {
-            return ResponseEntity.ok(service.export(SecurityUtils.getRequiredUserId(), id, format));
+            Map<String, Object> out = service.export(userId, id, format);
+            if (res != null) {
+                usagePolicyService.settleReservation(res, false);
+            }
+            return ResponseEntity.ok(out);
         } catch (org.springframework.web.server.ResponseStatusException e) {
+            if (res != null) usagePolicyService.releaseReservation(res);
             throw e;
         } catch (Exception e) {
+            if (res != null) usagePolicyService.releaseReservation(res);
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST,
                     "Export failed: " + e.getMessage(), e);

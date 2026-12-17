@@ -243,7 +243,9 @@ public class CvMagicFillService {
             if (body.containsKey("allowCloud")) {
                 Object v = body.get("allowCloud");
                 if (Boolean.FALSE.equals(v) || "false".equalsIgnoreCase(String.valueOf(v))) return false;
-                if (Boolean.TRUE.equals(v) || "true".equalsIgnoreCase(String.valueOf(v))) return true;
+                if (Boolean.TRUE.equals(v) || "true".equalsIgnoreCase(String.valueOf(v))) {
+                    return gatewayProperties.isCvAssistCloudEnabled();
+                }
             }
         }
         // Cloud-first: same production posture as Interview / Chat (AiGateway SMART).

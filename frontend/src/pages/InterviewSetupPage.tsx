@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { FuturisticInput } from '../components/common/FuturisticInput';
 import { NeonButton } from '../components/common/NeonButton';
+import { FeatureQuotaBanner } from '../components/common/FeatureQuotaBanner';
 import {
   ArrowLeft,
   ArrowRight,
@@ -418,6 +419,8 @@ export const InterviewSetupPage: React.FC = () => {
           {copy.stepWord} {step} / {TOTAL_STEPS}
         </div>
       </div>
+
+      <FeatureQuotaBanner feature="INTERVIEW" />
 
       {/* Step progress — earlier steps stay reachable, future steps are locked. */}
       <ol aria-label={copy.progressLabel} className="grid grid-cols-5 gap-1.5">

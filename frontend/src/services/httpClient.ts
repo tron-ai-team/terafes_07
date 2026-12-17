@@ -583,8 +583,16 @@ export const authApi = {
     unlimited?: boolean;
     dailyLimit?: number;
     limit?: number;
+    used?: number;
     remaining?: number;
+    resetAt?: string;
     resetsAt?: string;
+    credits?: { limit: number; used: number; remaining: number; unlimited?: boolean };
+    creditCosts?: Record<string, number>;
+    features?: Record<string, { limit: number; used: number; remaining: number; resetAt?: string; unlimited: boolean }>;
+    emergencyShutdown?: boolean;
+    restricted?: boolean;
+    restrictionReason?: string | null;
   }> {
     const res = await apiFetch('/api/v1/chat/usage');
     if (!res.ok) {

@@ -92,22 +92,22 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
       {/* Left: Mobile hamburger & Logo (on mobile), Backend Status pill badge (on desktop) */}
       <div className="flex-1 flex items-center min-w-0">
         {/* Mobile controls */}
-        <div className="flex items-center gap-1.5 md:hidden">
+        <div className="flex items-center gap-1 min-[380px]:gap-1.5 md:hidden min-w-0">
           <button
             type="button"
             onClick={onToggleMobileSidebar}
-            className="p-1.5 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-blue-50/80 rounded-xl transition-colors cursor-pointer"
+            className="p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-blue-50/80 rounded-xl transition-colors cursor-pointer shrink-0"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
           </button>
           <Link
             to="/"
-            className="flex items-center gap-1.5 group focus:outline-hidden"
+            className="flex items-center gap-1.5 group focus:outline-hidden shrink-0"
             title="Return to TRON AI Homepage"
           >
             <TronLogo size="xs" showGlow={false} />
-            <span className="font-display font-black text-sm tracking-tight text-[#071638] group-hover:text-blue-600 transition-colors">
+            <span className="hidden min-[380px]:inline font-display font-black text-sm tracking-tight text-[#071638] group-hover:text-blue-600 transition-colors">
               TRON<span className="text-[#008CFF]">AI</span>
             </span>
           </Link>
@@ -222,7 +222,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
       </div>
 
       {/* Right Controls: Centralized Global AI Mode Selector, Single Experience Language Selector & User Profile */}
-      <div className="flex-1 flex items-center justify-end gap-1.5 sm:gap-2.5 min-w-0">
+      <div className="flex-1 flex items-center justify-end gap-1 sm:gap-2.5 min-w-0">
         {/* Global AI Mode Selector (AUTO | FAST | SMART | ULTRA PRO MAX) */}
         <GlobalAiModeSelector compact />
 
@@ -232,7 +232,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar }) => {
         {/* Profile Avatar Button */}
         <button
           onClick={() => navigate(isAuthenticated ? '/profile' : '/auth')}
-          className="w-9 h-9 rounded-full bg-white/90 border border-[#E2EEF8] flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-300 shadow-2xs transition-all"
+          className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-white/90 border border-[#E2EEF8] flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-300 shadow-2xs transition-all"
           title={isAuthenticated ? user?.name : 'Account'}
         >
           {isAuthenticated && user ? (

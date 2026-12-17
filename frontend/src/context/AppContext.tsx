@@ -352,7 +352,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : null;
 
       if (usage?.unlimited === true) {
-        setChatUsage({ status: 'ready', unlimited: true, remaining: null, limit: null });
+        setChatUsage({
+          status: 'ready',
+          unlimited: true,
+          remaining: null,
+          limit: null,
+          resetsAt: usage?.resetAt ?? usage?.resetsAt,
+          credits: usage?.credits ?? null,
+          creditCosts: usage?.creditCosts ?? null,
+          features: usage?.features ?? null,
+          emergencyShutdown: Boolean(usage?.emergencyShutdown),
+          restricted: Boolean(usage?.restricted),
+          restrictionReason: usage?.restrictionReason ?? null,
+        });
         return;
       }
 
@@ -368,6 +380,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           unlimited: false,
           remaining,
           limit,
+          used: typeof usage?.used === 'number' ? usage.used : limit - remaining,
+          resetsAt: usage?.resetAt ?? usage?.resetsAt,
+          credits: usage?.credits ?? null,
+          creditCosts: usage?.creditCosts ?? null,
+          features: usage?.features ?? null,
+          emergencyShutdown: Boolean(usage?.emergencyShutdown),
+          restricted: Boolean(usage?.restricted),
+          restrictionReason: usage?.restrictionReason ?? null,
         });
         return;
       }

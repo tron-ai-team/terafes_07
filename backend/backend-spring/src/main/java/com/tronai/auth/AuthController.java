@@ -20,11 +20,20 @@ public class AuthController {
 
     private final AuthService authService;
     private final com.tronai.auth.identity.GoogleIdentityService googleIdentityService;
+    private final com.tronai.usage.ApiProtectionService apiProtectionService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AuthController(AuthService authService,
+                          com.tronai.auth.identity.GoogleIdentityService googleIdentityService,
+                          com.tronai.usage.ApiProtectionService apiProtectionService) {
+        this.authService = authService;
+        this.googleIdentityService = googleIdentityService;
+        this.apiProtectionService = apiProtectionService;
+    }
 
     public AuthController(AuthService authService,
                           com.tronai.auth.identity.GoogleIdentityService googleIdentityService) {
-        this.authService = authService;
-        this.googleIdentityService = googleIdentityService;
+        this(authService, googleIdentityService, null);
     }
 
     @GetMapping("/providers")
@@ -47,11 +56,29 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Authenticate user and issue JWT access token + refresh cookie")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        AuthService.AuthResult result = authService.login(request);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, result.cookie().toString())
-                .body(result.response());
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
+        String email = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
+        String ip = httpRequest != null ? httpRequest.getRemoteAddr() : "unknown";
+        String key = email + "|" + ip;
+        if (apiProtectionService != null) {
+            apiProtectionService.checkAuthFailureAllowed(key);
+        }
+        try {
+            AuthService.AuthResult result = authService.login(request);
+            if (apiProtectionService != null) {
+                apiProtectionService.clearAuthFailures(key);
+            }
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, result.cookie().toString())
+                    .body(result.response());
+        } catch (org.springframework.web.server.ResponseStatusException ex) {
+            if (apiProtectionService != null && ex.getStatusCode().value() == 401) {
+                apiProtectionService.recordAuthFailure(key);
+            }
+            throw ex;
+        }
     }
 
     @PostMapping("/refresh")

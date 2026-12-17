@@ -49,14 +49,34 @@ export interface ChatSession {
 
 export type ChatUsageStatus = 'loading' | 'ready' | 'unavailable';
 
-/** Server-authoritative daily Chat allowance shown in the sidebar account area. */
+export interface FeatureQuotaSnapshot {
+  limit: number;
+  used: number;
+  remaining: number;
+  resetAt?: string;
+  unlimited: boolean;
+}
+
+/** Server-authoritative daily Chat allowance & feature quotas shown across the UI. */
 export interface ChatUsageState {
   status: ChatUsageStatus;
   /** True when the backend enforces no daily Chat cap for registered users. */
   unlimited: boolean;
   remaining: number | null;
   limit: number | null;
+  used?: number | null;
   resetsAt?: string;
+  credits?: {
+    limit: number;
+    used: number;
+    remaining: number;
+    unlimited?: boolean;
+  } | null;
+  creditCosts?: Record<string, number> | null;
+  features?: Record<string, FeatureQuotaSnapshot> | null;
+  emergencyShutdown?: boolean;
+  restricted?: boolean;
+  restrictionReason?: string | null;
 }
 
 export interface ChatSendRequest {

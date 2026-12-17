@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { GlassCard } from '../components/common/GlassCard';
 import { NeonButton } from '../components/common/NeonButton';
+import { FeatureQuotaBanner } from '../components/common/FeatureQuotaBanner';
 import { careerCenterClient } from '../services/careerCenterClient';
 import type {
   CvDraft,
@@ -990,6 +991,11 @@ export const CvBuilderPage: React.FC = () => {
         onExportPdf={() => void handleExportPdf()}
         ja={ja}
       />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <FeatureQuotaBanner feature="CV_AI" />
+        <FeatureQuotaBanner feature="PDF_EXPORT" />
+      </div>
 
       {/* 2. Global Validation Alert Bar */}
       {validation.hasErrors && (

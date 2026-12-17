@@ -82,7 +82,7 @@ public class CvAiAssistService {
         if (language.startsWith("ja")) language = "ja";
         else language = "en";
 
-        boolean allowCloud = requestAllowCloud || gatewayProperties.isCvAssistCloudEnabled();
+        boolean allowCloud = requestAllowCloud && gatewayProperties.isCvAssistCloudEnabled();
         Exception last = null;
         for (int attempt = 0; attempt <= LANGUAGE_RETRY_LIMIT; attempt++) {
             boolean strict = attempt > 0;

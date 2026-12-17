@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { TronLogo } from '../components/common/TronLogo';
 import { HUDCircle } from '../components/common/HUDCircle';
 import { AiProfileSelector } from '../components/common/AiProfileSelector';
+import { FeatureQuotaBanner } from '../components/common/FeatureQuotaBanner';
 import { aiPoolIcon } from '../components/common/AiPoolOptionList';
 import { AI_POOL_ORDER, getAiPool } from '../config/aiPools';
 import { AiProfile } from '../types/aiProfile';
@@ -1078,7 +1079,8 @@ export const VoiceModePage: React.FC = () => {
       ];
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between items-center max-w-4xl mx-auto w-full min-h-[calc(100dvh-5.5rem)] md:h-[calc(100vh-6rem)] select-none py-3 sm:py-4 px-2 sm:px-4 text-center overflow-x-hidden">
+    <div className="relative flex-1 flex flex-col justify-between items-center max-w-4xl mx-auto w-full min-h-[calc(100dvh-5.25rem)] md:h-[calc(100dvh-6rem)] select-none py-3 sm:py-4 px-2 sm:px-4 text-center overflow-x-hidden">
+      <FeatureQuotaBanner feature="VOICE" className="w-full max-w-xl mb-2" />
       {/* Top Bar: Mode Toggle + Language Selector (EN / JA) + Status Pill */}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
         {/* Auto / Manual Segmented Toggle */}

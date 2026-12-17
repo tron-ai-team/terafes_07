@@ -95,9 +95,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const chatUsageLabel = (() => {
     if (hasFiniteChatAllowance) {
-      return uiLanguage === 'ja'
+      const creditSuffix = chatUsage.credits && !chatUsage.credits.unlimited
+        ? (uiLanguage === 'ja'
+            ? ` · ${chatUsage.credits.remaining}cr`
+            : ` · ${chatUsage.credits.remaining} cr`)
+        : '';
+      return (uiLanguage === 'ja'
         ? `本日の残り: ${chatUsage.remaining}/${chatUsage.limit}`
-        : `Daily Limit: ${chatUsage.remaining}/${chatUsage.limit}`;
+        : `Daily Limit: ${chatUsage.remaining}/${chatUsage.limit}`) + creditSuffix;
     }
     if (chatUsage.status === 'ready' && chatUsage.unlimited) {
       return uiLanguage === 'ja' ? '本日の残り: 無制限' : 'Daily Limit: Unlimited';

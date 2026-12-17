@@ -8,6 +8,7 @@ import com.tronai.career.cvbuilder.CvMagicFillService;
 import com.tronai.ai.gateway.AiGatewayProperties;
 import com.tronai.user.User;
 import com.tronai.user.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,6 +122,13 @@ class UsagePolicyAndSecurityTest {
                 regularUser.getId(), regularUser.getEmail(), regularUser.getDisplayName(), regularUser.getRole());
         adminJwt = jwtService.generateAccessToken(
                 adminUser.getId(), adminUser.getEmail(), adminUser.getDisplayName(), adminUser.getRole());
+    }
+
+    @AfterEach
+    void restoreTestPolicyDefaults() {
+        ledgerRepository.deleteAll();
+        overrideRepository.deleteAll();
+        policyRepository.deleteAll();
     }
 
     @Test

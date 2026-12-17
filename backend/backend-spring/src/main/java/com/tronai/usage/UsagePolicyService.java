@@ -4,7 +4,6 @@ import com.tronai.ai.pool.AiPool;
 import com.tronai.user.User;
 import com.tronai.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -610,25 +609,11 @@ public class UsagePolicyService {
         Instant now = Instant.now();
         int updated = ledger.incrementByWithinLimit(PRINCIPAL_USER, principalId, feature, day, delta, limit, now);
         if (updated == 0) {
-            if (ledger.findByPrincipalTypeAndPrincipalIdAndFeatureAndUsageDay(
-                    PRINCIPAL_USER, principalId, feature, day).isEmpty()) {
-                if (delta > limit) {
-                    throw new UsageQuotaExceededException(exceededMessage, limit, 0, errorCode, resetAt);
-                }
-                try {
-                    ledger.saveAndFlush(AiUsageLedgerEntity.builder()
-                            .principalType(PRINCIPAL_USER)
-                            .principalId(principalId)
-                            .feature(feature)
-                            .usageDay(day)
-                            .used(delta)
-                            .build());
-                    return new QuotaSnapshot(limit, delta, Math.max(0, limit - delta), resetAt, false);
-                } catch (DataIntegrityViolationException race) {
-                    updated = ledger.incrementByWithinLimit(
-                            PRINCIPAL_USER, principalId, feature, day, delta, limit, now);
-                }
+            if (delta > limit) {
+                throw new UsageQuotaExceededException(exceededMessage, limit, 0, errorCode, resetAt);
             }
+            ledger.insertZeroIfAbsent(PRINCIPAL_USER, principalId, feature, day, now);
+            updated = ledger.incrementByWithinLimit(PRINCIPAL_USER, principalId, feature, day, delta, limit, now);
             if (updated == 0) {
                 int used = ledger.findByPrincipalTypeAndPrincipalIdAndFeatureAndUsageDay(
                                 PRINCIPAL_USER, principalId, feature, day)
@@ -654,21 +639,24 @@ public class UsagePolicyService {
         if (normalizedKey == null) {
             return null;
         }
-        try {
-            AiUsageIdempotencyEntity entity = idempotencies.saveAndFlush(AiUsageIdempotencyEntity.builder()
-                    .principalType(PRINCIPAL_USER)
-                    .principalId(String.valueOf(userId))
-                    .feature(feature)
-                    .idempotencyKey(normalizedKey)
-                    .usageDay(day)
-                    .amount(amount)
-                    .creditsAmount(creditsAmount)
-                    .status(AiUsageIdempotencyEntity.STATUS_RESERVED)
-                    .build());
-            return entity.getId();
-        } catch (DataIntegrityViolationException race) {
+        Instant now = Instant.now();
+        int inserted = idempotencies.insertIfAbsent(
+                PRINCIPAL_USER,
+                String.valueOf(userId),
+                feature,
+                normalizedKey,
+                day,
+                amount,
+                creditsAmount,
+                AiUsageIdempotencyEntity.STATUS_RESERVED,
+                now);
+        if (inserted == 0) {
             return null;
         }
+        return idempotencies.findByPrincipalTypeAndPrincipalIdAndFeatureAndIdempotencyKey(
+                        PRINCIPAL_USER, String.valueOf(userId), feature, normalizedKey)
+                .map(AiUsageIdempotencyEntity::getId)
+                .orElse(null);
     }
 
     private static String normalizeKey(String key) {
